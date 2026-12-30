@@ -167,6 +167,7 @@
     <a href="istria.html" class="region-link">🇭🇷 Istria (Chorwacja)</a>
     <a href="rezerwacje.html" class="region-link" style="background:#1b6340;border-color:#2e9160">📋 Moje Rezerwacje</a>
     <a href="metodologia_cen.html" class="region-link">ℹ️ Metodologia Cen</a>
+    <a href="ai_integracja.html" class="region-link" style="background:#7c3aed;border-color:#9333ea">🤖 Plany AI (0 zł)</a>
     <a href="dokumentacja.html" class="region-link active" style="margin-left:auto">📖 Dokumentacja</a>
   </div>
 
@@ -183,8 +184,9 @@
         <li><a href="#sec-bookings">6. Menedżer rezerwacji</a></li>
         <li><a href="#sec-isolation">7. Izolacja danych (localStorage)</a></li>
         <li><a href="#sec-testing">8. Procedura testowania linków</a></li>
+        <li><a href="#sec-rwd">9. Optymalizacja mobilna (RWD)</a></li>
         <li><a href="#sec-cicd">9. CI/CD i monitoring NBP</a></li>
-        <li><a href="#sec-deploy">10. Hosting i wdrożenie SWA</a></li>
+        <li><a href="#sec-deploy">11. Hosting i wdrożenie SWA</a></li>
       </ul>
     </aside>
 
@@ -242,6 +244,7 @@
 ├── venice.html                  # Widok regionu: Wenecja & Riwiera Adriatyku
 ├── istria.html                  # Widok regionu: Chorwacja (Półwysep Istria)
 ├── sardynia.html                # Widok regionu: Sardynia (opcja zawieszona)
+├── ai_integracja.html           # Analiza i plany integracji z LLM (Gemini Flash 0 zł)
 ├── rezerwacje.html              # Menedżer rzeczywistych rezerwacji i kosztów
 ├── metodologia_cen.html         # Raport metodologiczny, benchmarki i status NBP
 ├── dokumentacja.html            # Niniejsza pełna dokumentacja techniczna
@@ -291,6 +294,7 @@ Koszt pobytu (zł) = Koszt pobytu (€) × Oficjalny kurs średni EUR/PLN (NBP)<
 
         <h3>Dlaczego Eurocamp jest tańszy o 8–15% od Booking.com?</h3>
         <p>Eurocamp dzierżawi wieloletnie sektory parceli (allotment) bezpośrednio od właścicieli kurortów i stawia własną flotę domków, eliminując prowizje pośredników OTA (15–20%). Oficjalna przedsprzedaż na sezon 2027 rusza <b>jesienią 2026 roku</b> z rabatami Early Booking do 25%.</p>
+        <p><b>Dynamiczne linki rezerwacji:</b> Funkcja <code>getDynamicBookingUrl</code> automatycznie wylicza datę przyjazdu do drugiego kempingu (jako dzień wyjazdu z Gardy) i przekazuje parametry <code>arrivalDate</code>/<code>departureDate</code> lub <code>checkin</code>/<code>checkout</code> bezpośrednio do stron operatorów.</p>
       </section>
 
       <!-- 4. ALGORYTM SCORINGU -->
@@ -341,6 +345,7 @@ Koszt pobytu (zł) = Koszt pobytu (€) × Oficjalny kurs średni EUR/PLN (NBP)<
         <h2>5. Logistyka Trasy, Asystent ETA i Poradnik Paliwowy</h2>
         <p>Moduł kalkulatora trasy analizuje czas przejazdu i koszty podróży dla całej 2-etapowej pętli (~3 070 – 3 115 km):</p>
         <ul>
+          <li><b>Baza wypadowa i powrót:</b> Każda trasa 2-etapowa rozpoczyna się od dojazdu nad Gardę. Droga powrotna jest automatycznie przypisywana do wybranego drugiego etapu (z Pizy: ~1 480 km, z Wenecji: ~1 240 km, z Istrii: ~1 240 km), a przy pobycie stacjonarnym kalkulowana bezpośrednio z Gardy (~1 315 km).</li>
           <li><b>Asystent ETA:</b> klasyfikuje godzinę przyjazdu do Włoch (rekomendowane okno 12:00–14:00, szczyt wymiany turnusów 10:00–14:00 na autostradzie, cisza nocna od 23:00 z zamykaniem szlabanów dla pojazdów).</li>
           <li><b>Opłaty drogowe:</b> czeska e-winieta (270 CZK / ~48 zł), austriacka e-winieta (11,50 € / ~50 zł), bramki we Włoszech A23/A4/A15/A11 (~480–520 zł w obie strony na auto).</li>
           <li><b>Zasady taniego tankowania:</b>
@@ -413,7 +418,7 @@ Koszt pobytu (zł) = Koszt pobytu (€) × Oficjalny kurs średni EUR/PLN (NBP)<
           <tr>
             <td><code>trip_route_plan</code></td>
             <td>string</td>
-            <td>Wybrana pętla objazdowa: <code>'garda_pisa'</code> lub <code>'venice_pisa'</code>.</td>
+            <td>Wybrana pętla objazdowa: <code>'garda_pisa'</code>, <code>'garda_venice'</code> lub <code>'garda_istria'</code>.</td>
           </tr>
           <tr>
             <td><code>trip_stage1_nights</code> / <code>stage2_nights</code></td>
@@ -451,9 +456,20 @@ Koszt pobytu (zł) = Koszt pobytu (€) × Oficjalny kurs średni EUR/PLN (NBP)<
         </ul>
       </section>
 
+      <!-- 9. RWD -->
+      <section class="doc-section" id="sec-rwd">
+        <h2>9. Optymalizacja dla Smartfonów i Tabletów (RWD)</h2>
+        <p>Interfejs został dostosowany do pracy na urządzeniach mobilnych:</p>
+        <ul>
+          <li><b>Wysokość mapy:</b> Na ekranach &lt; 900px mapa zajmuje bezpieczne <code>38vh</code>, co umożliwia płynne przewijanie strony w dół bez przypadkowego przesuwania kafelków mapy palcem.</li>
+          <li><b>Przewijanie dotykowe:</b> Paski nawigacji posiadają natywne przewijanie z akceleracją sprzętową (<code>-webkit-overflow-scrolling: touch</code>) oraz ukryty pasek przewijania.</li>
+          <li><b>Bezpieczny margines dolny:</b> Elementy modalne i kalkulatory uwzględniają wycięcia ekranu smartfonów (<code>env(safe-area-inset-bottom)</code>).</li>
+        </ul>
+      </section>
+
       <!-- 9. CI/CD I NBP -->
       <section class="doc-section" id="sec-cicd">
-        <h2>9. Architektura CI/CD i Monitoring Kursów NBP</h2>
+        <h2>10. Architektura CI/CD i Monitoring Kursów NBP</h2>
         <p>Automatyzacja procesów w chmurze oparta jest na dwóch procesach GitHub Actions:</p>
         <ul>
           <li><b>`update_prices.yml` (pon–pt, 11:30 UTC):</b>
@@ -480,7 +496,7 @@ gh run view &lt;RUN_ID&gt; --log</div>
 
       <!-- 10. WDROŻENIE SWA -->
       <section class="doc-section" id="sec-deploy">
-        <h2>10. Hosting i Wdrożenie Produkcyjne (Azure Static Web Apps)</h2>
+        <h2>11. Hosting i Wdrożenie Produkcyjne (Azure Static Web Apps)</h2>
         <p>Aplikacja w 100% kwalifikuje się do bezpłatnego planu <b>Azure Static Web Apps (Free Tier)</b> oraz GitHub Pages:</p>
         <ul>
           <li><b>Plik konfiguracji:</b> <code>staticwebapp.config.json</code> definiuje nagłówki bezpieczeństwa (<code>nosniff</code>, <code>SAMEORIGIN</code>, <code>HSTS</code>) oraz regułę routingu fallback do <code>index.html</code>.</li>

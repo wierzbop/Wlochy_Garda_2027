@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤖</text></svg>">
+  <title>Plany Integracji z AI & LLM | Włochy & Chorwacja 2027</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .ai-container {
+      max-width: 1080px;
+      margin: 28px auto 70px;
+      padding: 0 20px;
+    }
+    .ai-card {
+      background: #fff;
+      border: 1px solid #dce7ed;
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 3px 12px rgba(23, 48, 71, 0.05);
+      line-height: 1.65;
+    }
+    .ai-card h2 {
+      margin: 0 0 14px;
+      color: #123c55;
+      font-size: 21px;
+      border-bottom: 2px solid #eef6f9;
+      padding-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ai-card h3 {
+      margin: 20px 0 8px;
+      color: #096c88;
+      font-size: 16.5px;
+    }
+    .free-badge-hero {
+      background: linear-gradient(135deg, #0f3e2b 0%, #1b6340 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 26px;
+      border: 1px solid #2e9160;
+      box-shadow: 0 4px 18px rgba(27, 99, 64, 0.2);
+    }
+    .free-badge-hero h2 {
+      margin: 0 0 8px;
+      font-size: 23px;
+      color: #a7f3d0;
+      border: none;
+      padding: 0;
+    }
+    .limits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .limit-box {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .limit-box b {
+      display: block;
+      font-size: 20px;
+      color: #ffd100;
+    }
+    .limit-box span {
+      font-size: 12px;
+      color: #e6f4ea;
+    }
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+    .arch-item {
+      background: #f8fbfd;
+      border: 1px solid #cfe0eb;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .arch-item h4 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: #123c55;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .code-preview {
+      background: #0f2438;
+      color: #e2f1fa;
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-family: Consolas, 'Cascadia Code', monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      background: #096c88;
+      color: #fff;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🤖 Plany Rozwoju i Integracji z AI (LLM)</h1>
+    <p>Projekt: Włochy & Chorwacja 2027 · Architektura Generowania Dowolnych Nowych Regionów i Tras za 0 zł</p>
+  </header>
+
+  <div class="region-nav">
+    <span class="region-label">🧭 Nawigacja:</span>
+    <a href="garda_kempingi_2027_1.html" class="region-link">🏞️ Jezioro Garda</a>
+    <a href="pisa.html" class="region-link">🏖️ Piza & Toskania</a>
+    <a href="venice.html" class="region-link">🎭 Wenecja & Riwiera</a>
+    <a href="istria.html" class="region-link">🇭🇷 Istria (Chorwacja)</a>
+    <a href="rezerwacje.html" class="region-link" style="background:#1b6340;border-color:#2e9160">📋 Moje Rezerwacje</a>
+    <a href="metodologia_cen.html" class="region-link">ℹ️ Metodologia Cen</a>
+    <a href="dokumentacja.html" class="region-link">📖 Dokumentacja</a>
+    <a href="ai_integracja.html" class="region-link active" style="margin-left:auto;background:#7c3aed;border-color:#9333ea">🤖 Plany AI (0 zł)</a>
+  </div>
+
+  <main class="ai-container">
+
+    <!-- HERO: CZY TO JEST DARMOWE? -->
+    <div class="free-badge-hero">
+      <h2>💰 Czy modele Gemini Flash są darmowe?</h2>
+      <p style="margin:0;font-size:14.5px;line-height:1.6">
+        <b>TAK, w 100% BEZPŁATNE!</b> Google w ramach platformy <b>Google AI Studio</b> udostępnia model <b>Gemini 1.5 Flash</b> oraz <b>Gemini 2.0 Flash</b> w darmowym planie (Free Tier). Do założenia konta i wygenerowania klucza API nie jest wymagane podpięcie karty płatniczej.
+      </p>
+      <div class="limits-grid">
+        <div class="limit-box">
+          <b>15 zapytań / min</b>
+          <span>Maksymalna prędkość (RPM)</span>
+        </div>
+        <div class="limit-box">
+          <b>1 500 zapytań / dzień</b>
+          <span>Dzienny darmowy limit (RPD)</span>
+        </div>
+        <div class="limit-box">
+          <b>1 000 000 tokenów / min</b>
+          <span>Pojemność analizy tekstu</span>
+        </div>
+        <div class="limit-box">
+          <b>0,00 zł</b>
+          <span>Koszt utrzymania i zapytań</span>
+        </div>
+      </div>
+      <p style="margin:12px 0 0;font-size:12.5px;color:#cbf3dd">
+        💡 <i>Dla potrzeb wyjazdu wakacyjnego, gdzie generuje się 1–3 nowe regiony, wykorzystacie promil (poniżej 0,1%) darmowego limitu dziennego.</i>
+      </p>
+    </div>
+
+    <!-- 1. JAK TO DZIAŁA? -->
+    <div class="ai-card">
+      <h2>1. Koncepcja: Wpisujesz cel, AI tworzy trasę i kempingi</h2>
+      <p>
+        Celem integracji jest umożliwienie użytkownikowi wpisania w aplikacji dowolnego kierunku na drugi etap urlopu (np. <i>„Słowenia – Jezioro Bled i Alpy Julijskie”</i>, <i>„Lazurowe Wybrzeże – Francja”</i> czy <i>„Dalmacja – Zadar”</i>), a model LLM samodzielnie:
+      </p>
+      <ul>
+        <li><b>Wylicza trasę z bazy wypadowej:</b> dystans z Piastowa do Gardy (~1 315 km), transfer z Gardy do nowego regionu oraz skróconą drogę powrotną do Polski.</li>
+        <li><b>Kalkuluje opłaty drogowe:</b> wymagane winiety (np. Słowenia, Szwajcaria, Francja) oraz szacunek bramek autostradowych.</li>
+        <li><b>Wyszukuje 3–5 sprawdzonych kempingów:</b> podaje współrzędne geograficzne (lat, lon) do naniesienia na mapę Leaflet, stawki w EUR, typy domków, zalety i wady do punktacji scoringowej.</li>
+        <li><b>Formułuje porady tankowania:</b> wskazuje zjazdy z autostrad na tanie stacje miejskie.</li>
+      </ul>
+    </div>
+
+    <!-- 2. 3 ARCHITEKTURY DARMOWYCH ROZWIĄZAŃ -->
+    <div class="ai-card">
+      <h2>2. Trzy Darmowe Warianty Architektury</h2>
+      <div class="arch-grid">
+        
+        <div class="arch-item">
+          <h4>⚡ Wariant 1: Generator w przeglądarce (Client-Side)</h4>
+          <p style="font-size:13px;color:#557082;flex:1">
+            Użytkownik klika w aplikacji przycisk <i>„✨ Dodaj region z AI”</i>, podaje swój darmowy klucz z Google AI Studio (zapisywany lokalnie w <code>localStorage</code>) i wpisuje nazwę regionu. Wynik natychmiast rozszerza pamięć podręczną i pojawia się w menu wyboru.
+          </p>
+          <div style="font-size:11.5px;font-weight:700;color:#166534;background:#dcfce7;padding:5px 8px;border-radius:6px">
+            ✓ Brak serwera · Natychmiastowy wynik · 0 zł
+          </div>
+        </div>
+
+        <div class="arch-item">
+          <h4>🤖 Wariant 2: Skrypt CLI / Asystent Repozytorium</h4>
+          <p style="font-size:13px;color:#557082;flex:1">
+            Darmowy klucz umieszczony w <code>.env</code> lub w GitHub Secrets. Uruchamiasz w konsoli polecenie <code>node scripts/ai_add_region.js "Austria Karyntia"</code>. Skrypt odpytuje Gemini, generuje plik HTML, aktualizuje <code>js/data.js</code> i automatycznie tworzy commit.
+          </p>
+          <div style="font-size:11.5px;font-weight:700;color:#1e40af;background:#dbeafe;padding:5px 8px;border-radius:6px">
+            ✓ Trwały zapis w kodzie · Wszyscy od razu widzą region
+          </div>
+        </div>
+
+        <div class="arch-item">
+          <h4>🔒 Wariant 3: Zero-API In-Browser (WebLLM / WebGPU)</h4>
+          <p style="font-size:13px;color:#557082;flex:1">
+            Użycie małego modelu (np. <i>SmolLM-360M</i> lub <i>Qwen-1.5B</i>) uruchamianego w 100% lokalnie w przeglądarce użytkownika za pomocą technologii WebGPU. Nie wymaga żadnych kluczy API ani połączenia z zewnętrzną chmurą.
+          </p>
+          <div style="font-size:11.5px;font-weight:700;color:#7c3aed;background:#f3e8ff;padding:5px 8px;border-radius:6px">
+            ✓ W 100% prywatne · Zero zewnętrznych zależności
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 3. WYMUSZONY FORMAT JSON (STRUCTURED OUTPUTS) -->
+    <div class="ai-card">
+      <h2>3. Jak zapewnić, że AI nie popełni błędu w formacie?</h2>
+      <p>
+        Dzięki funkcji <b>Structured Outputs</b> w Gemini API model nie zwraca luźnego tekstu, lecz surowy obiekt JSON o ściśle określonej strukturze, w 100% kompatybilny z kodem w <code>js/data.js</code>:
+      </p>
+      <div class="code-preview">// Przykładowy format JSON generowany przez Gemini 2.0 Flash:
+{
+  "regionKey": "bled_slovenia",
+  "name": "Słowenia · Jezioro Bled i Alpy Julijskie",
+  "shortName": "Bled (Słowenia)",
+  "distanceOneWay": 1050,
+  "distanceRoundtrip": 2100,
+  "mapCenter": [46.36, 14.09],
+  "mapZoom": 11,
+  "transferFromGarda": {
+    "distanceKm": 390,
+    "durationHours": "4h 15 min",
+    "tollEur": 34,
+    "routeDesc": "A4 Peschiera ➔ Wenecja ➔ Triest ➔ Lublana A1 ➔ Bled A2"
+  },
+  "returnToPoland": {
+    "distanceKm": 1050,
+    "durationHours": "10h 30 min",
+    "tollEur": 26,
+    "routeDesc": "Bled ➔ Karawanken Tunnel ➔ Villach A2 ➔ Wiedeń ➔ Ostrawa ➔ A1 Piastów"
+  },
+  "sites": [
+    {
+      "name": "Camping Bled",
+      "city": "Bled",
+      "lat": 46.3615,
+      "lon": 14.0812,
+      "minEur": 120,
+      "maxEur": 165,
+      "unit": "Mobile Home Eco Family (2 sypialnie)",
+      "tag": "Jezioro Bled · Alpy · Błękitna woda",
+      "verdict": "Bezpośrednio nad jeziorem · Czysty alpejski klimat · Kajaki",
+      "url": "https://www.sava-camping.com/en/camping-bled"
+    }
+  ]
+}</div>
+    </div>
+
+    <!-- 4. KROK PO KROKU: JAK UZYSKAĆ DARMOWY KLUCZ -->
+    <div class="ai-card">
+      <h2>4. Instrukcja: Jak zdobyć darmowy klucz Gemini w 60 sekund</h2>
+      <ol style="padding-left:20px;margin:10px 0;font-size:14px;color:#243e53">
+        <li style="margin-bottom:8px">
+          Wejdź na stronę: <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" style="color:#096c88;font-weight:700">Google AI Studio (aistudio.google.com) ↗</a>.
+        </li>
+        <li style="margin-bottom:8px">
+          Zaloguj się swoim standardowym kontem Google (Gmail).
+        </li>
+        <li style="margin-bottom:8px">
+          W lewym menu kliknij niebieski przycisk <b>„Get API key”</b>.
+        </li>
+        <li style="margin-bottom:8px">
+          Kliknij <b>„Create API key in new project”</b> i skopiuj wygenerowany ciąg znaków (np. <code>AIzaSy...</code>).
+        </li>
+        <li style="margin-bottom:8px">
+          Gotowe! Masz nielimitowany darmowy dostęp do 1 500 zapytań dziennie za 0 zł.
+        </li>
+      </ol>
+    </div>
+
+    <!-- 5. INTERAKTYWNA SYMULACJA PROTOTYPU -->
+    <div class="ai-card" style="background:#fdfefe;border-color:#b4d7e8">
+      <h2>5. Prototyp UI: Jak wyglądałby modal w aplikacji</h2>
+      <div style="background:#f0f7fa;border:1px dashed #096c88;border-radius:12px;padding:20px;max-width:540px;margin:10px auto">
+        <div style="font-weight:800;color:#123c55;font-size:15px;margin-bottom:4px">✨ Dodaj nowy region z asystentem AI</div>
+        <p style="font-size:12px;color:#557082;margin:0 0 12px">Wpisz dowolny region turystyczny w Europie, a Gemini wygeneruje kempingi i trasę:</p>
+        
+        <label style="font-size:11px;font-weight:700;color:#123c55;text-transform:uppercase;display:block;margin-bottom:4px">Nazwa regionu docelowego:</label>
+        <input type="text" id="sim-region-input" class="form-control" placeholder="np. Słowenia Jezioro Bled, Costa Brava Hiszpania..." value="Słowenia - Jezioro Bled">
+        
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+          <span style="font-size:11.5px;color:#166534;font-weight:700">✓ Gemini 2.0 Flash (Free Tier)</span>
+          <button type="button" class="btn" id="sim-btn-generate" style="font-size:12px;padding:7px 14px">
+            Generuj trasę i obiekty ➔
+          </button>
+        </div>
+        <div id="sim-result-box" style="display:none;margin-top:12px;padding:10px;background:#fff;border-radius:8px;border:1px solid #cce1ec;font-size:12px;color:#123c55">
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    document.getElementById('sim-btn-generate').addEventListener('click', () => {
+      const btn = document.getElementById('sim-btn-generate');
+      const box = document.getElementById('sim-result-box');
+      const val = document.getElementById('sim-region-input').value.trim();
+      
+      btn.disabled = true;
+      btn.textContent = 'Analizuję trasy i kempingi...';
+      box.style.display = 'block';
+      box.innerHTML = '⏳ <i>Odpytywanie modelu Gemini Flash o winiety, odległości z Piastowa i Gardy oraz ofertę kempingów...</i>';
+      
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = 'Generuj trasę i obiekty ➔';
+        box.innerHTML = `
+          <b>✓ Wygenerowano pomyślnie dla: "${val}"!</b><br>
+          • Dystans transferu z Gardy: <b>~390 km (ok. 4h 15 min)</b><br>
+          • Opłaty transferowe: <b>Włochy bramki ~21 € + winieta Słowenia 16 €</b><br>
+          • Droga powrotna do Piastowa: <b>~1 050 km (krótsza o 430 km niż z Toskanii!)</b><br>
+          • Znalezione obiekty: <b>Camping Bled, River Camping Bled, Camping Sobec</b>.<br>
+          <small style="color:#096c88;font-weight:700">W pełnej wersji obiekt zostaje zapisany w localStorage i pojawia się w menu wyboru.</small>
+        `;
+      }, 1200);
+    });
+  </script>
+</body>
+</html>
