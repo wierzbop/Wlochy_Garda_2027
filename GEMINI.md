@@ -39,6 +39,8 @@ Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)
 ├── sardynia.html               # Widok regionu: Sardynia (opcja zawieszona w UI)
 ├── rezerwacje.html             # Menadżer rzeczywistych rezerwacji, kosztów i voucherów
 ├── metodologia_cen.html        # Raport metodologiczny i status monitoringu NBP
+├── dokumentacja.html           # Kompletna dokumentacja techniczna w formacie HTML
+├── ai_integracja.html          # Analiza i plany integracji z LLM (Gemini Flash 0 zł)
 ├── README.md                   # Dokumentacja ogólna projektu
 ├── staticwebapp.config.json    # Konfiguracja nagłówków i routingu Azure SWA
 ├── css/
@@ -46,11 +48,13 @@ Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)
 ├── js/
 │   ├── data.js                 # Model danych obiektów, transferów i opłat
 │   ├── bookings.js             # Silnik kalkulatora i zapisu rezerwacji (rezerwacje.html)
+│   ├── ai_service.js           # Niezależny moduł integracji z darmowym modelem Gemini Flash (0 zł)
 │   └── app.js                  # Silnik aplikacji, kalkulatory, Leaflet, UI
 ├── data/
 │   ├── live_prices.json        # Dzienny snapshot cenowy i kursu EUR/PLN
 │   └── prices_history.json     # Chronologiczne archiwum notowań
 ├── scripts/
+│   ├── ai_add_region.js        # Asystent CLI Node.js generujący nowe regiony z Gemini Flash
 │   ├── fetch_prices.js         # Skrypt Node.js odpytujący API NBP
 │   ├── test_links.py           # Tester linków w Pythonie (SSPI, Soft-404, UTF-8)
 │   ├── test_links.sh           # Tester linków w Bashu (cURL, trap Ctrl+C)
@@ -205,6 +209,12 @@ Do lokalnego zarządzania procesami GitHub Actions z konsoli (PowerShell / Git B
 - **Elastyczność tabletowa:** Układ `.layout` operuje na elastycznych kolumnach `minmax(330px, 390px) minmax(0, 1fr)`, zapobiegając ucinaniu kart na urządzeniach typu iPad (768–1024px).
 - **Wsparcie Safe Area:** Formularze i okna modalne uwzględniają `env(safe-area-inset-bottom)` dla nowoczesnych smartfonów z belką nawigacyjną.
 - **Siatka modala na wąskich ekranach:** Klasa `.wizard-choice-grid` na ekranach < 500px automatycznie przełącza się na 1 kolumnę z powiększonymi przyciskami dotykowymi min. 44px.
+
+### N. Architektura Modułu AI i Integracji z LLM (Gemini Flash)
+- **Bezkosztowy model (Free Tier):** Integracja bazuje na modelach `gemini-2.0-flash` oraz `gemini-1.5-flash` dostępnych w Google AI Studio z darmowym limitem do 1 500 zapytań dziennie i brakiem wymogu podpinania karty płatniczej.
+- **Klient w przeglądarce (`js/ai_service.js`):** Samodzielny moduł używający Structured Outputs (`responseMimeType: "application/json"`), który na podstawie zapytania użytkownika generuje kompletny obiekt regionu z kalkulacją odległości z Piastowa i Gardy, opłatami i listą kempingów.
+- **Asystent CLI (`scripts/ai_add_region.js`):** Narzędzie konsolowe Node.js generujące gotowe obiekty JSON do rozszerzania `js/data.js` bez zewnętrznych zależności npm.
+- **Odporność i brak regresji:** Moduły AI są całkowicie odseparowane od krytycznej ścieżki `app.js` i `data.js`, eliminując ryzyko błędów dla istniejących widoków.
 
 ---
 

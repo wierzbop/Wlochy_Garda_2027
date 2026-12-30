@@ -290,15 +290,21 @@
 
     <!-- 5. INTERAKTYWNA SYMULACJA PROTOTYPU -->
     <div class="ai-card" style="background:#fdfefe;border-color:#b4d7e8">
-      <h2>5. Prototyp UI: Jak wyglądałby modal w aplikacji</h2>
+      <h2>5. Prototyp UI: Generator Regionów na Żywo (Live API & Demo)</h2>
       <div style="background:#f0f7fa;border:1px dashed #096c88;border-radius:12px;padding:20px;max-width:540px;margin:10px auto">
         <div style="font-weight:800;color:#123c55;font-size:15px;margin-bottom:4px">✨ Dodaj nowy region z asystentem AI</div>
-        <p style="font-size:12px;color:#557082;margin:0 0 12px">Wpisz dowolny region turystyczny w Europie, a Gemini wygeneruje kempingi i trasę:</p>
+        <p style="font-size:12px;color:#557082;margin:0 0 12px">Wpisz cel podróży. Jeśli podasz darmowy klucz z Google AI Studio, zapytanie odpyta prawdziwe API. Bez klucza zadziała natychmiastowy tryb symulacji (Mock Demo):</p>
+        
+        <div style="margin-bottom:10px">
+          <label style="font-size:11px;font-weight:700;color:#123c55;text-transform:uppercase;display:block;margin-bottom:4px">Twój darmowy klucz Gemini API (opcjonalny):</label>
+          <input type="password" id="sim-api-key-input" class="form-control" placeholder="AIzaSy... (lub puste = tryb demo)">
+          <small style="font-size:10.5px;color:#557082">Klucz nie opuszcza Twojej przeglądarki (klient HTTPS).</small>
+        </div>
         
         <label style="font-size:11px;font-weight:700;color:#123c55;text-transform:uppercase;display:block;margin-bottom:4px">Nazwa regionu docelowego:</label>
         <input type="text" id="sim-region-input" class="form-control" placeholder="np. Słowenia Jezioro Bled, Costa Brava Hiszpania..." value="Słowenia - Jezioro Bled">
         
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap">
           <span style="font-size:11.5px;color:#166534;font-weight:700">✓ Gemini 2.0 Flash (Free Tier)</span>
           <button type="button" class="btn" id="sim-btn-generate" style="font-size:12px;padding:7px 14px">
             Generuj trasę i obiekty ➔
@@ -311,29 +317,46 @@
 
   </main>
 
+  <script src="js/ai_service.js"></script>
   <script>
-    document.getElementById('sim-btn-generate').addEventListener('click', () => {
+    document.getElementById('sim-btn-generate').addEventListener('click', async () => {
       const btn = document.getElementById('sim-btn-generate');
       const box = document.getElementById('sim-result-box');
       const val = document.getElementById('sim-region-input').value.trim();
+      const keyVal = document.getElementById('sim-api-key-input').value.trim();
       
       btn.disabled = true;
       btn.textContent = 'Analizuję trasy i kempingi...';
       box.style.display = 'block';
       box.innerHTML = '⏳ <i>Odpytywanie modelu Gemini Flash o winiety, odległości z Piastowa i Gardy oraz ofertę kempingów...</i>';
       
-      setTimeout(() => {
+      try {
+        let result;
+        if (keyVal) {
+          result = await AiService.generateRegion(keyVal, val);
+        } else {
+          await new Promise(r => setTimeout(r, 900));
+          result = AiService.getMockRegion(val);
+        }
+
+        const s = result.sites && result.sites[0];
+        box.innerHTML = `
+          <div style="color:#166534;font-weight:800;margin-bottom:6px">✓ ${keyVal ? 'Pobrano na żywo z Gemini API' : 'Pomyślnie wygenerowano (Tryb Demo)'} dla: "${result.name}"</div>
+          • Dystans transferu z Gardy: <b>~${result.transferFromGarda?.distanceKm || 380} km (${result.transferFromGarda?.durationHours || '4h'})</b><br>
+          • Opłaty transferowe: <b>ok. ${result.transferFromGarda?.tollEur || 30} €</b><br>
+          • Powrót do Piastowa: <b>~${result.returnToPoland?.distanceKm || 1050} km (${result.returnToPoland?.durationHours || '11h'})</b><br>
+          ${s ? `• Przykładowy kemping: <b>${s.name}</b> (${s.minEur}–${s.maxEur} €/doba, ${s.unit})<br>` : ''}
+          <details style="margin-top:8px">
+            <summary style="cursor:pointer;color:#096c88;font-weight:700">Pokaż surowy JSON wygenerowany przez LLM</summary>
+            <pre style="background:#0f2438;color:#d8edf5;padding:8px;border-radius:6px;font-size:11px;overflow-x:auto">${JSON.stringify(result, null, 2)}</pre>
+          </details>
+        `;
+      } catch (err) {
+        box.innerHTML = `<span style="color:#991b1b;font-weight:700">❌ Błąd generowania:</span> ${err.message}`;
+      } finally {
         btn.disabled = false;
         btn.textContent = 'Generuj trasę i obiekty ➔';
-        box.innerHTML = `
-          <b>✓ Wygenerowano pomyślnie dla: "${val}"!</b><br>
-          • Dystans transferu z Gardy: <b>~390 km (ok. 4h 15 min)</b><br>
-          • Opłaty transferowe: <b>Włochy bramki ~21 € + winieta Słowenia 16 €</b><br>
-          • Droga powrotna do Piastowa: <b>~1 050 km (krótsza o 430 km niż z Toskanii!)</b><br>
-          • Znalezione obiekty: <b>Camping Bled, River Camping Bled, Camping Sobec</b>.<br>
-          <small style="color:#096c88;font-weight:700">W pełnej wersji obiekt zostaje zapisany w localStorage i pojawia się w menu wyboru.</small>
-        `;
-      }, 1200);
+      }
     });
   </script>
 </body>
