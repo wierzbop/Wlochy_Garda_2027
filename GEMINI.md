@@ -84,6 +84,11 @@ Aplikacja uwzględnia 4 standardy domków holenderskich:
 - **Azure Lounge (Benchmark 1.0x):** duże przeszklenia, łóżko małżeńskie 160×200 cm, obszerny taras Lounge z sofą narożną.
 - **Premium (+25%):** segment luksusowy, zmywarka do naczyń, ekspres Nespresso, grill.
 
+#### Źródła stawek bazowych w EUR (`minEur` i `maxEur` w `js/data.js`):
+- **Kempingi z oferty Eurocamp:** taryfikatory hurtowe European Camping Group (ECG), Roan i Albatross Reisen na drugą połowę czerwca. Eurocamp dzierżawi wieloletnie sektory parceli (allotment) i operuje na własnej flocie domków, eliminując 15–20% prowizji pośredników OTA (Booking.com).
+- **Kempingi spoza Eurocamp (Direct):** oficjalne silniki rezerwacyjne sieci resortów (Human Company – *Hu Park Albatros*, Baia Holiday – *Piccola Gardiola*, *Isuledda*) oraz cenniki publikowane przez recepcje i ich profile na Booking.com.
+- **Harmonogram cen na lato 2027:** Eurocamp otwiera oficjalną przedsprzedaż na sezon 2027 w formule *Early Booking* (rabaty przedsprzedażowe do 25%) **jesienią 2026 roku** (wrzesień – listopad). Wówczas referencyjne widełki w `data.js` zostaną zastąpione ostatecznymi stawkami z systemu rezerwacyjnego.
+
 ### D. Model Sezonowości Cenowej (Progi Turnusowe)
 W przypadku Etapu 2 (Piza) daty pobytu przesuwają się na koniec czerwca i początek lipca. Algorytm `getStageDatesAndSeason(nights)` bada każdą dobę pobytu:
 - Doby do 25 czerwca: współczynnik bazowy `1.0`.
@@ -92,9 +97,13 @@ W przypadku Etapu 2 (Piza) daty pobytu przesuwają się na koniec czerwca i pocz
 Aplikacja wylicza średni ważony mnożnik i odpowiednio koryguje stawki, informując o tym użytkownika dedykowanym banerem ostrzegawczym.
 
 ### E. Porównanie z Rynkiem (Eurocamp vs Booking / Recepcja)
-Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor` (zazwyczaj +8% do +15%) i w czasie rzeczywistym kalkuluje:
+Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor` (zazwyczaj +8% do +15%) i w funkcji `calcPrices()` w `js/app.js` wylicza w czasie rzeczywistym:
 - Rynkowy koszt rezerwacji bezpośredniej przez Booking.com lub recepcję resortu.
 - Szacowaną kwotę oszczędności przy wczesnej rezerwacji u touroperatora na 1 domek oraz łącznie na 2 domki (8 osób).
+- **Wzór kalkulacji pobytu w kodzie:**
+  $$\text{Cena 1 doby} = \text{Stawka bazowa} \times \text{Mnożnik standardu} \times \text{Średni ważony mnożnik sezonu}$$
+  $$\text{Koszt pobytu EUR} = \text{Cena 1 doby} \times \text{Liczba nocy}$$
+  $$\text{Koszt pobytu PLN} = \text{Koszt pobytu EUR} \times \text{Kurs średni EUR/PLN (NBP)}$$
 - **Stabilne Linki Rezerwacyjne:** Funkcja `getDynamicBookingUrl(s, nights)` kieruje bezpośrednio na zweryfikowane adresy Eurocamp.pl z poprawnymi prefiksami regionalnymi (np. `/toskania-i-elba/`), zabezpieczając użytkownika przed błędem 404 powodowanym przez zapytania o nieotwarty jeszcze sezon 2027.
 - **Higiena Interfejsu Zakładek:** Pasek kontrolny `.control-bar` (wybór nocy, standardu i kurs waluty) jest aktywny wyłącznie w widoku `tab-map` – przy przełączaniu na tabelę, ranking, trendy czy trasę jest ukrywany, zapewniając czytelny widok.
 
@@ -204,6 +213,21 @@ Do lokalnego zarządzania procesami GitHub Actions z konsoli (PowerShell / Git B
 [Git Auto-Commit: github-actions[bot]]
 ```
 
+### Horyzont Czasowy i Zasady Śledzenia Historii:
+- **Archiwum bezterminowe (`data/prices_history.json`):**
+  - **Brak limitu dni:** Bot nie ucina historii (dane gromadzone są w trybie append z deduplikacją tego samego dnia roboczego od grudnia 2026 r. aż do samego wyjazdu w lipcu 2027 r.).
+  - **Zawartość wpisu:** Oficjalna data NBP, kurs EUR/PLN oraz snapshot wyliczonych cen 7-dniowych dla wszystkich 9 monitorowanych obiektów.
+- **Bieżąca delta wskaźnika (`data/live_prices.json`):**
+  - Przechowuje porównanie z **ostatnich 2 notowań roboczych (Dziś vs Wczoraj)**.
+  - Wylicza różnicę kursową (`diff_rate`), zmianę kosztu pobytu w PLN (`diff_pln`) i EUR (`diff_eur`) oraz procentową zmianę (`change_pct`).
+  - Baner na `metodologia_cen.html` klasyfikuje trend: `taniej` (zielony), `drożej` (czerwony) lub `bez_zmian` (neutralny).
+
+### Prezentacja Historii w Interfejsie (`metodologia_cen.html`):
+- **Tabela 14 ostatnich notowań:** Zestawia datę, oficjalny kurs EUR/PLN, dzienną deltę kursową (ze strzałkami i kolorystyką) oraz przeliczone ceny 7-dniowego pobytu dla 3 kluczowych resortów (*Hu Park Albatros*, *Camping Bella Italia*, *Marina di Venezia*).
+- **Architektura dwupoziomowego pobierania danych w tabeli:**
+  1. Próba odczytu z `data/prices_history.json` (jeśli zawiera co najmniej 14 wpisów).
+  2. Bezpośredni fallback do endpointu publicznego API NBP (`https://api.nbp.pl/api/exchangerates/rates/a/eur/last/15/?format=json`) – pobiera 15 ostatnich kursów, wylicza 14 pełnych delt dziennych i dynamicznie renderuje wiersze tabeli.
+
 ### Mechanizm Odczytu w Przeglądarce:
 1. Aplikacja próbuje odczytać `data/live_prices.json`.
 2. Jeśli plik jest niedostępny (np. otwieranie lokalne przez protokół `file:///`), następuje automatyczny fallback bezpośrednio do publicznego endpointu NBP (`https://api.nbp.pl/api/exchangerates/rates/a/eur/last/2/?format=json`), który nie posiada blokad CORS.
@@ -231,6 +255,14 @@ Do lokalnego zarządzania procesami GitHub Actions z konsoli (PowerShell / Git B
 | `garda_fuel_price_pln` | `number` | Cena litra paliwa w PLN (domyślnie 6.65). |
 | `garda_fuel_price_eur` | `number` | Cena litra paliwa w EUR (domyślnie 1.55). |
 | `trip_actual_bookings_data` | `string` (JSON) | Obiekt z danymi potwierdzonych rezerwacji kempingów, voucherów, opłat i transportu z `rezerwacje.html`. |
+
+### Architektura Izolacji Danych i Model Wielodostępności (Client-Side Multi-Tenancy):
+- **Niezależność konfiguracji użytkowników:** Aplikacja działa w modelu *Local-First / Zero-Backend*. Każda osoba (np. Paweł, Jan, Tomek), która otwiera stronę na swoim urządzeniu (smartfonie, laptopie), posiada własną, całkowicie odizolowaną piaskownicę `localStorage` przypisaną do domeny zgodnie ze standardem *Same-Origin Policy*.
+- **Brak współdzielonej bazy danych:** Serwer GitHub Pages / Azure SWA jedynie serwuje statyczne pliki (HTML, JS, CSS, JSON). Nie przyjmuje, nie przetwarza ani nie składuje danych formularzy, co gwarantuje pełną prywatność i brak ryzyka nadpisania kalkulacji jednej rodziny przez drugą.
+- **Scenariusze brzegowe i dobre praktyki:**
+  - *Współdzielenie urządzenia:* Jeśli dwie osoby korzystają z tego samego komputera i tego samego profilu przeglądarki, będą dzielić ten sam stan `localStorage`. Rozwiązaniem jest korzystanie z osobnych profili przeglądarki (np. profil „Jan”, profil „Tomek”) lub własnych urządzeń mobilnych.
+  - *Tryb incognito / prywatny:* Zamknięcie karty incognito czyści `localStorage`. Zaleca się otwieranie aplikacji w standardowym oknie przeglądarki w celu zachowania ciągłości kalkulacji.
+- **Wymiana danych między rodzinami:** Zamiast skomplikowanego backendu z kontami i hasłami, transfer ustaleń pomiędzy uczestnikami wyjazdu realizowany jest asynchronicznie za pomocą wbudowanego generatora raportów (*„📲 Kopiuj podsumowanie na WhatsApp”* na podstronie `rezerwacje.html`).
 
 ---
 

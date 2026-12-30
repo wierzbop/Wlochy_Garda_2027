@@ -128,16 +128,60 @@
       </div>
     </div>
 
+    <div class="article-card" id="history-card">
+      <h2>📅 Ostatnie 14 notowań kursu EUR/PLN i szacunkowych cen</h2>
+      <p style="margin-bottom:14px;color:#557082;font-size:13.5px">
+        Zestawienie zmian oficjalnego kursu średniego NBP (Tabela A) oraz ich wpływu na szacunkowy koszt 7-dniowego pobytu (1 domek, standard bazowy) w kluczowych resortach.
+      </p>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
+          <thead>
+            <tr style="background:#18425d;color:#fff">
+              <th style="padding:10px 12px;white-space:nowrap">Data notowania</th>
+              <th style="padding:10px 12px;white-space:nowrap">Kurs NBP (1 EUR)</th>
+              <th style="padding:10px 12px;white-space:nowrap">Zmiana dzienna</th>
+              <th style="padding:10px 12px;white-space:nowrap">Hu Park Albatros (Toskania)</th>
+              <th style="padding:10px 12px;white-space:nowrap">Camping Bella Italia (Garda)</th>
+              <th style="padding:10px 12px;white-space:nowrap">Marina di Venezia (Wenecja)</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body">
+            <tr>
+              <td colspan="6" style="text-align:center;padding:16px;color:#64748b">Ładowanie historii notowań...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:#64748b;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+        <span>Źródło: <code>data/prices_history.json</code> (archiwum GitHub Actions) / fallback API NBP.</span>
+        <span>Kalkulacja dla 1 domku na 7 nocy (wartość uśredniona).</span>
+      </div>
+    </div>
+
     <div class="article-card">
       <h2>1. Jak to jest liczone w kodzie aplikacji (app.js i data.js)?</h2>
       <p>
-        Dla każdego kempingu zintegrowanego z ofertą touroperatora Eurocamp zdefiniowaliśmy rynkową stawkę bazową za dobę na przełom niskiego i średniego sezonu (druga połowa czerwca, turnus 19–26.06.2027), mnożnik wybranego standardu domku oraz współczynnik ceny bezpośredniej.
+        Dla każdego kempingu zintegrowanego z ofertą touroperatora Eurocamp zdefiniowaliśmy rynkową stawkę bazową za dobę na przełom niskiego i średniego sezonu (druga połowa czerwca, turnus 19–26.06.2027), mnożnik wybranego standardu domku, model sezonowości oraz współczynnik ceny bezpośredniej.
       </p>
+
+      <div class="calc-example-box" style="border-left-color:#27ae60;background:#f3faf6">
+        <b>GŁÓWNY WZÓR KALKULACJI POBYTU (funkcja calcPrices() w app.js):</b><br><br>
+        <code>Cena 1 doby (€) = Stawka bazowa (€) × Mnożnik standardu × Średni ważony mnożnik sezonu</code><br>
+        <code>Koszt pobytu (€) = Cena 1 doby (€) × Liczba nocy</code><br>
+        <code>Koszt pobytu (zł) = Koszt pobytu (€) × Oficjalny kurs średni EUR/PLN (NBP)</code>
+      </div>
 
       <h3>Przykład kalkulacji: Hu Park Albatros Village (Toskania)</h3>
       <ul>
         <li><b>Stawka bazowa Eurocamp:</b> 135 – 195 € / doba (za 1 domek 4-osobowy).</li>
         <li><b>Mnożnik standardu (Tier):</b> dla wariantu <b>Azure Lounge</b> wynosi <code>1.0</code> (dla <i>Classic</i>: <code>0.88</code>, dla <i>Comfort</i>: <code>0.94</code>, a dla <i>Premium</i>: <code>1.25</code>).</li>
+        <li><b>Mnożnik sezonowości (getStageDatesAndSeason):</b>
+          <ul style="margin:4px 0 6px">
+            <li>Doby do 25 czerwca: mnożnik <code>1.00</code>.</li>
+            <li>Doby 26–30 czerwca: mnożnik <code>1.18</code> (+18% – początek wakacji szkolnych w Niemczech i Holandii).</li>
+            <li>Doby w lipcu: mnożnik <code>1.45</code> (+45% – szczyt letniego sezonu nad morzem).</li>
+          </ul>
+        </li>
         <li><b>Współczynnik ceny bezpośredniej (directFactor):</b> <code>1.14</code> (+14% narzutu w kanale Booking / recepcja kempingu).</li>
         <li><b>Kurs przeliczeniowy:</b> <code>1 EUR = 4,2850 PLN (oficjalny kurs NBP)</code>.</li>
       </ul>
@@ -239,6 +283,18 @@
           <h4>🤖 Jak działa automatyzacja (GitHub Actions)?</h4>
           <p>
             Skrypt chmurowy <code>scripts/fetch_prices.js</code> uruchamia się w dni robocze (pon–pt) o <b>11:30 UTC</b> (12:30 zima / 13:30 lato w PL, tuż po publikacji nowej Tabeli A przez NBP) w środowisku GitHub Actions. Pobiera ostatnie dwa notowania NBP, przelicza koszty dla monitorowanych kempingów, wylicza delty (różnice w PLN i %) względem poprzedniego dnia i zapisuje wynik do pliku <code>data/live_prices.json</code>.
+          </p>
+        </div>
+        <div class="reason-item">
+          <h4>📈 Archiwum bezterminowe vs wskaźnik bieżący</h4>
+          <p>
+            Plik <code>data/prices_history.json</code> gromadzi pełną historię notowań <b>bez limitu dni</b> (dopisuje codziennie jeden snapshot kursu i cen kempingów aż do samego wyjazdu w lipcu 2027 r.). Z kolei <code>data/live_prices.json</code> odpowiada za bieżący baner delty (porównanie <b>Dziś vs Wczoraj</b>).
+          </p>
+        </div>
+        <div class="reason-item">
+          <h4>🛡️ Dwupoziomowe zasilanie tabeli 14 notowań</h4>
+          <p>
+            Tabela 14 ostatnich notowań najpierw próbuje odczytać lokalne archiwum <code>prices_history.json</code>. Jeśli danych jest mniej niż 14 lub plik jest niedostępny, aplikacja wykonuje bezpieczny fallback bezpośrednio do publicznego API NBP (<code>/rates/a/eur/last/15/</code>), gwarantując ciągłość wyświetlania danych.
           </p>
         </div>
         <div class="reason-item">
@@ -344,6 +400,87 @@
             applyLiveTrackerData('Aktualne notowanie NBP', 4.2850, -0.0130, null);
           });
       });
+  </script>
+  <script>
+    function renderHistoryTable(items) {
+      const tbody = document.getElementById('history-table-body');
+      if (!tbody) return;
+      if (!items || items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:14px;color:#64748b">Brak dostępnych danych historycznych.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = items.map(row => {
+        const diffSign = row.diff > 0 ? `+${row.diff.toFixed(4)} zł` : row.diff < 0 ? `${row.diff.toFixed(4)} zł` : '0,0000 zł';
+        const diffColor = row.diff > 0 ? '#991b1b' : row.diff < 0 ? '#166534' : '#64748b';
+        const diffArrow = row.diff > 0 ? '▲ ' : row.diff < 0 ? '▼ ' : '';
+        return `
+          <tr>
+            <td style="font-weight:700;color:#123c55;white-space:nowrap">${row.date}</td>
+            <td style="white-space:nowrap"><b>${row.rate.toFixed(4).replace('.', ',')} zł</b></td>
+            <td style="color:${diffColor};font-weight:700;white-space:nowrap">${diffArrow}${diffSign.replace('.', ',')}</td>
+            <td>${row.priceAlbatros}</td>
+            <td>${row.priceBella}</td>
+            <td>${row.priceMarina}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function loadHistoryData() {
+      fetch('data/prices_history.json')
+        .then(res => {
+          if (!res.ok) throw new Error('Brak pliku prices_history.json');
+          return res.json();
+        })
+        .then(hist => {
+          if (!Array.isArray(hist) || hist.length < 14) throw new Error('Za mało wpisów w historii, fallback do NBP API');
+          const slice = hist.slice(-14).reverse();
+          const rows = slice.map((entry, idx) => {
+            const prevEntry = (idx + 1 < slice.length) ? slice[idx + 1] : null;
+            const diff = prevEntry ? entry.nbp_eur_rate - prevEntry.nbp_eur_rate : 0.0;
+            const snap = entry.snapshot || {};
+            return {
+              date: entry.date,
+              rate: entry.nbp_eur_rate,
+              diff: diff,
+              priceAlbatros: snap.hu_park_albatros ? snap.hu_park_albatros.price_7nights_1unit_pln : `~${Math.round(1155 * entry.nbp_eur_rate).toLocaleString('pl-PL')} zł`,
+              priceBella: snap.bella_italia ? snap.bella_italia.price_7nights_1unit_pln : `~${Math.round(945 * entry.nbp_eur_rate).toLocaleString('pl-PL')} zł`,
+              priceMarina: snap.marina_di_venezia ? snap.marina_di_venezia.price_7nights_1unit_pln : `~${Math.round(1068 * entry.nbp_eur_rate).toLocaleString('pl-PL')} zł`
+            };
+          });
+          renderHistoryTable(rows);
+        })
+        .catch(() => {
+          // Fallback do API NBP: pobieramy 15 ostatnich notowań, aby wyliczyć 14 pełnych delt
+          fetch('https://api.nbp.pl/api/exchangerates/rates/a/eur/last/15/?format=json', { headers: { 'Accept': 'application/json' } })
+            .then(res => {
+              if (!res.ok) throw new Error('Błąd NBP API');
+              return res.json();
+            })
+            .then(nbpData => {
+              const rates = nbpData.rates || [];
+              const rows = [];
+              for (let i = rates.length - 1; i >= 1 && rows.length < 14; i--) {
+                const cur = rates[i];
+                const prev = rates[i - 1];
+                const rate = cur.mid;
+                const diff = cur.mid - prev.mid;
+                rows.push({
+                  date: cur.effectiveDate,
+                  rate: rate,
+                  diff: diff,
+                  priceAlbatros: `~${Math.round(1155 * rate).toLocaleString('pl-PL')} zł`,
+                  priceBella: `~${Math.round(945 * rate).toLocaleString('pl-PL')} zł`,
+                  priceMarina: `~${Math.round(1068 * rate).toLocaleString('pl-PL')} zł`
+                });
+              }
+              renderHistoryTable(rows);
+            })
+            .catch(() => renderHistoryTable([]));
+        });
+    }
+    loadHistoryData();
   </script>
 </body>
 </html>

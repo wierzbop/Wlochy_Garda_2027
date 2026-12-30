@@ -172,6 +172,13 @@ Aplikacja działa w pełni po stronie klienta – wszystkie wybory (standardy, d
 - `eurocamp_tier` – preferowany standard domku.
 - `nbp_eur_rate` – ostatnio pobrany kurs walutowy.
 
+### 🔒 Prywatność i Niezależność Konfiguracji (Wielodostępność bez Logowania)
+- **Dlaczego Jan nie widzi danych Tomka ani Pawła?** Aplikacja działa w modelu *Local-First / Zero-Backend*. Wszystkie parametry (długości etapów, stawki paliwa, standardy, wpisane zaliczki i numery voucherów) zapisują się **wyłącznie w lokalnej pamięci podręcznej przeglądarki danego urządzenia**.
+- **Brak centralnej bazy danych:** Strona jest serwowana statycznie. Serwer nie zbiera ani nie składuje danych formularzy – każdy użytkownik na swoim telefonie lub komputerze posiada w 100% niezależny egzemplarz planera.
+- **Kiedy dane mogłyby się wymieszać?** Wyłącznie w sytuacji, gdy dwie osoby usiądą do tego samego fizycznego komputera i otworzą tę samą przeglądarkę na wspólnym profilu. Aby tego uniknąć, wystarczy używać własnych telefonów lub odrębnych profili przeglądarki.
+- **Uwaga na tryb incognito:** Otwarcie strony w oknie prywatnym powoduje usunięcie wpisanych danych po zamknięciu karty. Zaleca się korzystanie ze zwykłego okna.
+- **Wymiana ustaleń między rodzinami:** Gotowe parametry i podsumowanie kosztów można przekazać drugiej rodzinie jednym kliknięciem za pomocą przycisku **„📲 Kopiuj podsumowanie na WhatsApp”** w menedżerze rezerwacji.
+
 ---
 
 ## 📄 Licencja
