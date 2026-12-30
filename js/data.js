@@ -730,4 +730,181 @@ const REGIONS_DATA = {
       }
     ]
   },
+  istria: {
+    name: 'Chorwacja · Półwysep Istria',
+    shortName: 'Istria (Chorwacja)',
+    title: 'Chorwacja · Istria · Kempingi nad Morzem',
+    routeTarget: 'Chorwacja · Istria (Poreč / Umag / Rovinj)',
+    distanceOneWay: 1240,
+    distanceRoundtrip: 2480,
+    mapCenter: [45.22, 13.65],
+    mapZoom: 10,
+    tollHeader: '🎟️ Winiety i opłaty drogowe (1 auto w obie strony)',
+    tollHtml: `
+      <ul style="margin:6px 0 0;padding-left:18px">
+        <li><b>Czechy:</b> e-winieta 10-dniowa ok. <b>270 CZK (~48 zł)</b>.</li>
+        <li><b>Austria:</b> e-winieta 10-dniowa ok. <b>11,50 € (~50 zł)</b>.</li>
+        <li><b>Słowenia:</b> e-winieta tygodniowa <b>16 €</b> lub miesięczna <b>32 € (~140 zł)</b>.</li>
+        <li><b>Chorwacja (Ipsilon Istriano):</b> autostrada A9 Bina Istra ok. <b>4 – 7 € w 1 stronę (~45 zł w 2 strony)</b>.</li>
+        <li><b>Razem opłaty drogowe:</b> ok. <b>280 – 320 zł / auto</b> w obie strony (bezpłatna strefa Schengen od 2023 r. – brak kontroli na granicy ze Słowenią!).</li>
+      </ul>`,
+    timelineHtml: `
+      <div class="route-step"><h4>1. Polska: Piastów → A2 → A1 Gorzyczki (granica CZ)</h4><p>~375 km · ok. 3.5h. <b>Tankowanie do pełna:</b> MOP Mszana / Gorzyczki tuż przed granicą.</p></div>
+      <div class="route-step"><h4>2. Czechy: Ostrawa → Ołomuniec → Brno → Mikulov</h4><p>~215 km · ok. 2h 15 min. Czeska e-winieta (edalnice.cz). Płynny tranzyt bez tankowania przy autostradzie.</p></div>
+      <div class="route-step"><h4>3. Austria: Wiedeń (S1) → Graz (A2) → Spielfeld (granica SLO)</h4><p>~310 km · ok. 3h 15 min. Austriacka e-winieta (asfinag.at). Tani zjazd na tankowanie miejskie w Graz/Leibnitz.</p></div>
+      <div class="route-step"><h4>4. Słowenia: Maribor → Lublana → Koper (A1)</h4><p>~220 km · ok. 2.5h. Słoweńska e-winieta (evinjeta.dars.si). Nowoczesna autostrada przez Alpy Julijskie.</p></div>
+      <div class="route-step last"><h4>5. Chorwacja (Istria): Dragonja → Umag / Poreč / Vrsar (A9)</h4><p>~40–70 km · ok. 45 min. Autostrada Ipsilon Istriano prosto do resortów nad Adriatykiem. Brak kontroli granicznej (Schengen)!</p></div>`,
+    fuelTipsHtml: `
+      <ul style="margin:6px 0 0;padding-left:18px;line-height:1.55">
+        <li><b>⛽ Krok 1 – Polska (do pełna):</b> MOP Gorzyczki na A1.</li>
+        <li><b>🇨🇿 Czechy:</b> Przejazd tranzytowy ~215 km bez tankowania na drogich stacjach D1.</li>
+        <li><b>🇦🇹 Austria:</b> Zjazd 1 km z autostrady przed granicą w Leibnitz (stacje Hofer / Jet) pozwala zaoszczędzić ok. 1,50 zł na litrze.</li>
+        <li><b>🇭🇷 Chorwacja:</b> Ceny paliw w Chorwacji są regulowane urzędowo co 2 tygodnie przez rząd (często tańsze niż we Włoszech, ok. 1.45–1.52 €/l na stacjach INA / Petrol).</li>
+      </ul>`,
+    sites: [
+      {
+        isEurocamp: true,
+        eurocampCode: 'CA014',
+        directVendor: 'Plava Laguna Direct',
+        directFactor: 1.12,
+        name: 'Camping Bijela Uvala',
+        city: 'Poreč / Funtana',
+        lat: 45.1920,
+        lon: 13.5975,
+        desc: 'Jeden z najbardziej utytułowanych kempingów w Chorwacji. Otoczony lasem dębowym, z 4 słodkowodnymi kompleksami basenowymi, plażą Błękitnej Flagi i promenadą do urokliwego Poreča.',
+        unit: 'Mobile Home Comfort / Azure (2 sypialnie)',
+        tag: 'Poreč · 4 baseny · Błękitna Flaga',
+        color: '#096c88',
+        verdict: 'Wzorowa czystość morza · Genialne baseny w cenie · Cień sosen i dębów',
+        minEur: 110,
+        maxEur: 155,
+        extras: 'Klimatyzacja: w cenie; sprzątanie: własne (0 zł) lub 50 €; pościel: 12 €/os.; kaucja: 100 €',
+        linen: 'Wypożyczenie na recepcji lub własna pościel z domu (0 zł).',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [70, 105, 130, 210, 260, 90],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalna (własna = 0 zł)', pts: -2 },
+          { type: 'bonus', text: 'Krystaliczne morze z certyfikatem Błękitnej Flagi', pts: +16 },
+          { type: 'bonus', text: 'Klimatyzacja wliczona w cenę domku', pts: +14 },
+          { type: 'bonus', text: 'Aż 4 zespoły basenowe ze strefami relaksu', pts: +12 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/chorwacja/istria/camping-bijela-uvala'
+      },
+      {
+        isEurocamp: true,
+        eurocampCode: 'CA011',
+        directVendor: 'Valamar Direct',
+        directFactor: 1.15,
+        name: 'Lanterna Premium Camping Resort',
+        city: 'Tar / Poreč',
+        lat: 45.2975,
+        lon: 13.5950,
+        desc: 'Megakemping sieci Valamar na zalesionym półwyspie. Ogromny aquapark ze statkiem pirackim, kilometry zróżnicowanych plaż, strefa rodzinna Maro i bogata oferta gastronomiczna.',
+        unit: 'Mobile Home Azure Lounge / Comfort Plus',
+        tag: 'Mega Aquapark · Valamar 4★',
+        color: '#d35400',
+        verdict: 'TOP 1 dla rodzin z dziećmi na Istrii · Statek piracki i zjeżdżalnie',
+        minEur: 125,
+        maxEur: 185,
+        extras: 'Sprzątanie: w cenie; klimatyzacja: w cenie; wstęp do aquaparku w cenie; kaucja: 100 €',
+        linen: 'Pakiety pościeli dostępne lub własne poszewki.',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [85, 120, 150, 240, 295, 105],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'bonus', text: 'Jeden z najlepszych aquaparków rodzinnych w Chorwacji', pts: +18 },
+          { type: 'bonus', text: 'Klimatyzacja i sprzątanie końcowe w cenie', pts: +14 },
+          { type: 'bonus', text: 'Ogromna przestrzeń na półwyspie w sosnowym lesie', pts: +12 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/chorwacja/istria/camping-lanterna'
+      },
+      {
+        isEurocamp: true,
+        eurocampCode: 'CA023',
+        directVendor: 'Plava Laguna Direct',
+        directFactor: 1.10,
+        name: 'Camping Park Umag',
+        city: 'Umag / Karigador',
+        lat: 45.3675,
+        lon: 13.5480,
+        desc: 'Położony najbliżej granicy ze Słowenią (najkrótszy dojazd!). Wielki kompleks basenowy o powierzchni 1700 m² z repliką statku piratów, eko-park i łagodne zatoczki kąpielowe.',
+        unit: 'Mobile Home Classic / Comfort (2 sypialnie)',
+        tag: 'Najbliższy dojazd · kompleks basenów',
+        color: '#27ae60',
+        verdict: 'Błyskawiczny dojazd od strony Słowenii · Super baseny dla dzieci',
+        minEur: 105,
+        maxEur: 150,
+        extras: 'Klimatyzacja: w cenie; sprzątanie: własne (0 zł) lub 45 €; pościel: 12 €/os.; kaucja: 100 €',
+        linen: 'Możliwość wypożyczenia lub własna pościel.',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [65, 95, 125, 195, 245, 85],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalna', pts: -2 },
+          { type: 'bonus', text: 'Najszybszy dojazd (tuż za granicą w Umagu)', pts: +16 },
+          { type: 'bonus', text: 'Kompleks basenowy 1700 m² w cenie pobytu', pts: +14 },
+          { type: 'bonus', text: 'Klimatyzacja wliczona w cenę domku', pts: +12 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/chorwacja/istria/camping-park-umag'
+      },
+      {
+        isEurocamp: true,
+        eurocampCode: 'CA037',
+        directVendor: 'Maistra Direct',
+        directFactor: 1.10,
+        name: 'Camping Valkanela',
+        city: 'Vrsar / Funtana',
+        lat: 45.1680,
+        lon: 13.6060,
+        desc: 'Spokojny, zielony kemping w zacisznej zatoce naprzeciwko wysepek Vrsaru. Szeroka gama plaż żwirowych i piaszczysto-skalnych oraz nowoczesny basen ze strefą dla maluchów.',
+        unit: 'Mobile Home Comfort / Azure (2 sypialnie)',
+        tag: 'Urokliwa zatoka · widok na wysepki',
+        color: '#8e44ad',
+        verdict: 'Malownicza zatoka · Cicha lokalizacja · Spacerem do portu w Vrsarze',
+        minEur: 100,
+        maxEur: 145,
+        extras: 'Klimatyzacja: w cenie; sprzątanie: w cenie lub własne; kaucja: 100 €',
+        linen: 'Komplety pościeli opcjonalne lub własne z domu.',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [65, 95, 120, 190, 240, 80],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalna', pts: -2 },
+          { type: 'bonus', text: 'Bardzo atrakcyjna stawka bazowa za domek', pts: +14 },
+          { type: 'bonus', text: 'Spokojna, bezpieczna zatoka z łagodną wodą', pts: +12 },
+          { type: 'bonus', text: 'Klimatyzacja wliczona w cenę', pts: +12 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/chorwacja/istria/camping-valkanela'
+      },
+      {
+        isEurocamp: false,
+        eurocampCode: null,
+        directVendor: 'Aminess Hotels & Resorts (aminess.com)',
+        directFactor: 1.0,
+        name: 'Aminess Maravea Camping Resort',
+        city: 'Novigrad',
+        lat: 45.3420,
+        lon: 13.5410,
+        desc: 'Nowoczesny resort 4★ z designerskimi wioskami tematycznymi (Mediterranean / Istrian Premium Village). Basen infinity z morską wodą tuż przy brzegu i malownicza promenada.',
+        unit: 'Premium Holiday Home (2 sypialnie)',
+        tag: 'Designerski 4★ · basen infinity',
+        color: '#16a085',
+        verdict: 'Nowoczesny design domków · Basen z widokiem na morze · Czysty Adriatyk',
+        minEur: 115,
+        maxEur: 165,
+        extras: 'Klimatyzacja: w cenie; sprzątanie: w cenie; pościel i ręczniki: w cenie (0 zł); kaucja: 100 €',
+        linen: 'Komplety pościeli i ręczników wliczone w cenę rezerwacji (standard hotelowy).',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [75, 110, 138, 225, 275, 95],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'bonus', text: 'Pościel, ręczniki i sprzątanie końcowe GRATIS w cenie', pts: +16 },
+          { type: 'bonus', text: 'Zjawiskowy basen infinity z widokiem na otwarte morze', pts: +14 },
+          { type: 'bonus', text: 'Nowoczesne, doskonale wyposażone domki 4-gwiazdkowe', pts: +12 }
+        ],
+        url: 'https://www.aminess.com/en/aminess-maravea-camping-resort'
+      }
+    ]
+  }
 };

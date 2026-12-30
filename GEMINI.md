@@ -15,6 +15,7 @@ Niniejszy dokument stanowi wyczerpującą dokumentację techniczną i biznesową
    - **Pętla 2-etapowa (`isMultiStageEnabled = true`):**
      - **Trasa A:** `Jezioro Garda (Etap 1)` ➔ `Transfer przez Apeniny (~275 km)` ➔ `Piza / Wybrzeże Toskanii (Etap 2)`.
      - **Trasa B:** `Wenecja / Cavallino (Etap 1)` ➔ `Transfer przez Bolonię/Florencję (~320 km)` ➔ `Piza / Wybrzeże Toskanii (Etap 2)`.
+     - **Trasa C:** `Jezioro Garda (Etap 1)` ➔ `Transfer przez Triest/Słowenię (~350 km)` ➔ `Chorwacja / Istria (Etap 2)`.
    - **Pobyt stacjonarny 1-etapowy (`isMultiStageEnabled = false`):** Cały urlop (10–14 nocy) spędzany na jednym wybranym kempingu.
 3. **Harmonogram Tranzytu i Okna Przyjazdowe:**
    - **Start z Piastowa:** Piątek 18.06.2027, godz. 21:30.
@@ -34,6 +35,7 @@ Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)
 ├── garda_kempingi_2027_1.html   # Widok regionu: Jezioro Garda
 ├── pisa.html                   # Widok regionu: Piza & Wybrzeże Toskanii
 ├── venice.html                 # Widok regionu: Wenecja & Riwiera Adriatyku
+├── istria.html                 # Widok regionu: Chorwacja (Półwysep Istria)
 ├── sardynia.html               # Widok regionu: Sardynia (opcja zawieszona w UI)
 ├── rezerwacje.html             # Menadżer rzeczywistych rezerwacji, kosztów i voucherów
 ├── metodologia_cen.html        # Raport metodologiczny i status monitoringu NBP
@@ -66,7 +68,7 @@ Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)
 - Uruchamia się automatycznie przy pierwszej wizycie (flaga `localStorage.getItem('trip_wizard_completed')`).
 - Pozwala skonfigurować:
   1. Formułę podróży: Objazdowa 2-etapowa (`isMultiStageEnabled = true`) vs Stacjonarna 1-etapowa (`isMultiStageEnabled = false`).
-  2. Trasę: `Garda ➔ Piza` lub `Wenecja ➔ Piza` (albo pojedynczy region).
+  2. Trasę: `Garda ➔ Piza`, `Wenecja ➔ Piza` lub `Garda ➔ Istria` (albo pojedynczy region).
   3. Łączny czas urlopu: 10, 11, 12, 13 lub 14 nocy we Włoszech.
   4. Podział nocy między etapami przy użyciu dynamicznego suwaka (`range`), z automatycznym wyliczaniem dni i formatowaniem dat.
 - Po zatwierdzeniu automatycznie przekierowuje użytkownika na właściwy plik HTML kempingu pierwszego wyboru.
@@ -140,13 +142,15 @@ Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor
 ### J. Moduł Rzeczywistych Rezerwacji (`rezerwacje.html` + `js/bookings.js`)
 - **Zarządzanie potwierdzonymi rezerwacjami:** Pozwala wybrać kemping z bazy `REGIONS_DATA` lub wpisać własny obiekt, wybrać operatora (Eurocamp, Booking.com, Recepcja bezpośrednia, Roan), standard domku oraz zapisać numer rezerwacji/vouchera.
 - **Dwukierunkowa synchronizacja kalendarza:** Zmiana daty check-in lub check-out automatycznie przelicza liczbę nocy i vice versa (`syncNightsFromDates`, `syncDatesFromNights`).
+- **Automatyczne rozszerzenie na pełny urlop (tryb 1-etapowy):** Wyłączenie opcji 2-etapowej automatycznie rozszerza rezerwację w domku 1 do pełnych 14 nocy (19.06–03.07.2027) i przelicza koszty sezonowe, a ponowne włączenie przywraca podział 6 + 8 nocy.
+- **Walidacja spójności dat i nocy w czasie rzeczywistym (`validateBookingsAndDates`):** Wykrywa błędy chronologii (`checkout <= checkin`), rozbieżności między kalendarzem a liczbą nocy, luki oraz nakładanie się rezerwacji między etapami z opcją automatycznej korekty jednym kliknięciem.
 - **Elastyczność walutowa:** Obsługa wprowadzania cen za domek w EUR lub PLN z natychmiastowym przeliczeniem według kursu NBP.
+- **Dynamiczne szacowanie stawek (brak rezerwacji):** Jeśli pole *Nr rezerwacji / voucher* jest puste, aplikacja automatycznie podstawia estymację kosztu z silnika metodologii (`estimateSitePriceEur`) na podstawie wybranego kempingu z `REGIONS_DATA`, standardu domku, liczby nocy oraz sezonowości. Wpisanie numeru rezerwacji przełącza stan na `🟢 Potwierdzona rezerwacja`.
 - **Dashboard finansowy (Podział na 1 rodzinę):**
-  - **Koszt dla 1 rodziny (4 os. + 1 auto):** Główny, wyróżniony kafelek sumujący 1 domek z etapu 1 + 1 domek z etapu 2 + opłaty klimatyczne + paliwo i winiety dla 1 auta.
+  - **Koszt dla 1 rodziny (1 domek + 1 auto + polisa):** Główny, wyróżniony kafelek sumujący 1 domek z etapu 1 + 1 domek z etapu 2 + opłaty klimatyczne + paliwo, winiety i ubezpieczenie turystyczne na rodzinę.
   - **Zaliczki i dopłaty:** Zliczanie sumy wpłaconych zaliczek oraz salda pozostałego do dopłaty wraz z terminami wymagalności.
   - **Adaptacyjny licznik dopłat (`#due-countdown-box`):** Oblicza różnicę dni do terminu płatności (`getDaysUntil`, `formatDaysLeft`) i dynamicznie dostosowuje kolorystykę alertu: czerwony (pilne ≤ 7 dni lub po terminie), żółty (ostrzeżenie ≤ 30 dni), niebieski (bezpieczny) oraz zielony (wszystkie opłaty uregulowane w 100%).
-  - **Koszt na 1 osobę:** Przeliczenie per capita w rodzinie.
-  - **Łączny koszt całego wyjazdu (8 osób / 2 domki / 2 auta):** Całościowy bilans wyprawy.
+  - **Elastyczny koszt na 1 osobę w rodzinie (3 vs 4 osoby):** Selektor liczby osób w rodzinie (2, 3, 4 lub 5 osób) z jednoczesnym, automatycznym wyliczeniem i wyświetleniem stawek dla wariantów 3- i 4-osobowego (`#sum-person-alt`), dzięki czemu obie rodziny natychmiast znają swój koszt per capita.
 - **Eksport i komunikacja:** Przycisk *„📲 Kopiuj podsumowanie na WhatsApp”* generujący sformatowaną wiadomość tekstową ze szczegółami obu etapów i kosztami do wysłania drugiej rodzinie.
 - **Autozapis stanu:** Pełna serializacja formularza w `localStorage.getItem('trip_actual_bookings_data')`.
 - **Odporność UI:** Pola cenowe zdefiniowane w klasie `.price-input-group` z `min-width: 0` eliminują ryzyko nakładania się selektora walut na sąsiednie kolumny siatki; linki nawigacyjne i pigułki etapów mają jawnie zdefiniowane style `:link` i `:visited`, co zapobiega zlewaniu się tekstu z ciemnym tłem paska nawigacji.
@@ -159,7 +163,7 @@ W katalogu `scripts/` znajdują się skrypty automatycznej walidacji linków z `
    - **Kodowanie:** Bezpieczny odczyt strumienia bajtów w UTF-8 z `errors='replace'`, eliminujący błąd `UnicodeDecodeError (CP-1250)` występujący w systemie Windows przy analizie wielobajtowych znaków w HTML.
    - **Detekcja Soft-404:** Nie ogranicza się do statusów HTTP 200–399. Bada tag `<title>` oraz obecność fraz błędu w 3 językach (*„Strona nie istnieje”*, *„Page not found”*, *„Pagina non trovata”*, *„Błąd 404”*).
    - **Czyste przerwanie (Ctrl+C):** Przechwytuje `KeyboardInterrupt`, wypisuje podsumowanie i natychmiast zwalnia konsolę.
-   - **Zakres:** Testuje 15 aktywnych kempingów (Garda, Piza, Wenecja) z pominięciem zawieszonego regionu Sardynii.
+   - **Zakres:** Testuje 20 aktywnych kempingów (5 × Garda, 5 × Piza, 5 × Wenecja, 5 × Istria) z pominięciem zawieszonego regionu Sardynii.
 2. **`test_links.sh` (Bash / cURL):**
    - Używa natywnego cURL z Git Bash z flagą `trap ... INT` dla natychmiastowego przerwania pętli klawiszem Ctrl+C oraz ekstrakcją tytułu strony.
 3. **`test_links.ps1` (PowerShell):**

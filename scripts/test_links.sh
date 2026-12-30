@@ -25,8 +25,8 @@ echo "==========================================================================
 
 FAILURES=0
 
-# Wycinamy blok Sardynii z pliku data.js przed wykonaniem testu cURL
-awk '/sardinia: \{/{skip=1} /venice: \{/{skip=0} !skip' "$DATA_FILE" | \
+# Wycinamy zawieszony blok Sardynii z pliku data.js (sprawdzamy Gardę, Pizę, Wenecję i Istrię)
+awk '/sardinia: \{/{skip=1} /^[ ]*(venice|istria): \{/{skip=0} !skip' "$DATA_FILE" | \
 grep -E "url: 'https?://" | grep -v "/sardynia/" | sed -E "s/.*url: '([^']+)'.*/\1/" | while read -r URL; do
   [ -z "$URL" ] && continue
 
