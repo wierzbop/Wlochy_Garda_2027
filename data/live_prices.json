@@ -1,12 +1,12 @@
 {
-  "last_updated": "2026-12-29T23:14:00.000Z",
-  "last_date": "2026-12-29",
+  "last_updated": "2026-12-30T12:35:35.250Z",
+  "last_date": "2026-12-30",
   "currency": {
     "code": "EUR",
-    "nbp_rate": 4.2850,
-    "nbp_effective_date": "2026-12-29",
-    "previous_rate": 4.2980,
-    "diff_rate": -0.0130
+    "nbp_rate": 4.4368,
+    "nbp_effective_date": "2026-12-30",
+    "previous_rate": 4.4313,
+    "diff_rate": 0.0055
   },
   "sites": {
     "bella_italia": {
@@ -18,14 +18,14 @@
       "night_max_eur": 155,
       "price_7nights_1unit_eur": "805 – 1085 €",
       "price_7nights_1unit_eur_avg": 945,
-      "price_7nights_1unit_pln": "~3 449 – 4 649 zł",
-      "price_7nights_1unit_pln_avg": 4049,
-      "price_7nights_2units_pln": "~6 898 – 9 298 zł",
+      "price_7nights_1unit_pln": "~3572 – 4814 zł",
+      "price_7nights_1unit_pln_avg": 4193,
+      "price_7nights_2units_pln": "~7144 – 9628 zł",
       "delta_vs_previous_run": {
-        "diff_pln": -12,
+        "diff_pln": 144,
         "diff_eur": 0,
-        "change_pct": -0.3,
-        "status": "taniej"
+        "change_pct": 3.56,
+        "status": "drożej"
       }
     },
     "cisano": {
@@ -37,14 +37,14 @@
       "night_max_eur": 145,
       "price_7nights_1unit_eur": "770 – 1015 €",
       "price_7nights_1unit_eur_avg": 893,
-      "price_7nights_1unit_pln": "~3 299 – 4 349 zł",
-      "price_7nights_1unit_pln_avg": 3824,
-      "price_7nights_2units_pln": "~6 598 – 8 698 zł",
+      "price_7nights_1unit_pln": "~3416 – 4503 zł",
+      "price_7nights_1unit_pln_avg": 3960,
+      "price_7nights_2units_pln": "~6832 – 9006 zł",
       "delta_vs_previous_run": {
-        "diff_pln": -11,
+        "diff_pln": 136,
         "diff_eur": 0,
-        "change_pct": -0.29,
-        "status": "taniej"
+        "change_pct": 3.56,
+        "status": "drożej"
       }
     },
     "del_garda": {
@@ -56,14 +56,33 @@
       "night_max_eur": 135,
       "price_7nights_1unit_eur": "735 – 945 €",
       "price_7nights_1unit_eur_avg": 840,
-      "price_7nights_1unit_pln": "~3 150 – 4 049 zł",
-      "price_7nights_1unit_pln_avg": 3599,
-      "price_7nights_2units_pln": "~6 300 – 8 098 zł",
+      "price_7nights_1unit_pln": "~3261 – 4193 zł",
+      "price_7nights_1unit_pln_avg": 3727,
+      "price_7nights_2units_pln": "~6522 – 8386 zł",
       "delta_vs_previous_run": {
-        "diff_pln": -10,
+        "diff_pln": 128,
         "diff_eur": 0,
-        "change_pct": -0.28,
-        "status": "taniej"
+        "change_pct": 3.56,
+        "status": "drożej"
+      }
+    },
+    "san_francesco_garda": {
+      "name": "San Francesco Camping Village",
+      "region": "garda",
+      "isEurocamp": false,
+      "eurocampCode": null,
+      "night_min_eur": 130,
+      "night_max_eur": 180,
+      "price_7nights_1unit_eur": "910 – 1260 €",
+      "price_7nights_1unit_eur_avg": 1085,
+      "price_7nights_1unit_pln": "~4037 – 5590 zł",
+      "price_7nights_1unit_pln_avg": 4814,
+      "price_7nights_2units_pln": "~8074 – 11 180 zł",
+      "delta_vs_previous_run": {
+        "diff_pln": 0,
+        "diff_eur": 0,
+        "change_pct": 0,
+        "status": "bez_zmian"
       }
     },
     "hu_park_albatros": {
@@ -75,14 +94,33 @@
       "night_max_eur": 195,
       "price_7nights_1unit_eur": "945 – 1365 €",
       "price_7nights_1unit_eur_avg": 1155,
-      "price_7nights_1unit_pln": "~4 049 – 5 849 zł",
-      "price_7nights_1unit_pln_avg": 4949,
-      "price_7nights_2units_pln": "~8 098 – 11 698 zł",
+      "price_7nights_1unit_pln": "~4193 – 6056 zł",
+      "price_7nights_1unit_pln_avg": 5125,
+      "price_7nights_2units_pln": "~8386 – 12 112 zł",
       "delta_vs_previous_run": {
-        "diff_pln": -15,
+        "diff_pln": 176,
         "diff_eur": 0,
-        "change_pct": -0.3,
-        "status": "taniej"
+        "change_pct": 3.56,
+        "status": "drożej"
+      }
+    },
+    "camping_paradiso": {
+      "name": "Camping Paradiso",
+      "region": "pisa",
+      "isEurocamp": false,
+      "eurocampCode": null,
+      "night_min_eur": 110,
+      "night_max_eur": 150,
+      "price_7nights_1unit_eur": "770 – 1050 €",
+      "price_7nights_1unit_eur_avg": 910,
+      "price_7nights_1unit_pln": "~3416 – 4659 zł",
+      "price_7nights_1unit_pln_avg": 4038,
+      "price_7nights_2units_pln": "~6832 – 9318 zł",
+      "delta_vs_previous_run": {
+        "diff_pln": 0,
+        "diff_eur": 0,
+        "change_pct": 0,
+        "status": "bez_zmian"
       }
     },
     "marina_di_venezia": {
@@ -94,14 +132,14 @@
       "night_max_eur": 180,
       "price_7nights_1unit_eur": "875 – 1260 €",
       "price_7nights_1unit_eur_avg": 1068,
-      "price_7nights_1unit_pln": "~3 749 – 5 399 zł",
-      "price_7nights_1unit_pln_avg": 4574,
-      "price_7nights_2units_pln": "~7 498 – 10 798 zł",
+      "price_7nights_1unit_pln": "~3882 – 5590 zł",
+      "price_7nights_1unit_pln_avg": 4736,
+      "price_7nights_2units_pln": "~7764 – 11 180 zł",
       "delta_vs_previous_run": {
-        "diff_pln": -14,
+        "diff_pln": 162,
         "diff_eur": 0,
-        "change_pct": -0.31,
-        "status": "taniej"
+        "change_pct": 3.54,
+        "status": "drożej"
       }
     },
     "pra_delle_torri": {
@@ -113,14 +151,14 @@
       "night_max_eur": 195,
       "price_7nights_1unit_eur": "945 – 1365 €",
       "price_7nights_1unit_eur_avg": 1155,
-      "price_7nights_1unit_pln": "~4 049 – 5 849 zł",
-      "price_7nights_1unit_pln_avg": 4949,
-      "price_7nights_2units_pln": "~8 098 – 11 698 zł",
+      "price_7nights_1unit_pln": "~4193 – 6056 zł",
+      "price_7nights_1unit_pln_avg": 5125,
+      "price_7nights_2units_pln": "~8386 – 12 112 zł",
       "delta_vs_previous_run": {
-        "diff_pln": -15,
+        "diff_pln": 176,
         "diff_eur": 0,
-        "change_pct": -0.3,
-        "status": "taniej"
+        "change_pct": 3.56,
+        "status": "drożej"
       }
     },
     "ca_savio": {
@@ -132,14 +170,14 @@
       "night_max_eur": 140,
       "price_7nights_1unit_eur": "700 – 980 €",
       "price_7nights_1unit_eur_avg": 840,
-      "price_7nights_1unit_pln": "~2 999 – 4 199 zł",
-      "price_7nights_1unit_pln_avg": 3599,
-      "price_7nights_2units_pln": "~5 998 – 8 398 zł",
+      "price_7nights_1unit_pln": "~3106 – 4348 zł",
+      "price_7nights_1unit_pln_avg": 3727,
+      "price_7nights_2units_pln": "~6212 – 8696 zł",
       "delta_vs_previous_run": {
-        "diff_pln": -11,
+        "diff_pln": 128,
         "diff_eur": 0,
-        "change_pct": -0.3,
-        "status": "taniej"
+        "change_pct": 3.56,
+        "status": "drożej"
       }
     }
   }
