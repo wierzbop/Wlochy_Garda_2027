@@ -629,28 +629,26 @@ function initTripApp() {
 
   function getDynamicBookingUrl(s, nights) {
     if (!s || !s.url) return '#';
-    const stay = getCalculatedStayDates();
-    const inDate = stay.checkInDate;
-    const outDate = stay.checkOutDate;
-    const pad = n => String(n).padStart(2, '0');
-    const inIso = `${inDate.getFullYear()}-${pad(inDate.getMonth() + 1)}-${pad(inDate.getDate())}`;
-    const outIso = `${outDate.getFullYear()}-${pad(outDate.getMonth() + 1)}-${pad(outDate.getDate())}`;
+
+    // Dla Eurocamp kierujemy bezpośrednio na stronę kempingu bez dat 2027, które zwracają błąd 404
+    if (s.isEurocamp) {
+      return s.url;
+    }
 
     try {
       const urlObj = new URL(s.url);
-      if (s.isEurocamp) {
-        urlObj.searchParams.set('arrivalDate', inIso);
-        urlObj.searchParams.set('departureDate', outIso);
-        urlObj.searchParams.set('duration', String(nights));
-      } else if (urlObj.hostname.includes('booking.com')) {
+      if (urlObj.hostname.includes('booking.com')) {
+        const stay = getCalculatedStayDates();
+        const pad = n => String(n).padStart(2, '0');
+        const inIso = `${stay.checkInDate.getFullYear()}-${pad(stay.checkInDate.getMonth() + 1)}-${pad(stay.checkInDate.getDate())}`;
+        const outIso = `${stay.checkOutDate.getFullYear()}-${pad(stay.checkOutDate.getMonth() + 1)}-${pad(stay.checkOutDate.getDate())}`;
         urlObj.searchParams.set('checkin', inIso);
         urlObj.searchParams.set('checkout', outIso);
         urlObj.searchParams.set('group_adults', '4');
       }
       return urlObj.toString();
     } catch (e) {
-      const sep = s.url.includes('?') ? '&' : '?';
-      return s.isEurocamp ? `${s.url}${sep}arrivalDate=${inIso}&departureDate=${outIso}&duration=${nights}` : s.url;
+      return s.url;
     }
   }
 
