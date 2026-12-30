@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⛺</text></svg>">
+  <title>Moje Rezerwacje i Rzeczywiste Koszty | Włochy 2027</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .booking-container {
+      max-width: 1120px;
+      margin: 24px auto 60px;
+      padding: 0 20px;
+    }
+    .booking-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 22px;
+      align-items: start;
+    }
+    .booking-card {
+      background: #fff;
+      border: 1px solid #dce7ed;
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 12px rgba(23, 48, 71, 0.05);
+    }
+    .booking-card h3 {
+      margin: 0 0 16px;
+      color: #123c55;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #eef4f8;
+      padding-bottom: 10px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #123c55;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .form-control {
+      padding: 9px 12px;
+      border: 1px solid #bacbd5;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: #123c55;
+      background: #fbfdfe;
+      transition: border-color 0.15s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: #096c88;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(9, 108, 136, 0.12);
+    }
+    .summary-card {
+      background: #fff;
+      border: 2px solid #096c88;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(9, 108, 136, 0.12);
+      position: sticky;
+      top: 20px;
+    }
+    .summary-kpi-block {
+      background: #f0f7fa;
+      border: 1px solid #cfdfe7;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .summary-kpi-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: #096c88;
+      line-height: 1.2;
+    }
+    .summary-kpi-sub {
+      font-size: 12px;
+      color: #557082;
+      margin-top: 2px;
+    }
+    .toast-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #166534;
+      background: #dcfce7;
+      padding: 3px 9px;
+      border-radius: 12px;
+    }
+    @media (max-width: 860px) {
+      .booking-grid {
+        grid-template-columns: 1fr;
+      }
+      .summary-card {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📋 Moje Rezerwacje i Rzeczywiste Koszty · Włochy 2027</h1>
+    <p>Wprowadź potwierdzone kempingi, numery rezerwacji oraz faktycznie zapłacone kwoty dla obu rodzin</p>
+  </header>
+
+  <div class="region-nav">
+    <span class="region-label">🧭 Przejdź do:</span>
+    <a href="garda_kempingi_2027_1.html" class="region-link">🏞️ Jezioro Garda</a>
+    <a href="pisa.html" class="region-link">🏖️ Piza & Toskania (morze)</a>
+    <a href="venice.html" class="region-link">🎭 Wenecja & Riwiera (morze)</a>
+    <a href="rezerwacje.html" class="region-link active">📋 Moje Rezerwacje</a>
+    <a href="metodologia_cen.html" class="region-link" style="margin-left:auto;background:#0d3d59;border-color:#386b8c" title="Zobacz jak liczymy ceny i porównania">ℹ️ Metodologia Cen</a>
+  </div>
+
+  <main class="booking-container">
+    <div class="booking-grid">
+      <div>
+        <!-- ETAP 1 -->
+        <div class="booking-card">
+          <h3>
+            <span>🏕️ Etap 1: Pierwszy kemping</span>
+            <span id="toast-save" class="toast-pill">✓ Zapisano automatycznie</span>
+          </h3>
+          <div class="form-row">
+            <div class="form-group" style="grid-column: 1 / -1">
+              <label for="stage1-site">Wybierz zatwierdzony kemping:</label>
+              <select id="stage1-site" class="form-control"></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="stage1-checkin">Data zameldowania (Od):</label>
+              <input type="date" id="stage1-checkin" class="form-control" value="2027-06-19">
+            </div>
+            <div class="form-group">
+              <label for="stage1-checkout">Data wymeldowania (Do):</label>
+              <input type="date" id="stage1-checkout" class="form-control" value="2027-06-25">
+            </div>
+            <div class="form-group">
+              <label for="stage1-nights">Liczba nocy:</label>
+              <input type="number" id="stage1-nights" class="form-control" min="1" max="30" value="6">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="stage1-operator">Operator / Pośrednik:</label>
+              <select id="stage1-operator" class="form-control">
+                <option value="Eurocamp">Eurocamp</option>
+                <option value="Booking.com">Booking.com</option>
+                <option value="Recepcja bezpośrednia">Recepcja bezpośrednia kempingu</option>
+                <option value="Roan">Roan / inne biuro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="stage1-tier">Standard domku:</label>
+              <input type="text" id="stage1-tier" class="form-control" placeholder="np. Comfort (2 sypialnie)" value="Comfort ⭐ (2 sypialnie)">
+            </div>
+            <div class="form-group">
+              <label for="stage1-booking-nr">Nr rezerwacji / voucher:</label>
+              <input type="text" id="stage1-booking-nr" class="form-control" placeholder="np. EC-2027-XXXX">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="stage1-price-unit">Cena za 1 domek (€ lub zł):</label>
+              <div style="display:flex;gap:6px">
+                <input type="number" id="stage1-price-unit" class="form-control" step="1" value="950" style="flex:1">
+                <select id="stage1-currency" class="form-control" style="width:75px">
+                  <option value="EUR" selected>EUR</option>
+                  <option value="PLN">PLN</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="stage1-unit-count">Liczba domków:</label>
+              <input type="number" id="stage1-unit-count" class="form-control" min="1" max="5" value="2">
+            </div>
+            <div class="form-group">
+              <label for="stage1-extras">Dodatkowe opłaty (łącznie w zł):</label>
+              <input type="number" id="stage1-extras" class="form-control" placeholder="klimatyczne, pościel itp." value="150">
+            </div>
+          </div>
+        </div>
+
+        <!-- PRZEŁĄCZNIK ETAPU 2 -->
+        <div style="margin-bottom:14px;display:flex;align-items:center;gap:10px">
+          <input type="checkbox" id="enable-stage2-check" style="width:18px;height:18px;cursor:pointer" checked>
+          <label for="enable-stage2-check" style="font-weight:700;color:#123c55;cursor:pointer;font-size:14px">
+            Planuję trasę 2-etapową (uwzględnij drugi kemping)
+          </label>
+        </div>
+
+        <!-- ETAP 2 -->
+        <div class="booking-card" id="stage2-card">
+          <h3>
+            <span>🏖️ Etap 2: Drugi kemping</span>
+          </h3>
+          <div class="form-row">
+            <div class="form-group" style="grid-column: 1 / -1">
+              <label for="stage2-site">Wybierz zatwierdzony kemping:</label>
+              <select id="stage2-site" class="form-control"></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="stage2-checkin">Data zameldowania (Od):</label>
+              <input type="date" id="stage2-checkin" class="form-control" value="2027-06-25">
+            </div>
+            <div class="form-group">
+              <label for="stage2-checkout">Data wymeldowania (Do):</label>
+              <input type="date" id="stage2-checkout" class="form-control" value="2027-07-03">
+            </div>
+            <div class="form-group">
+              <label for="stage2-nights">Liczba nocy:</label>
+              <input type="number" id="stage2-nights" class="form-control" min="1" max="30" value="8">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="stage2-operator">Operator / Pośrednik:</label>
+              <select id="stage2-operator" class="form-control">
+                <option value="Eurocamp" selected>Eurocamp</option>
+                <option value="Booking.com">Booking.com</option>
+                <option value="Recepcja bezpośrednia">Recepcja bezpośrednia kempingu</option>
+                <option value="Roan">Roan / inne biuro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="stage2-tier">Standard domku:</label>
+              <input type="text" id="stage2-tier" class="form-control" placeholder="np. Comfort (2 sypialnie)" value="Comfort ⭐ (2 sypialnie)">
+            </div>
+            <div class="form-group">
+              <label for="stage2-booking-nr">Nr rezerwacji / voucher:</label>
+              <input type="text" id="stage2-booking-nr" class="form-control" placeholder="np. EC-2027-YYYY">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="stage2-price-unit">Cena za 1 domek (€ lub zł):</label>
+              <div style="display:flex;gap:6px">
+                <input type="number" id="stage2-price-unit" class="form-control" step="1" value="1180" style="flex:1">
+                <select id="stage2-currency" class="form-control" style="width:75px">
+                  <option value="EUR" selected>EUR</option>
+                  <option value="PLN">PLN</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="stage2-unit-count">Liczba domków:</label>
+              <input type="number" id="stage2-unit-count" class="form-control" min="1" max="5" value="2">
+            </div>
+            <div class="form-group">
+              <label for="stage2-extras">Dodatkowe opłaty (łącznie w zł):</label>
+              <input type="number" id="stage2-extras" class="form-control" placeholder="klimatyczne, pościel itp." value="180">
+            </div>
+          </div>
+        </div>
+
+        <!-- KOSZTY TRANSPORTU -->
+        <div class="booking-card">
+          <h3>🚗 Rzeczywiste koszty podróży (paliwo + winiety + autostrady)</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="travel-toll-pln">Winiety i autostrady (PLN na 1 auto):</label>
+              <input type="number" id="travel-toll-pln" class="form-control" value="500">
+            </div>
+            <div class="form-group">
+              <label for="travel-fuel-pln">Paliwo obie strony (PLN na 1 auto):</label>
+              <input type="number" id="travel-fuel-pln" class="form-control" value="1450">
+            </div>
+            <div class="form-group">
+              <label for="travel-cars-count">Liczba samochodów:</label>
+              <input type="number" id="travel-cars-count" class="form-control" min="1" max="4" value="2">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD PODSUMOWANIA -->
+      <div>
+        <div class="summary-card">
+          <h3 style="margin:0 0 14px;color:#123c55;font-size:18px">📊 Podsumowanie Wydatków</h3>
+          <div class="summary-kpi-block">
+            <span style="font-size:11.5px;text-transform:uppercase;font-weight:700;color:#557082;letter-spacing:.3px">Łącznie cały wyjazd (8 osób):</span>
+            <div id="sum-total-pln" class="summary-kpi-val">0 zł</div>
+            <div id="sum-total-eur" class="summary-kpi-sub">~0 €</div>
+          </div>
+          <div class="summary-kpi-block" style="background:#eefaf2;border-color:#c4e8d1">
+            <span style="font-size:11.5px;text-transform:uppercase;font-weight:700;color:#1e6b37;letter-spacing:.3px">Dla 1 rodziny (4 os. + 1 auto):</span>
+            <div id="sum-family-pln" class="summary-kpi-val" style="color:#166534">0 zł</div>
+            <div id="sum-family-eur" class="summary-kpi-sub">~0 €</div>
+          </div>
+          <div class="summary-kpi-block" style="background:#fefce8;border-color:#fef08a">
+            <span style="font-size:11.5px;text-transform:uppercase;font-weight:700;color:#854d0e;letter-spacing:.3px">Koszt na 1 osobę:</span>
+            <div id="sum-person-pln" class="summary-kpi-val" style="color:#854d0e;font-size:20px">0 zł / os.</div>
+          </div>
+
+          <div style="font-size:12px;color:#557082;margin:14px 0;line-height:1.45;border-top:1px dashed #cfdfe7;padding-top:10px">
+            Kurs przeliczeniowy: <b>1 EUR = <span id="summary-rate">4,2850</span> zł</b> (NBP).
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button type="button" class="btn" id="btn-copy-summary" style="width:100%;justify-content:center;padding:11px;font-size:13.5px">
+              📲 Kopiuj podsumowanie na WhatsApp
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-reset-bookings" style="width:100%;justify-content:center;font-size:12px">
+              Przywróć dane domyślne
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script>
+    let EUR_RATE = 4.2850;
+    try {
+      const cached = parseFloat(localStorage.getItem('nbp_eur_rate'));
+      if (!isNaN(cached) && cached > 3 && cached < 6) EUR_RATE = cached;
+    } catch (e) {}
+    const rateEl = document.getElementById('summary-rate');
+    if (rateEl) rateEl.textContent = EUR_RATE.toFixed(4).replace('.', ',');
+
+    function populateSiteOptions() {
+      const s1 = document.getElementById('stage1-site');
+      const s2 = document.getElementById('stage2-site');
+      if (!s1 || !s2 || typeof REGIONS_DATA === 'undefined') return;
+
+      let html = '';
+      const regionLabels = {
+        garda: '🏞️ Jezioro Garda',
+        venice: '🎭 Wenecja & Riwiera',
+        pisa: '🏖️ Piza & Toskania',
+        sardinia: '🏝️ Sardynia'
+      };
+
+      Object.keys(regionLabels).forEach(rKey => {
+        const reg = REGIONS_DATA[rKey];
+        if (!reg || !reg.sites) return;
+        html += `<optgroup label="${regionLabels[rKey]}">`;
+        reg.sites.forEach(site => {
+          html += `<option value="${site.name}">${site.name} (${site.city})</option>`;
+        });
+        html += `</optgroup>`;
+      });
+      html += `<optgroup label="Inny obiekt"><option value="Inny kemping (spoza listy)">Inny kemping (spoza listy)</option></optgroup>`;
+
+      s1.innerHTML = html;
+      s2.innerHTML = html;
+
+      s1.value = 'Camping Bella Italia';
+      s2.value = 'Hu Park Albatros Village';
+    }
+
+    populateSiteOptions();
+  </script>
+  <script src="js/bookings.js"></script>
+</body>
+</html>

@@ -146,13 +146,69 @@ header p {
 .trip-plan-bar {
   background: #0b344c;
   color: #fff;
-  padding: 10px 24px;
+  padding: 8px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.trip-stages-compact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #143e57;
+  color: #d9eaf3;
+  border: 1px solid #285d7e;
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-size: 12px;
+  text-decoration: none;
+  transition: all 0.15s;
+}
+.stage-pill:hover {
+  background: #1c5273;
+  color: #fff;
+}
+.stage-pill.current {
+  background: #096c88;
+  color: #fff;
+  border-color: #17a2b8;
+  box-shadow: 0 0 0 2px rgba(23, 162, 184, 0.35);
+}
+.stage-num {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 1px 5px;
+  border-radius: 8px;
+  color: #a2c9df;
+}
+.stage-pill.current .stage-num {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.stage-dates {
+  font-size: 11px;
+  color: #c1dcec;
+}
+.stage-arrow {
+  color: #6a92a9;
+  font-size: 12px;
+}
+.return-pill {
+  font-size: 11.5px;
+  color: #a3e635;
+  font-weight: 600;
+  padding: 3px 6px;
 }
 .plan-pill-btn {
   background: #144663;
@@ -170,14 +226,6 @@ header p {
   background: #27ae60;
   color: #fff;
   border-color: #27ae60;
-}
-.stage-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 12px;
-  font-size: 11.5px;
-  font-weight: 800;
 }
 .tier-preview-card {
   background: #f8fbfd;

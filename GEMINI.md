@@ -35,12 +35,14 @@ Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)
 ├── pisa.html                   # Widok regionu: Piza & Wybrzeże Toskanii
 ├── venice.html                 # Widok regionu: Wenecja & Riwiera Adriatyku
 ├── sardynia.html               # Widok regionu: Sardynia (opcja zawieszona w UI)
+├── rezerwacje.html             # Menadżer rzeczywistych rezerwacji, kosztów i voucherów
 ├── metodologia_cen.html        # Raport metodologiczny i status monitoringu NBP
 ├── staticwebapp.config.json    # Konfiguracja nagłówków i routingu Azure SWA
 ├── css/
 │   └── style.css               # Wspólny arkusz stylów i design system
 ├── js/
 │   ├── data.js                 # Model danych obiektów, transferów i opłat
+│   ├── bookings.js             # Silnik kalkulatora i zapisu rezerwacji (rezerwacje.html)
 │   └── app.js                  # Silnik aplikacji, kalkulatory, Leaflet, UI
 ├── data/
 │   ├── live_prices.json        # Dzienny snapshot cenowy i kursu EUR/PLN
