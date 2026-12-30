@@ -205,9 +205,9 @@
       const text = `🇮🇹 *PODSUMOWANIE REZERWACJI WŁOCHY 2027 (8 OSÓB / 2 RODZINY)*\n\n` +
         `🏕️ *Etap 1:* ${s1Site}\n📅 Termin: ${s1Dates}\n\n` +
         (isS2 ? `🏖️ *Etap 2:* ${s2Site}\n📅 Termin: ${s2Dates}\n\n` : '') +
-        `💰 *Łączny koszt wyjazdu:* ${totalPln}\n` +
         `👨‍👩‍👧‍👦 *Dla 1 rodziny (4 os. + auto):* ${familyPln}\n` +
-        `👤 *Na 1 osobę:* ${personPln}`;
+        `👤 *Na 1 osobę:* ${personPln}\n` +
+        `💰 *Razem cały wyjazd (2 domki / 8 os.):* ${totalPln}`;
 
       navigator.clipboard.writeText(text).then(() => {
         const original = copyBtn.textContent;

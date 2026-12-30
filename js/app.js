@@ -1138,7 +1138,7 @@ function initTripApp() {
     if (isMultiStageEnabled && regionKey === 'pisa') {
       // W Pizie check-in następuje po zakończeniu Etapu 1
       const startBase = new Date(arrDate.getFullYear(), arrDate.getMonth(), arrDate.getDate());
-      checkInDate = new Date(startBase.getTime() + stage1Nights * 24 * 3600 * 1000);
+      checkInDate = new Date(startBase.getFullYear(), startBase.getMonth(), startBase.getDate() + stage1Nights);
     } else {
       checkInDate = new Date(arrDate.getFullYear(), arrDate.getMonth(), arrDate.getDate());
     }

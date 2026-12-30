@@ -43,6 +43,11 @@ header p {
   margin-right: 4px;
 }
 .region-link {
+  color: #d9eaf3;
+}
+.region-link,
+.region-link:link,
+.region-link:visited {
   background: #143e57;
   color: #d9eaf3;
   border: 1px solid #285d7e;
@@ -61,7 +66,9 @@ header p {
   background: #1e5677;
   color: #fff;
 }
-.region-link.active {
+.region-link.active,
+.region-link.active:link,
+.region-link.active:visited {
   background: #e67e22;
   color: #fff;
   border-color: #e67e22;
@@ -161,7 +168,9 @@ header p {
   gap: 8px;
   flex-wrap: wrap;
 }
-.stage-pill {
+.stage-pill,
+.stage-pill:link,
+.stage-pill:visited {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -176,22 +185,19 @@ header p {
   white-space: nowrap;
   transition: all 0.15s ease;
 }
-.stage-pill b {
+.stage-pill b,
+.stage-pill:visited b {
   color: #ffffff;
   font-weight: 700;
 }
-.stage-pill:hover {
-  background: #1c5273;
-  color: #fff;
-  border-color: #3b7da4;
+.stage-pill .stage-dates,
+.stage-pill:visited .stage-dates {
+  font-size: 11.5px;
+  color: #c1dcec;
+  font-weight: 400;
 }
-.stage-pill.current {
-  background: #096c88;
-  color: #fff;
-  border-color: #24a1c5;
-  box-shadow: 0 0 0 2px rgba(36, 161, 197, 0.4);
-}
-.stage-num {
+.stage-pill .stage-num,
+.stage-pill:visited .stage-num {
   font-size: 10.5px;
   font-weight: 800;
   text-transform: uppercase;
@@ -201,14 +207,35 @@ header p {
   color: #a2c9df;
   letter-spacing: 0.3px;
 }
-.stage-pill.current .stage-num {
-  background: rgba(255, 255, 255, 0.22);
+.stage-pill:hover {
+  background: #1c5273;
+  color: #fff;
+  border-color: #3b7da4;
+}
+.stage-pill:hover b,
+.stage-pill:hover .stage-dates {
   color: #fff;
 }
-.stage-dates {
-  font-size: 11.5px;
-  color: #c1dcec;
-  font-weight: 400;
+.stage-pill.current,
+.stage-pill.current:link,
+.stage-pill.current:visited {
+  background: #096c88;
+  color: #fff;
+  border-color: #24a1c5;
+  box-shadow: 0 0 0 2px rgba(36, 161, 197, 0.4);
+}
+.stage-pill.current b,
+.stage-pill.current:visited b {
+  color: #ffffff;
+}
+.stage-pill.current .stage-dates,
+.stage-pill.current:visited .stage-dates {
+  color: #e0f2fe;
+}
+.stage-pill.current .stage-num,
+.stage-pill.current:visited .stage-num {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
 }
 .stage-arrow {
   color: #6a92a9;
