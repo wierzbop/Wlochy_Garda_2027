@@ -103,17 +103,17 @@ def extract_sites(file_path):
 
     return sites
 
-def check_url_sspi(url, proxy_url):
-    """Wykonuje zapytanie przez systemowy curl z Windows SSPI, bezpiecznym UTF-8 i detekcją Soft-404."""
+def check_url_curl(url, proxy_url=None):
+    """Wykonuje zapytanie przez curl: z autoryzacją Windows SSPI (jeśli proxy) lub bezpośrednio (CI)."""
     curl_bin = shutil.which('curl') or 'curl'
-    cmd = [
-        curl_bin, '-k', '-s', '-L', '-m', '15',
-        '--proxy-anyauth', '-U', ':',
-        '-x', proxy_url,
+    cmd = [curl_bin, '-k', '-s', '-L', '-m', '15']
+    if proxy_url:
+        cmd.extend(['--proxy-anyauth', '-U', ':', '-x', proxy_url])
+    cmd.extend([
         '-A', USER_AGENT,
         '-w', '\n%{http_code}',
         url
-    ]
+    ])
     try:
         res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=18)
         raw_output = res.stdout.decode('utf-8', errors='replace').strip()
@@ -145,7 +145,7 @@ def check_url_sspi(url, proxy_url):
     except KeyboardInterrupt:
         raise
     except Exception as err:
-        return False, 0, f'Błąd cURL SSPI: {err}', ''
+        return False, 0, f'Błąd cURL: {err}', ''
 
 def check_url(url):
     req = urllib.request.Request(
@@ -158,24 +158,30 @@ def check_url(url):
     )
     # Jeśli mamy aktywne firmowe proxy ProxySG, używamy od razu autoryzacji domenowej Windows SSPI
     if ACTIVE_PROXY and 'proxysg' in ACTIVE_PROXY:
-        return check_url_sspi(url, ACTIVE_PROXY)
+        return check_url_curl(url, ACTIVE_PROXY)
 
     try:
         with OPENER.open(req, timeout=14) as response:
             code = response.getcode()
-            content_sample = response.read(60000).decode('utf-8', errors='ignore').lower()
+            content_sample = response.read(60000).decode('utf-8', errors='ignore')
+            body_lower = content_sample.lower()
+            title_match = re.search(r'<title[^>]*>(.*?)</title>', content_sample, re.IGNORECASE | re.DOTALL)
+            page_title = title_match.group(1).strip() if title_match else ''
+            page_title = re.sub(r'\s+', ' ', page_title)[:60]
+            title_lower = page_title.lower()
+
             for phrase in ERROR_PHRASES:
-                if phrase in content_sample:
-                    return False, code, f'Soft 404 ("{phrase}")', ''
-            return True, code, 'OK', ''
+                if phrase in title_lower or phrase in body_lower:
+                    return False, code, f'Soft 404 ("{phrase}")', page_title
+            return True, code, 'OK (treść i nagłówek poprawne)', page_title
     except urllib.error.HTTPError as e:
         if e.code == 407 and ACTIVE_PROXY:
-            return check_url_sspi(url, ACTIVE_PROXY)
-        return False, e.code, f'HTTP {e.code}: {e.reason}', ''
+            return check_url_curl(url, ACTIVE_PROXY)
+        return check_url_curl(url)
     except urllib.error.URLError as e:
-        return False, 0, f'Błąd sieci: {e.reason}', ''
+        return check_url_curl(url)
     except Exception as e:
-        return False, 0, f'Błąd: {str(e)}', ''
+        return check_url_curl(url)
 
 def main():
     sites = extract_sites(DATA_FILE)

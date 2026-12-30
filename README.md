@@ -81,7 +81,8 @@ Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizac
 ├── scripts/
 │   └── fetch_prices.js          # Skrypt Node.js odpytujący API NBP (dla GitHub Actions)
 └── .github/workflows/
-    └── update_prices.yml        # Harmonogram CRON (05:00 UTC) automatyzacji NBP
+    ├── update_prices.yml        # Aktualizacja kursów NBP w dni robocze (11:30 UTC / po publikacji)
+    └── link_health_check.yml    # Cotygodniowy health-check linków kempingów (poniedziałki 06:00 UTC)
 ```
 
 ---
@@ -115,6 +116,50 @@ Projekt nie wymaga instalowania żadnych zależności npm do działania w przegl
    ```bash
    node scripts/fetch_prices.js
    ```
+
+---
+
+## 🤖 Obsługa GitHub Actions przez GitHub CLI (`gh`)
+
+### 1. Instalacja w systemie Windows
+```powershell
+winget install --id GitHub.cli
+```
+
+### 2. Konfiguracja PATH i firmowego Proxy w Git Bash (`~/.bashrc`)
+W środowisku firmowym (np. Polsat Plus) ruch konsolowy wymaga przekierowania na bramę ProxySG oraz dopisania ścieżki instalacyjnej `gh`:
+```bash
+echo 'export PATH="$PATH:/c/Program Files/GitHub CLI"' >> ~/.bashrc
+echo 'export HTTP_PROXY="http://proxysg.corp.plusnet:80"' >> ~/.bashrc
+echo 'export HTTPS_PROXY="http://proxysg.corp.plusnet:80"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+### 3. Jednorazowe logowanie
+```bash
+gh auth login
+```
+Wybierz: `GitHub.com` ➔ `HTTPS` ➔ `Set up gh as your Git credential helper` ➔ `Login with a web browser`. Wklej wyświetlony kod jednorazowy w przeglądarce.
+
+### 4. Wywoływanie zadań i podgląd logów w terminalu
+- **Ręczne uruchomienie pobierania kursów NBP:**
+  ```bash
+  gh workflow run update_prices.yml --ref main
+  ```
+- **Ręczne uruchomienie walidacji linków kempingów:**
+  ```bash
+  gh workflow run link_health_check.yml --ref main
+  ```
+- **Podgląd ostatnich uruchomień workflow:**
+  ```bash
+  gh run list --workflow=update_prices.yml
+  ```
+- **Szczegóły wykonania i logi konkretnego zadania:**
+  ```bash
+  gh run view <RUN_ID>          # skrótowy status i lista zadań
+  gh run view <RUN_ID> --log    # pełne logi w konsoli
+  gh run view <RUN_ID> --web    # otwarcie widoku w przeglądarce
+  ```
 
 ---
 

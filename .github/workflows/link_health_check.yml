@@ -1,0 +1,26 @@
+name: Cotygodniowy health-check linków kempingów
+
+on:
+  schedule:
+    # Uruchomienie w każdy poniedziałek o 06:00 UTC (07:00 czasu zimowego / 08:00 letniego w PL)
+    - cron: '0 6 * * 1'
+  workflow_dispatch: # Możliwość uruchomienia ręcznego z zakładki Actions w GitHubie
+
+permissions:
+  contents: read
+
+jobs:
+  check-links:
+    name: Weryfikacja dostępności ofert (test_links.py)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobranie repozytorium
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Uruchomienie walidatora linków rezerwacyjnych
+        run: python scripts/test_links.py

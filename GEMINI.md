@@ -49,7 +49,10 @@ Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)
 │   ├── live_prices.json        # Dzienny snapshot cenowy i kursu EUR/PLN
 │   └── prices_history.json     # Chronologiczne archiwum notowań
 ├── scripts/
-│   └── fetch_prices.js         # Skrypt Node.js odpytujący API NBP
+│   ├── fetch_prices.js         # Skrypt Node.js odpytujący API NBP
+│   ├── test_links.py           # Tester linków w Pythonie (SSPI, Soft-404, UTF-8)
+│   ├── test_links.sh           # Tester linków w Bashu (cURL, trap Ctrl+C)
+│   └── test_links.ps1          # Tester linków w PowerShell (-UseDefaultCredentials)
 └── .github/workflows/
     ├── update_prices.yml       # Aktualizacja kursów NBP w dni robocze (11:30 UTC / po publikacji)
     └── link_health_check.yml   # Cotygodniowy health-check linków kempingów (poniedziałki 06:00 UTC)
@@ -132,6 +135,7 @@ Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor
 - **Dashboard finansowy (Podział na 1 rodzinę):**
   - **Koszt dla 1 rodziny (4 os. + 1 auto):** Główny, wyróżniony kafelek sumujący 1 domek z etapu 1 + 1 domek z etapu 2 + opłaty klimatyczne + paliwo i winiety dla 1 auta.
   - **Zaliczki i dopłaty:** Zliczanie sumy wpłaconych zaliczek oraz salda pozostałego do dopłaty wraz z terminami wymagalności.
+  - **Adaptacyjny licznik dopłat (`#due-countdown-box`):** Oblicza różnicę dni do terminu płatności (`getDaysUntil`, `formatDaysLeft`) i dynamicznie dostosowuje kolorystykę alertu: czerwony (pilne ≤ 7 dni lub po terminie), żółty (ostrzeżenie ≤ 30 dni), niebieski (bezpieczny) oraz zielony (wszystkie opłaty uregulowane w 100%).
   - **Koszt na 1 osobę:** Przeliczenie per capita w rodzinie.
   - **Łączny koszt całego wyjazdu (8 osób / 2 domki / 2 auta):** Całościowy bilans wyprawy.
 - **Eksport i komunikacja:** Przycisk *„📲 Kopiuj podsumowanie na WhatsApp”* generujący sformatowaną wiadomość tekstową ze szczegółami obu etapów i kosztami do wysłania drugiej rodzinie.
@@ -143,7 +147,7 @@ W katalogu `scripts/` znajdują się skrypty automatycznej walidacji linków z `
 1. **`test_links.py` (Python 3):**
    - **Technologia:** Python 3 (urllib + cURL SSPI fallback).
    - **Autoryzacja korporacyjna:** Wykrywa firmowe ProxySG (`http://proxysg.corp.plusnet:80`) i automatycznie deleguje zapytania do systemowego cURL z flagami `--proxy-anyauth -U :` (Windows SSPI / Kerberos / NTLM zalogowanego użytkownika domenowego bez podawania hasła).
-   - **Kodowanie:** Bezpieczny odczyt UTF-8 z `errors='replace'`, eliminujący wyjątek `UnicodeDecodeError (CP-1250)`.
+   - **Kodowanie:** Bezpieczny odczyt strumienia bajtów w UTF-8 z `errors='replace'`, eliminujący błąd `UnicodeDecodeError (CP-1250)` występujący w systemie Windows przy analizie wielobajtowych znaków w HTML.
    - **Detekcja Soft-404:** Nie ogranicza się do statusów HTTP 200–399. Bada tag `<title>` oraz obecność fraz błędu w 3 językach (*„Strona nie istnieje”*, *„Page not found”*, *„Pagina non trovata”*, *„Błąd 404”*).
    - **Czyste przerwanie (Ctrl+C):** Przechwytuje `KeyboardInterrupt`, wypisuje podsumowanie i natychmiast zwalnia konsolę.
    - **Zakres:** Testuje 15 aktywnych kempingów (Garda, Piza, Wenecja) z pominięciem zawieszonego regionu Sardynii.
@@ -151,13 +155,42 @@ W katalogu `scripts/` znajdują się skrypty automatycznej walidacji linków z `
    - Używa natywnego cURL z Git Bash z flagą `trap ... INT` dla natychmiastowego przerwania pętli klawiszem Ctrl+C oraz ekstrakcją tytułu strony.
 3. **`test_links.ps1` (PowerShell):**
    - Używa `Invoke-WebRequest -UseDefaultCredentials -Proxy $proxyUrl`.
+4. **Automatyzacja CI/CD (`link_health_check.yml`):** Uruchamiana w każdy poniedziałek o 06:00 UTC w GitHub Actions. W razie wykrycia niedostępności którejkolwiek oferty zwraca kod błędu i generuje powiadomienie e-mail.
+
+### L. Narzędzie GitHub CLI (`gh`) – Konfiguracja w Sieci Firmowej i Obsługa CI/CD
+Do lokalnego zarządzania procesami GitHub Actions z konsoli (PowerShell / Git Bash) wykorzystywany jest oficjalny klient `gh`:
+
+1. **Instalacja (Windows / winget):**
+   ```powershell
+   winget install --id GitHub.cli
+   ```
+2. **Trwała konfiguracja Git Bash (`~/.bashrc`):**
+   ```bash
+   # Dopisanie ścieżki i firmowego proxy
+   echo 'export PATH="$PATH:/c/Program Files/GitHub CLI"' >> ~/.bashrc
+   echo 'export HTTP_PROXY="http://proxysg.corp.plusnet:80"' >> ~/.bashrc
+   echo 'export HTTPS_PROXY="http://proxysg.corp.plusnet:80"' >> ~/.bashrc
+   source ~/.bashrc
+   ```
+3. **Autoryzacja konta domenowego / przeglądarki:**
+   ```bash
+   gh auth login
+   ```
+4. **Przydatne komendy operacyjne:**
+   - Wywołanie aktualizacji NBP: `gh workflow run update_prices.yml --ref main`
+   - Wywołanie health-checku linków: `gh workflow run link_health_check.yml --ref main`
+   - Sprawdzenie listy ostatnich uruchomień: `gh run list --workflow=update_prices.yml`
+   - Odczyt podsumowania zadania: `gh run view <RUN_ID>`
+   - Analiza pełnego logu zadania: `gh run view <RUN_ID> --log`
+   - Podgląd na żywo w przeglądarce: `gh run view <RUN_ID> --web`
+   - Oczekiwanie na zakończenie z podglądem na żywo: `gh run watch`
 
 ---
 
 ## 4. Architektura Monitoringu Cen i Kursu Walut
 
 ```text
-[GitHub Actions CRON: 11:30 UTC (pon–pt)]
+[GitHub Actions CRON: 11:30 UTC (pon–pt) · Node.js 24]
               │
               ▼
 [Node.js: scripts/fetch_prices.js] ──► [API NBP Tabela A: /rates/a/eur/last/2/]
