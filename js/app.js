@@ -806,106 +806,58 @@ function initTripApp() {
     const planContainer = document.getElementById('trip-plan-container');
     if (!planContainer) return;
 
+    const daysShort = ['niedz', 'pon', 'wt', 'śr', 'czw', 'pt', 'sob'];
+    const pad = n => String(n).padStart(2, '0');
+    const s1EndD = new Date(2027, 5, 19 + stage1Nights);
+    const s1EndShort = `${pad(s1EndD.getDate())}.${pad(s1EndD.getMonth() + 1)}`;
+    const s2EndD = new Date(s1EndD.getTime() + stage2Nights * 24 * 3600 * 1000);
+    const s2EndShort = `${pad(s2EndD.getDate())}.${pad(s2EndD.getMonth() + 1)}`;
+    const returnDate = new Date(2027, 5, 19 + totalVacationNights + 1);
+    const returnDateStr = `${daysShort[returnDate.getDay()]}. ${pad(returnDate.getDate())}.${pad(returnDate.getMonth() + 1)}`;
+
+    const stage1Name = tripPlan === 'garda_pisa' ? 'Garda' : 'Wenecja';
+    const stage1File = tripPlan === 'garda_pisa' ? 'garda_kempingi_2027_1.html' : 'venice.html';
+    const isCurrentStage1 = (tripPlan === 'garda_pisa' && regionKey === 'garda') || (tripPlan === 'venice_pisa' && regionKey === 'venice');
+    const isCurrentStage2 = regionKey === 'pisa';
+
     if (!isMultiStageEnabled) {
       planContainer.innerHTML = `
-        <div class="trip-plan-bar" style="background:#133c54">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <span style="font-size:12px;font-weight:800;color:#92c1db;text-transform:uppercase">Wybrany tryb:</span>
-            <button type="button" class="plan-pill-btn active" id="btn-toggle-multi">Jedno miejsce (pobyt stacjonarny)</button>
-            <button type="button" class="plan-pill-btn" id="btn-enable-multi">+ Włącz trasę 2-etapową (Garda/Wenecja + Piza)</button>
-            <button type="button" class="plan-pill-btn" id="btn-open-wizard" style="background:#095b73;border-color:#217c99">⚙️ Kreator trasy</button>
+        <div class="trip-plan-bar">
+          <div class="trip-stages-compact">
+            <span class="stage-pill current">
+              <span class="stage-num">Pobyt</span>
+              <b>${regData.shortName}</b>
+              <span class="stage-dates">${getNightsLabel(currentNights)} · 19.06 – ${s1EndShort}</span>
+            </span>
           </div>
-          <span style="font-size:12px;color:#cde2ee">Cały urlop (${currentNights} nocy) spędzacie w jednym wybranym regionie.</span>
+          <button type="button" class="plan-pill-btn" id="btn-open-wizard">⚙️ Zmień plan / włącz 2 etapy</button>
         </div>
       `;
-      const enableBtn = document.getElementById('btn-enable-multi');
-      if (enableBtn) {
-        enableBtn.addEventListener('click', () => {
-          isMultiStageEnabled = true;
-          try { localStorage.setItem('trip_multi_stage_enabled', 'true'); } catch (e) {}
-          updateTripPlanUI();
-          renderTable();
-          renderRanking();
-          updateRouteTabInfo();
-          const searchEl = document.getElementById('search');
-          renderCards(searchEl ? searchEl.value.trim() : '');
-        });
-      }
       const wizardBtn = document.getElementById('btn-open-wizard');
       if (wizardBtn) wizardBtn.addEventListener('click', () => openTripWizardModal(false));
       return;
     }
 
-    const daysShort = ['niedz', 'pon', 'wt', 'śr', 'czw', 'pt', 'sob'];
-    const s1Start = 'sob. 19.06 (godz. 12-14)';
-    const s1EndD = new Date(2027, 5, 19 + stage1Nights);
-    const s1End = `${daysShort[s1EndD.getDay()]}. ${String(s1EndD.getDate()).padStart(2, '0')}.06`;
-    const s2EndD = new Date(s1EndD.getTime() + stage2Nights * 24 * 3600 * 1000);
-    const s2End = `${daysShort[s2EndD.getDay()]}. ${String(s2EndD.getDate()).padStart(2, '0')}.${String(s2EndD.getMonth() + 1).padStart(2, '0')} (wyjazd wieczorem)`;
-    const returnPl = 'niedziela 04.07 (przed południem w PL)';
-    const returnDate = new Date(2027, 5, 19 + totalVacationNights + 1);
-    const returnDateStr = `${daysShort[returnDate.getDay()]}. ${String(returnDate.getDate()).padStart(2, '0')}.${String(returnDate.getMonth() + 1).padStart(2, '0')}`;
-
-    const stage1Name = tripPlan === 'garda_pisa' ? 'Garda' : 'Wenecja';
-    const isCurrentStage1 = (tripPlan === 'garda_pisa' && regionKey === 'garda') || (tripPlan === 'venice_pisa' && regionKey === 'venice');
-    const isCurrentStage2 = regionKey === 'pisa';
-
     planContainer.innerHTML = `
       <div class="trip-plan-bar">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span style="font-size:12px;font-weight:800;color:#a2c9df;text-transform:uppercase">🗺️ Urlop ${totalVacationNights} dni (19.06 – ${String(returnDate.getDate()).padStart(2, '0')}.${String(returnDate.getMonth() + 1).padStart(2, '0')}):</span>
-          <button type="button" class="plan-pill-btn ${tripPlan === 'garda_pisa' ? 'active' : ''}" data-tplan="garda_pisa">🏞️ Garda ➔ 🏖️ Piza</button>
-          <button type="button" class="plan-pill-btn ${tripPlan === 'venice_pisa' ? 'active' : ''}" data-tplan="venice_pisa">🎭 Wenecja ➔ 🏖️ Piza</button>
-          <button type="button" class="plan-pill-btn" id="btn-disable-multi" style="background:#10354b;border-color:#2a5772;color:#a9cce1">✕ Tylko 1 kemping</button>
-          <button type="button" class="plan-pill-btn" id="btn-open-wizard" style="background:#095b73;border-color:#217c99">⚙️ Kreator trasy</button>
+        <div class="trip-stages-compact">
+          <a href="${stage1File}" class="stage-pill ${isCurrentStage1 ? 'current' : ''}" title="Kliknij, aby przejść do ofert Etapu 1">
+            <span class="stage-num">Etap 1</span>
+            <b>${stage1Name}</b>
+            <span class="stage-dates">${stage1Nights} nocy · 19.06–${s1EndShort}</span>
+          </a>
+          <span class="stage-arrow">➔</span>
+          <a href="pisa.html" class="stage-pill ${isCurrentStage2 ? 'current' : ''}" title="Kliknij, aby przejść do ofert Etapu 2">
+            <span class="stage-num">Etap 2</span>
+            <b>Piza</b>
+            <span class="stage-dates">${stage2Nights} nocy · ${s1EndShort}–${s2EndShort}</span>
+          </a>
+          <span class="stage-arrow">➔</span>
+          <span class="return-pill">🇵🇱 Powrót: ${returnDateStr}</span>
         </div>
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12.5px">
-          <span><b>Etap 1 (${stage1Name}):</b> ${getNightsLabel(stage1Nights)} (${s1Start} ➔ ${s1End}) ${isCurrentStage1 ? '<span class="stage-badge" style="background:#22c55e;color:#fff">Jesteś tutaj</span>' : ''}</span>
-          <span>➔</span>
-          <span><b>Etap 2 (Piza):</b> ${getNightsLabel(stage2Nights)} (${s1End} ➔ ${s2End}) ${isCurrentStage2 ? '<span class="stage-badge" style="background:#f59e0b;color:#fff">Jesteś tutaj</span>' : ''}</span>
-          <span>➔</span>
-          <span style="color:#dcfce7">🇵🇱 <b>Powrót:</b> ${returnDateStr}</span>
-          <div style="display:inline-flex;align-items:center;gap:4px;background:#0d2d41;padding:2px 8px;border-radius:12px">
-            <span style="font-size:11.5px;color:#a9cce1">Łącznie:</span>
-            <select id="select-total-nights" style="background:#144663;color:#fff;border:1px solid #2b6182;border-radius:6px;font-size:11.5px;font-weight:700;padding:2px 4px">
-              <option value="10" ${totalVacationNights === 10 ? 'selected' : ''}>10 nocy</option>
-              <option value="11" ${totalVacationNights === 11 ? 'selected' : ''}>11 nocy</option>
-              <option value="12" ${totalVacationNights === 12 ? 'selected' : ''}>12 nocy</option>
-              <option value="13" ${totalVacationNights === 13 ? 'selected' : ''}>13 nocy</option>
-              <option value="14" ${totalVacationNights === 14 ? 'selected' : ''}>14 nocy (standard)</option>
-            </select>
-          </div>
-        </div>
+        <button type="button" class="plan-pill-btn" id="btn-open-wizard">⚙️ Zmień plan (${totalVacationNights} dni)</button>
       </div>
     `;
-
-    planContainer.querySelectorAll('.plan-pill-btn').forEach(btn => {
-      btn.addEventListener('click', () => setTripPlan(btn.dataset.tplan));
-    });
-    const disableBtn = document.getElementById('btn-disable-multi');
-    if (disableBtn) {
-      disableBtn.addEventListener('click', () => {
-        isMultiStageEnabled = false;
-        try { localStorage.setItem('trip_multi_stage_enabled', 'false'); } catch (e) {}
-        updateTripPlanUI();
-        renderTable();
-        renderRanking();
-        updateRouteTabInfo();
-        const searchEl = document.getElementById('search');
-        renderCards(searchEl ? searchEl.value.trim() : '');
-      });
-    }
-    const totalSelect = document.getElementById('select-total-nights');
-    if (totalSelect) {
-      totalSelect.addEventListener('change', e => {
-        totalVacationNights = parseInt(e.target.value, 10) || 14;
-        try { localStorage.setItem('trip_total_vacation_nights', totalVacationNights); } catch (err) {}
-        stage2Nights = Math.max(2, totalVacationNights - stage1Nights);
-        try { localStorage.setItem('trip_stage2_nights', stage2Nights); } catch (err) {}
-        if (regionKey === 'pisa') setNights(stage2Nights);
-        else setNights(stage1Nights);
-      });
-    }
     const wizardBtn = document.getElementById('btn-open-wizard');
     if (wizardBtn) wizardBtn.addEventListener('click', () => openTripWizardModal(false));
   }
