@@ -150,6 +150,7 @@
         <button type="button" class="tracker-chip" data-site-key="bella_italia">🏞️ Camping Bella Italia (Garda)</button>
         <button type="button" class="tracker-chip" data-site-key="hu_park_albatros">🏖️ Hu Park Albatros (Toskania)</button>
         <button type="button" class="tracker-chip" data-site-key="marina_di_venezia">🎭 Marina di Venezia (Wenecja)</button>
+        <button type="button" class="tracker-chip" data-site-key="bijela_uvala">🇭🇷 Bijela Uvala (Istria)</button>
       </div>
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2);font-size:12.5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <span id="tracker-summary">Pobieranie ostatnich zmian cenowych względem wczorajszego dnia...</span>
@@ -206,6 +207,7 @@
           <button type="button" class="chip-btn" id="calc-site-garda" data-csite="bella_italia">🏞️ Camping Bella Italia (Garda)</button>
           <button type="button" class="chip-btn" id="calc-site-pisa" data-csite="hu_park_albatros">🏖️ Hu Park Albatros (Toskania)</button>
           <button type="button" class="chip-btn" id="calc-site-venice" data-csite="marina_di_venezia">🎭 Marina di Venezia (Wenecja)</button>
+          <button type="button" class="chip-btn" id="calc-site-istria" data-csite="bijela_uvala">🇭🇷 Bijela Uvala (Istria)</button>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" class="chip-btn" data-ctier="classic">Classic (-12% · ×0.88)</button>
@@ -341,6 +343,7 @@
         <a href="garda_kempingi_2027_1.html" class="btn" style="padding: 10px 18px; font-size: 14px;">🏞️ Przejdź do Jeziora Garda</a>
         <a href="pisa.html" class="btn btn-secondary" style="padding: 10px 18px; font-size: 14px;">🏖️ Piza & Wybrzeże Toskanii</a>
         <a href="venice.html" class="btn btn-secondary" style="padding: 10px 18px; font-size: 14px;">🎭 Wenecja & Riwiera Adriatyku</a>
+        <a href="istria.html" class="btn btn-secondary" style="padding: 10px 18px; font-size: 14px;">🇭🇷 Istria (Chorwacja)</a>
       </div>
     </div>
   </main>
@@ -366,6 +369,13 @@
         minEur: 125,
         maxEur: 180,
         directFactor: 1.15
+      },
+      bijela_uvala: {
+        name: 'Camping Bijela Uvala',
+        regionName: 'Istria (Chorwacja)',
+        minEur: 110,
+        maxEur: 155,
+        directFactor: 1.12
       }
     };
 
@@ -474,6 +484,7 @@
     if (regParam === 'garda') SELECTED_SITE_KEY = 'bella_italia';
     else if (regParam === 'venice') SELECTED_SITE_KEY = 'marina_di_venezia';
     else if (regParam === 'pisa') SELECTED_SITE_KEY = 'hu_park_albatros';
+    else if (regParam === 'istria') SELECTED_SITE_KEY = 'bijela_uvala';
 
     try {
       const savedTier = localStorage.getItem('eurocamp_tier');

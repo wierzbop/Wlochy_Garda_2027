@@ -106,7 +106,7 @@ Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor
   $$\text{Cena 1 doby} = \text{Stawka bazowa} \times \text{Mnożnik standardu} \times \text{Średni ważony mnożnik sezonu}$$
   $$\text{Koszt pobytu EUR} = \text{Cena 1 doby} \times \text{Liczba nocy}$$
   $$\text{Koszt pobytu PLN} = \text{Koszt pobytu EUR} \times \text{Kurs średni EUR/PLN (NBP)}$$
-- **Stabilne Linki Rezerwacyjne:** Funkcja `getDynamicBookingUrl(s, nights)` kieruje bezpośrednio na zweryfikowane adresy Eurocamp.pl z poprawnymi prefiksami regionalnymi (np. `/toskania-i-elba/`), zabezpieczając użytkownika przed błędem 404 powodowanym przez zapytania o nieotwarty jeszcze sezon 2027.
+- **Dynamiczne Linki Rezerwacyjne (`getDynamicBookingUrl`):** Na podstawie wyliczonego w czasie rzeczywistym harmonogramu pobytu funkcja wstrzykuje parametry dat zameldowania i wymeldowania (`arrivalDate`/`departureDate` w Eurocamp, `checkin`/`checkout` w Booking.com oraz `checkIn`/`checkOut` w `mybookingsite.io`), dzięki czemu przejście do kempingu Etapu 2 (np. Istria, Piza) automatycznie uwzględnia datę zakończenia pobytu nad Gardą.
 - **Higiena Interfejsu Zakładek:** Pasek kontrolny `.control-bar` (wybór nocy, standardu i kurs waluty) jest aktywny wyłącznie w widoku `tab-map` – przy przełączaniu na tabelę, ranking, trendy czy trasę jest ukrywany, zapewniając czytelny widok.
 
 ### F. Interaktywna Mapa (Leaflet.js)
@@ -132,7 +132,7 @@ Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor
 
 ### I. Logistyka Trasy, Paliwa i Opłat Drogowych
 - **Kalkulator ETA:** bada godzinę wyjazdu i czas jazdy, klasyfikując ruch (poranny zator, szczyt turnusowy w sobotę, okno check-in 12:00–14:00, cisza nocna).
-- **Kalkulacja paliwa:** dynamicznie przelicza litry i koszt w PLN/EUR. W trybie 2-etapowym sumuje pełną pętlę: `Piastów ➔ Etap 1 ➔ Transfer do Pizy ➔ Powrót z Pizy do Piastowa (~3 070 – 3 115 km)`.
+- **Kalkulacja trasy i powrotu:** Dedykowane wyliczanie trasy powrotnej do Polski z kempingu drugiego wyboru (Piza: ~1 480 km, Istria: ~1 240 km, Wenecja: ~1 240 km) lub bezpośrednio z Gardy (~1 315 km) przy formule stacjonarnej.
 - **Poradnik taniego tankowania:**
   - Krok 1: Tankowanie do pełna w Polsce (A1 MOP Mszana/Gorzyczki).
   - Krok 2: Bezwzględny brak tankowania w Czechach (wysokie marże autostradowe, odcinek to tylko ~215 km).
@@ -164,7 +164,7 @@ W katalogu `scripts/` znajdują się skrypty automatycznej walidacji linków z `
    - **Kodowanie:** Bezpieczny odczyt strumienia bajtów w UTF-8 z `errors='replace'`, eliminujący błąd `UnicodeDecodeError (CP-1250)` występujący w systemie Windows przy analizie wielobajtowych znaków w HTML.
    - **Detekcja Soft-404:** Nie ogranicza się do statusów HTTP 200–399. Bada tag `<title>` oraz obecność fraz błędu w 3 językach (*„Strona nie istnieje”*, *„Page not found”*, *„Pagina non trovata”*, *„Błąd 404”*).
    - **Czyste przerwanie (Ctrl+C):** Przechwytuje `KeyboardInterrupt`, wypisuje podsumowanie i natychmiast zwalnia konsolę.
-   - **Zakres:** Testuje 20 aktywnych kempingów (5 × Garda, 5 × Piza, 5 × Wenecja, 5 × Istria) z pominięciem zawieszonego regionu Sardynii.
+   - **Zakres:** Testuje 20 aktywnych kempingów (5 × Garda, 5 × Piza, 5 × Wenecja, 5 × Istria) z pominięciem zawieszonego regionu Sardynii, wypisując w każdym wierszu znacznik `[Region: ...]`.
 2. **`test_links.sh` (Bash / cURL):**
    - Używa natywnego cURL z Git Bash z flagą `trap ... INT` dla natychmiastowego przerwania pętli klawiszem Ctrl+C oraz ekstrakcją tytułu strony.
 3. **`test_links.ps1` (PowerShell):**
@@ -198,6 +198,13 @@ Do lokalnego zarządzania procesami GitHub Actions z konsoli (PowerShell / Git B
    - Analiza pełnego logu zadania: `gh run view <RUN_ID> --log`
    - Podgląd na żywo w przeglądarce: `gh run view <RUN_ID> --web`
    - Oczekiwanie na zakończenie z podglądem na żywo: `gh run watch`
+
+### M. Adaptacja Mobilna i Dotykowa (RWD & Mobile UX)
+- **Responsywna mapa:** Na ekranach `< 900px` wysokość kontenera mapy została zoptymalizowana do `38vh` (min. 260px, max. 420px), co eliminuje pułapkę blokowania pionowego scrollowania strony przez dotknięcie kafelków mapy.
+- **Płynne menu dotykowe:** Paski nawigacyjne `.region-nav` oraz `.tabs-nav` posiadają `-webkit-overflow-scrolling: touch` i ukryty pasek przewijania, gwarantując naturalne przesuwanie kciukiem.
+- **Elastyczność tabletowa:** Układ `.layout` operuje na elastycznych kolumnach `minmax(330px, 390px) minmax(0, 1fr)`, zapobiegając ucinaniu kart na urządzeniach typu iPad (768–1024px).
+- **Wsparcie Safe Area:** Formularze i okna modalne uwzględniają `env(safe-area-inset-bottom)` dla nowoczesnych smartfonów z belką nawigacyjną.
+- **Siatka modala na wąskich ekranach:** Klasa `.wizard-choice-grid` na ekranach < 500px automatycznie przełącza się na 1 kolumnę z powiększonymi przyciskami dotykowymi min. 44px.
 
 ---
 
@@ -247,7 +254,7 @@ Do lokalnego zarządzania procesami GitHub Actions z konsoli (PowerShell / Git B
 | `trip_wizard_completed` | `boolean` | Flaga określająca, czy użytkownik przeszedł wstępną konfigurację w modalu onboardingu. |
 | `trip_multi_stage_enabled` | `boolean` | `true` = trasa 2-etapowa, `false` = pobyt stacjonarny w jednym miejscu. |
 | `trip_total_vacation_nights` | `number` | Łączna liczba nocy urlopu we Włoszech (domyślnie 14, zakres 10–14). |
-| `trip_route_plan` | `string` | Wybrana pętla: `'garda_pisa'` lub `'venice_pisa'`. |
+| `trip_route_plan` | `string` | Wybrana pętla: `'garda_pisa'`, `'garda_venice'` lub `'garda_istria'`. |
 | `trip_stage1_nights` | `number` | Liczba nocy spędzanych na Etapie 1 (Garda / Wenecja). |
 | `trip_stage2_nights` | `number` | Liczba nocy spędzanych na Etapie 2 (Piza). |
 | `eurocamp_tier` | `string` | Wybrany standard domku: `'classic'`, `'comfort'`, `'azure'`, `'premium'`. |
@@ -277,6 +284,22 @@ Do lokalnego zarządzania procesami GitHub Actions z konsoli (PowerShell / Git B
 2. **Single Source of Truth dla kursów walut:** Wartość `EUR_PLN` nie może być duplikowana jako niezależna stała w różnych plikach – jest inicjalizowana z cache'u NBP i synchronizowana przez `syncLiveExchangeRate()`.
 3. **Ochrona przed pętlami przekierowań:** Przekierowanie w `index.html` oraz w kreatorze wyjazdu sprawdza zgodność `targetRegion !== regionKey` przed wywołaniem zmiany lokalizacji.
 4. **Nagłówki bezpieczeństwa:** Plik `staticwebapp.config.json` definiuje rygorystyczne nagłówki `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN` oraz wymuszenie HTTPS przez `Strict-Transport-Security`.
+5. **Higiena Git i obsługa błędu `cannot pull with rebase: You have unstaged changes`:**
+   - **Przyczyna błędu:** Występuje, gdy zacommitowano tylko część plików (np. selektywny `git add <plik1> <plik2>`), a w katalogu roboczym pozostały inne zmodyfikowane pliki robocze. Git odmawia wykonania `rebase` na nieczystym drzewie roboczym.
+   - **Zasada tworzenia commitów:** Przed wykonaniem `git pull --rebase` katalog roboczy musi być w 100% czysty. Należy stosować:
+     - **Wariant A (zalecany – włączenie wszystkich zmian do commitu):**
+       ```bash
+       git add .
+       git commit -m "..."
+       git pull --rebase origin main
+       git push origin main
+       ```
+     - **Wariant B (jeśli celowo commitujemy tylko część plików):**
+       ```bash
+       git stash
+       git pull --rebase origin main
+       git stash pop
+       ```
 
 ---
 

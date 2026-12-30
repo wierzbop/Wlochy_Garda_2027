@@ -1014,6 +1014,19 @@ tbody tr:hover {
     max-height: 420px;
     width: 100%;
   }
+  .mobile-scroll-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #eef6f9;
+    color: #096c88;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
   .control-bar {
     padding: 10px 14px;
   }
@@ -1054,6 +1067,9 @@ tbody tr:hover {
   }
   header h1 {
     font-size: 18px;
+  }
+  .wizard-choice-grid {
+    grid-template-columns: 1fr;
   }
   .card {
     padding: 13px;

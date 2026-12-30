@@ -31,7 +31,7 @@ Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizac
 - Prezentacja stawek dla 4 standardów Eurocamp: **Classic (-12%)**, **Comfort ⭐ (Rekomendowany Sweet Spot, -6%)**, **Azure Lounge (1.0x)** oraz **Premium (+25%)**.
 - Model sezonowości (`getStageDatesAndSeason`): dynamiczne ważenie stawek z uwzględnieniem skoku cenowego po 25 czerwca (+18%) i w lipcu (+45%).
 - Wyliczanie szacowanych oszczędności przy wczesnej rezerwacji hurtowej u touroperatorów vs stawki bezpośrednie na Booking.com.
-- Generowanie bezpośrednich linków do rezerwacji z automatycznie przekazywanymi parametrami check-in, check-out i liczbą nocy.
+- Generowanie bezpośrednich linków do rezerwacji z automatycznie przekazywanymi parametrami check-in i check-out powiązanymi z datą zakończenia Etapu 1 na Gardzie.
 
 ### 3. Interaktywne Mapy Kwaterunku (Leaflet.js)
 - Precyzyjne lokalizacje kempingów z numeracją pinezek, kartami bocznymi i dymkami popup zawierającymi pełne wyliczenie kosztów dla 1 i 2 domków.
@@ -173,7 +173,7 @@ Wybierz: `GitHub.com` ➔ `HTTPS` ➔ `Set up gh as your Git credential helper` 
 Aplikacja działa w pełni po stronie klienta – wszystkie wybory (standardy, długości pobytów, dane wpisane w formularzu rezerwacji) są bezpiecznie zapamiętywane w pamięci przeglądarki pod kluczami:
 - `trip_actual_bookings_data` – stan formularza rzeczywistych rezerwacji.
 - `trip_wizard_completed` – flaga zakończenia konfiguracji początkowej.
-- `trip_multi_stage_enabled`, `trip_total_vacation_nights`, `trip_route_plan`, `trip_stage1_nights`, `trip_stage2_nights` – konfiguracja etapów podróży.
+- `trip_multi_stage_enabled`, `trip_total_vacation_nights`, `trip_route_plan` (`'garda_pisa'`, `'garda_venice'`, `'garda_istria'`), `trip_stage1_nights`, `trip_stage2_nights` – konfiguracja etapów podróży.
 - `eurocamp_tier` – preferowany standard domku.
 - `nbp_eur_rate` – ostatnio pobrany kurs walutowy.
 

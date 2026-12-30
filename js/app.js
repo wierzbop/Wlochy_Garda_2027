@@ -434,7 +434,10 @@ function initTripApp() {
     const mapEl = document.getElementById('map');
     if (!mapEl) return;
     if (window.L) {
-      map = L.map('map').setView(regData.mapCenter, regData.mapZoom);
+      const isMobileScreen = window.innerWidth <= 768;
+      map = L.map('map', {
+        tap: !L.Browser.mobile
+      }).setView(regData.mapCenter, regData.mapZoom);
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 19,
         attribution: 'Tiles &copy; Esri'
