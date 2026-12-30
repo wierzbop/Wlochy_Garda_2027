@@ -130,6 +130,7 @@ Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor
 - **Elastyczność walutowa:** Obsługa wprowadzania cen za domek w EUR lub PLN z natychmiastowym przeliczeniem według kursu NBP.
 - **Dashboard finansowy (Podział na 1 rodzinę):**
   - **Koszt dla 1 rodziny (4 os. + 1 auto):** Główny, wyróżniony kafelek sumujący 1 domek z etapu 1 + 1 domek z etapu 2 + opłaty klimatyczne + paliwo i winiety dla 1 auta.
+  - **Zaliczki i dopłaty:** Zliczanie sumy wpłaconych zaliczek oraz salda pozostałego do dopłaty wraz z terminami wymagalności.
   - **Koszt na 1 osobę:** Przeliczenie per capita w rodzinie.
   - **Łączny koszt całego wyjazdu (8 osób / 2 domki / 2 auta):** Całościowy bilans wyprawy.
 - **Eksport i komunikacja:** Przycisk *„📲 Kopiuj podsumowanie na WhatsApp”* generujący sformatowaną wiadomość tekstową ze szczegółami obu etapów i kosztami do wysłania drugiej rodzinie.

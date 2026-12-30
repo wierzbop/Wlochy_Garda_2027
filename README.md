@@ -45,7 +45,8 @@ Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizac
 
 ### 6. Menedżer Rzeczywistych Rezerwacji (`rezerwacje.html`)
 - Wprowadzanie potwierdzonych kempingów (z bazy lub spoza listy), numerów voucherów, standardów i operatorów.
-- Rozliczanie rzeczywistych kosztów noclegów w EUR/PLN, opłat dodatkowych oraz kosztów transportu na auto.
+- Rozliczanie rzeczywistych kosztów noclegów w EUR/PLN, wpłaconych zaliczek, terminów dopłat, opłat dodatkowych oraz kosztów transportu na auto.
+- **Dynamiczne odliczanie terminu dopłaty:** adaptacyjny alert (zielony/żółty/czerwony) wyliczający liczbę dni pozostałych do terminu uregulowania reszty kwoty.
 - Dashboard finansowy z priorytetem kosztu dla **1 rodziny** oraz wskaźnikiem na 1 osobę.
 - Autozapis w `localStorage` oraz funkcja generowania i kopiowania gotowego raportu na WhatsApp.
 
