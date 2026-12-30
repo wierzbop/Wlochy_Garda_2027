@@ -93,6 +93,28 @@
       background: #e2e8f0;
       color: #475569;
     }
+    .tracker-site-selector {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .tracker-chip {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tracker-chip:hover, .tracker-chip.active {
+      background: #ffd100;
+      color: #123c55;
+      border-color: #ffd100;
+    }
   </style>
 </head>
 <body>
@@ -122,6 +144,11 @@
           <span style="font-size:12px;opacity:.9">Oficjalny kurs NBP:</span>
           <div id="tracker-rate" style="font-size:18px;font-weight:800;color:#ffd100">1 EUR = ... zł</div>
         </div>
+      </div>
+      <div class="tracker-site-selector">
+        <button type="button" class="tracker-chip" data-site-key="bella_italia">🏞️ Camping Bella Italia (Garda)</button>
+        <button type="button" class="tracker-chip" data-site-key="hu_park_albatros">🏖️ Hu Park Albatros (Toskania)</button>
+        <button type="button" class="tracker-chip" data-site-key="marina_di_venezia">🎭 Marina di Venezia (Wenecja)</button>
       </div>
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2);font-size:12.5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <span id="tracker-summary">Pobieranie ostatnich zmian cenowych względem wczorajszego dnia...</span>
@@ -159,7 +186,7 @@
       </div>
     </div>
 
-    <div class="article-card">
+    <div class="article-card" id="kalkulacja-standardow">
       <h2>1. Jak to jest liczone w kodzie aplikacji (app.js i data.js)?</h2>
       <p>
         Dla każdego kempingu zintegrowanego z ofertą touroperatora Eurocamp zdefiniowaliśmy rynkową stawkę bazową za dobę na przełom niskiego i średniego sezonu (druga połowa czerwca, turnus 19–26.06.2027), mnożnik wybranego standardu domku, model sezonowości oraz współczynnik ceny bezpośredniej.
@@ -172,32 +199,23 @@
         <code>Koszt pobytu (zł) = Koszt pobytu (€) × Oficjalny kurs średni EUR/PLN (NBP)</code>
       </div>
 
-      <h3>Przykład kalkulacji: Hu Park Albatros Village (Toskania)</h3>
-      <ul>
-        <li><b>Stawka bazowa Eurocamp:</b> 135 – 195 € / doba (za 1 domek 4-osobowy).</li>
-        <li><b>Mnożnik standardu (Tier):</b> dla wariantu <b>Azure Lounge</b> wynosi <code>1.0</code> (dla <i>Classic</i>: <code>0.88</code>, dla <i>Comfort</i>: <code>0.94</code>, a dla <i>Premium</i>: <code>1.25</code>).</li>
-        <li><b>Mnożnik sezonowości (getStageDatesAndSeason):</b>
-          <ul style="margin:4px 0 6px">
-            <li>Doby do 25 czerwca: mnożnik <code>1.00</code>.</li>
-            <li>Doby 26–30 czerwca: mnożnik <code>1.18</code> (+18% – początek wakacji szkolnych w Niemczech i Holandii).</li>
-            <li>Doby w lipcu: mnożnik <code>1.45</code> (+45% – szczyt letniego sezonu nad morzem).</li>
-          </ul>
-        </li>
-        <li><b>Współczynnik ceny bezpośredniej (directFactor):</b> <code>1.14</code> (+14% narzutu w kanale Booking / recepcja kempingu).</li>
-        <li><b>Kurs przeliczeniowy:</b> <code>1 EUR = 4,2850 PLN (oficjalny kurs NBP)</code>.</li>
-      </ul>
+      <div style="margin:16px 0;background:#f8fafc;border:1px solid #dce7ed;border-radius:12px;padding:16px">
+        <div style="font-weight:700;color:#123c55;font-size:13.5px;margin-bottom:8px">Wybierz kemping i standard, aby zobaczyć dokładne wyliczenie:</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button type="button" class="chip-btn" id="calc-site-garda" data-csite="bella_italia">🏞️ Camping Bella Italia (Garda)</button>
+          <button type="button" class="chip-btn" id="calc-site-pisa" data-csite="hu_park_albatros">🏖️ Hu Park Albatros (Toskania)</button>
+          <button type="button" class="chip-btn" id="calc-site-venice" data-csite="marina_di_venezia">🎭 Marina di Venezia (Wenecja)</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="chip-btn" data-ctier="classic">Classic (-12% · ×0.88)</button>
+          <button type="button" class="chip-btn active" data-ctier="comfort">Comfort ⭐ (-6% · ×0.94)</button>
+          <button type="button" class="chip-btn" data-ctier="azure">Azure Lounge (1.0x)</button>
+          <button type="button" class="chip-btn" data-ctier="premium">Premium (+25% · ×1.25)</button>
+        </div>
+      </div>
 
-      <div class="calc-example-box">
-        <b>KROK PO KROKU (pobyt 7 nocy · 1 domek · kurs NBP 4,2850 zł):</b><br><br>
-        1. Koszt w Eurocamp (1 domek):<br>
-        • Min: 135 € × 7 = 945 € → 945 × 4,2850 = 4 049,3 zł (zaokrąglone do <b>~4 049 zł</b>)<br>
-        • Max: 195 € × 7 = 1 365 € → 1 365 × 4,2850 = 5 849,0 zł (zaokrąglone do <b>~5 849 zł</b>)<br>
-        • Łącznie 2 domki (8 osób): 1 890 – 2 730 € (<b>~8 098 – 11 698 zł</b>)<br><br>
-        2. Koszt przez Booking / recepcję kempingu (+14%):<br>
-        • Min doba: round(135 € × 1,14) = 154 € → 154 € × 7 = 1 078 € → <b>~4 619 zł</b><br>
-        • Max doba: round(195 € × 1,14) = 222 € → 222 € × 7 = 1 554 € → <b>~6 659 zł</b><br><br>
-        3. Oszczędność przy wyborze Eurocamp:<br>
-        • 4 619 zł - 4 049 zł = <b>ok. 570 zł oszczędności na 1 domku</b> (1 140 zł łącznie dla 2 rodzin).
+      <div id="live-calc-breakdown" class="calc-example-box">
+        Ładowanie parametrów kalkulacji...
       </div>
     </div>
 
@@ -326,24 +344,54 @@
     </div>
   </main>
   <script>
-    function applyLiveTrackerData(dateStr, rateVal, diffVal, siteData) {
+    const SITES_BENCHMARK = {
+      bella_italia: {
+        name: 'Camping Bella Italia',
+        regionName: 'Jezioro Garda',
+        minEur: 115,
+        maxEur: 155,
+        directFactor: 1.12
+      },
+      hu_park_albatros: {
+        name: 'Hu Park Albatros Village',
+        regionName: 'Toskania',
+        minEur: 135,
+        maxEur: 195,
+        directFactor: 1.14
+      },
+      marina_di_venezia: {
+        name: 'Camping Marina di Venezia',
+        regionName: 'Wenecja',
+        minEur: 125,
+        maxEur: 180,
+        directFactor: 1.15
+      }
+    };
+
+    let CURRENT_NBP_RATE = 4.2850;
+    let LIVE_SITES_SNAPSHOT = {};
+    let SELECTED_SITE_KEY = 'bella_italia';
+    let SELECTED_TIER_KEY = 'comfort';
+
+    function updateLiveTrackerDisplay() {
       const dateEl = document.getElementById('tracker-date');
       const rateEl = document.getElementById('tracker-rate');
       const summaryEl = document.getElementById('tracker-summary');
       const badgeEl = document.getElementById('tracker-badge');
 
-      if (dateEl) dateEl.textContent = dateStr;
-      if (rateEl) {
-        const diffSign = diffVal > 0 ? `(+${diffVal.toFixed(4)} zł)` : diffVal < 0 ? `(${diffVal.toFixed(4)} zł)` : '(bez zmian)';
-        rateEl.innerHTML = `1 EUR = <b>${rateVal.toFixed(4)} zł</b> <small style="font-size:12px;font-weight:normal">${diffSign}</small>`;
-      }
+      const siteData = LIVE_SITES_SNAPSHOT[SELECTED_SITE_KEY];
+      const bench = SITES_BENCHMARK[SELECTED_SITE_KEY];
+      const siteTitle = bench ? `${bench.name} (${bench.regionName})` : SELECTED_SITE_KEY;
+
+      document.querySelectorAll('.tracker-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.siteKey === SELECTED_SITE_KEY);
+      });
 
       if (siteData && summaryEl && badgeEl) {
         const delta = siteData.delta_vs_previous_run || { diff_pln: 0 };
-        const pricePln = siteData.price_7nights_1unit_pln || `~${Math.round(1155 * rateVal).toLocaleString('pl-PL')} zł`;
-        const price2Pln = siteData.price_7nights_2units_pln || `~${Math.round(1155 * 2 * rateVal).toLocaleString('pl-PL')} zł`;
-
-        summaryEl.innerHTML = `Hu Park Albatros (Toskania): <b>${pricePln}</b> za 1 domek (${price2Pln} za 2 domki na 7 nocy)`;
+        const pricePln = siteData.price_7nights_1unit_pln;
+        const price2Pln = siteData.price_7nights_2units_pln;
+        summaryEl.innerHTML = `${siteTitle}: <b>${pricePln}</b> za 1 domek (${price2Pln} za 2 domki na 7 nocy)`;
         if (delta.diff_pln < 0) {
           badgeEl.className = 'tracker-delta-pill delta-cheaper';
           badgeEl.textContent = `▼ Taniej o ${Math.abs(delta.diff_pln)} zł vs wczoraj`;
@@ -355,14 +403,105 @@
           badgeEl.textContent = `Stabilnie: kurs bez zmian`;
         }
       } else if (summaryEl && badgeEl) {
-        const est1Domek = Math.round(1155 * rateVal);
-        summaryEl.innerHTML = `Hu Park Albatros (Toskania): <b>~${est1Domek.toLocaleString('pl-PL')} zł</b> za 1 domek (~${(est1Domek * 2).toLocaleString('pl-PL')} zł za 2 domki / 7 nocy)`;
+        const avgEur = Math.round(((bench.minEur + bench.maxEur) / 2) * 7);
+        const est1Domek = Math.round(avgEur * CURRENT_NBP_RATE);
+        summaryEl.innerHTML = `${siteTitle}: <b>~${est1Domek.toLocaleString('pl-PL')} zł</b> za 1 domek (~${(est1Domek * 2).toLocaleString('pl-PL')} zł za 2 domki / 7 nocy)`;
         badgeEl.className = 'tracker-delta-pill delta-neutral';
         badgeEl.textContent = `Aktualny kurs NBP`;
       }
+      renderDynamicBreakdown();
     }
 
-    // Pobieranie danych z pliku JSON wygenerowanego przez GitHub Actions
+    function renderDynamicBreakdown() {
+      const box = document.getElementById('live-calc-breakdown');
+      if (!box) return;
+
+      const bench = SITES_BENCHMARK[SELECTED_SITE_KEY] || SITES_BENCHMARK.hu_park_albatros;
+      const tiers = {
+        classic: { mult: 0.88, label: 'Classic (-12%)' },
+        comfort: { mult: 0.94, label: 'Comfort ⭐ (-6% · Rekomendowany)' },
+        azure: { mult: 1.00, label: 'Azure Lounge (1.0x · Benchmark)' },
+        premium: { mult: 1.25, label: 'Premium (+25%)' }
+      };
+      const tier = tiers[SELECTED_TIER_KEY] || tiers.comfort;
+
+      document.querySelectorAll('[data-csite]').forEach(b => {
+        b.classList.toggle('active', b.dataset.csite === SELECTED_SITE_KEY);
+      });
+      document.querySelectorAll('[data-ctier]').forEach(b => {
+        b.classList.toggle('active', b.dataset.ctier === SELECTED_TIER_KEY);
+      });
+
+      const minDobaEur = Math.round(bench.minEur * tier.mult);
+      const maxDobaEur = Math.round(bench.maxEur * tier.mult);
+      const minWeekEur = minDobaEur * 7;
+      const maxWeekEur = maxDobaEur * 7;
+
+      const minWeekPln = Math.round((minWeekEur * CURRENT_NBP_RATE) / 50) * 50;
+      const maxWeekPln = Math.round((maxWeekEur * CURRENT_NBP_RATE) / 50) * 50;
+
+      const minWeek2Pln = minWeekPln * 2;
+      const maxWeek2Pln = maxWeekPln * 2;
+
+      const directMinDobaEur = Math.round(bench.minEur * bench.directFactor);
+      const directMaxDobaEur = Math.round(bench.maxEur * bench.directFactor);
+      const directMinWeekPln = Math.round((directMinDobaEur * 7 * CURRENT_NBP_RATE) / 50) * 50;
+      const directMaxWeekPln = Math.round((directMaxDobaEur * 7 * CURRENT_NBP_RATE) / 50) * 50;
+
+      const avgDirectPln = Math.round((directMinWeekPln + directMaxWeekPln) / 2);
+      const avgEurocampPln = Math.round((minWeekPln + maxWeekPln) / 2);
+      const diffPln = Math.max(0, avgDirectPln - avgEurocampPln);
+
+      box.innerHTML = `
+        <b>KROK PO KROKU: ${bench.name} (${bench.regionName})</b><br>
+        Standard domku: <b>Eurocamp ${tier.label}</b> · Pobyt: <b>7 nocy</b> · Kurs NBP: <b>${CURRENT_NBP_RATE.toFixed(4).replace('.', ',')} zł</b><br><br>
+        <b>1. Koszt w Eurocamp (1 domek):</b><br>
+        • Stawka bazowa: ${bench.minEur} – ${bench.maxEur} € × mnożnik ${tier.mult} = ${minDobaEur} – ${maxDobaEur} € / doba<br>
+        • 7 nocy w EUR: ${minWeekEur} – ${maxWeekEur} € za domek<br>
+        • Przeliczenie na PLN: <b>~${minWeekPln.toLocaleString('pl-PL')} – ${maxWeekPln.toLocaleString('pl-PL')} zł</b><br>
+        • <b>Razem 2 domki (8 osób):</b> ~${minWeek2Pln.toLocaleString('pl-PL')} – ${maxWeek2Pln.toLocaleString('pl-PL')} zł (ok. ${Math.round(minWeek2Pln / 8)} – ${Math.round(maxWeek2Pln / 8)} zł / os.)<br><br>
+        <b>2. Rezerwacja alternatywna (Booking.com / recepcja direct +${Math.round((bench.directFactor - 1) * 100)}%):</b><br>
+        • Koszt za 1 domek: <b>~${directMinWeekPln.toLocaleString('pl-PL')} – ${directMaxWeekPln.toLocaleString('pl-PL')} zł</b><br><br>
+        <b>3. Szacowana oszczędność z Eurocamp:</b><br>
+        • <b>ok. ${diffPln.toLocaleString('pl-PL')} zł oszczędności</b> na 1 domku (ok. ${(diffPln * 2).toLocaleString('pl-PL')} zł łącznie dla 2 rodzin).
+      `;
+    }
+
+    // Odczyt parametru z URL (?region=garda | venice | pisa)
+    const urlParams = new URLSearchParams(window.location.search);
+    const regParam = urlParams.get('region');
+    if (regParam === 'garda') SELECTED_SITE_KEY = 'bella_italia';
+    else if (regParam === 'venice') SELECTED_SITE_KEY = 'marina_di_venezia';
+    else if (regParam === 'pisa') SELECTED_SITE_KEY = 'hu_park_albatros';
+
+    try {
+      const savedTier = localStorage.getItem('eurocamp_tier');
+      if (savedTier && ['classic', 'comfort', 'azure', 'premium'].includes(savedTier)) {
+        SELECTED_TIER_KEY = savedTier;
+      }
+    } catch (e) {}
+
+    document.querySelectorAll('.tracker-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SELECTED_SITE_KEY = btn.dataset.siteKey;
+        updateLiveTrackerDisplay();
+      });
+    });
+
+    document.querySelectorAll('[data-csite]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SELECTED_SITE_KEY = btn.dataset.csite;
+        updateLiveTrackerDisplay();
+      });
+    });
+
+    document.querySelectorAll('[data-ctier]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SELECTED_TIER_KEY = btn.dataset.ctier;
+        renderDynamicBreakdown();
+      });
+    });
+
     fetch('data/live_prices.json')
       .then(res => {
         if (!res.ok) throw new Error('Brak pliku live_prices.json');
@@ -370,35 +509,41 @@
       })
       .then(data => {
         const dateStr = data.last_date || new Date().toISOString().split('T')[0];
-        const rateVal = data.currency ? data.currency.nbp_rate : 4.2850;
+        CURRENT_NBP_RATE = data.currency ? data.currency.nbp_rate : 4.2850;
         const diffVal = data.currency ? data.currency.diff_rate : 0.0;
-        const alb = data.sites && data.sites.hu_park_albatros;
-        applyLiveTrackerData(dateStr, rateVal, diffVal, alb);
+        LIVE_SITES_SNAPSHOT = data.sites || {};
+
+        const dateEl = document.getElementById('tracker-date');
+        const rateEl = document.getElementById('tracker-rate');
+        if (dateEl) dateEl.textContent = dateStr;
+        if (rateEl) {
+          const diffSign = diffVal > 0 ? `(+${diffVal.toFixed(4)} zł)` : diffVal < 0 ? `(${diffVal.toFixed(4)} zł)` : '(bez zmian)';
+          rateEl.innerHTML = `1 EUR = <b>${CURRENT_NBP_RATE.toFixed(4)} zł</b> <small style="font-size:12px;font-weight:normal">${diffSign}</small>`;
+        }
+        updateLiveTrackerDisplay();
       })
       .catch(() => {
-        // Fallback bezpośredni do oficjalnego API NBP (działa bezpośrednio w przeglądarce bez CORS)
         fetch('https://api.nbp.pl/api/exchangerates/rates/a/eur/last/2/?format=json', { headers: { 'Accept': 'application/json' } })
-          .then(res => {
-            if (!res.ok) throw new Error('Błąd NBP API');
-            return res.json();
-          })
+          .then(res => res.json())
           .then(nbpJson => {
             const rates = nbpJson.rates || [];
             const cur = rates[rates.length - 1];
             const prev = rates.length > 1 ? rates[rates.length - 2] : cur;
-            const rateVal = parseFloat(cur.mid.toFixed(4));
+            CURRENT_NBP_RATE = parseFloat(cur.mid.toFixed(4));
             const diffVal = parseFloat((cur.mid - prev.mid).toFixed(4));
             const dateStr = cur.effectiveDate || new Date().toISOString().split('T')[0];
 
-            const diffPln = Math.round(1155 * diffVal);
-            const siteData = {
-              delta_vs_previous_run: { diff_pln: diffPln }
-            };
-            applyLiveTrackerData(dateStr, rateVal, diffVal, siteData);
+            const dateEl = document.getElementById('tracker-date');
+            const rateEl = document.getElementById('tracker-rate');
+            if (dateEl) dateEl.textContent = dateStr;
+            if (rateEl) {
+              const diffSign = diffVal > 0 ? `(+${diffVal.toFixed(4)} zł)` : diffVal < 0 ? `(${diffVal.toFixed(4)} zł)` : '(bez zmian)';
+              rateEl.innerHTML = `1 EUR = <b>${CURRENT_NBP_RATE.toFixed(4)} zł</b> <small style="font-size:12px;font-weight:normal">${diffSign}</small>`;
+            }
+            updateLiveTrackerDisplay();
           })
           .catch(() => {
-            // Ostateczny fallback statyczny
-            applyLiveTrackerData('Aktualne notowanie NBP', 4.2850, -0.0130, null);
+            updateLiveTrackerDisplay();
           });
       });
   </script>
