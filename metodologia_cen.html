@@ -238,7 +238,7 @@
         <div class="reason-item">
           <h4>🤖 Jak działa automatyzacja (GitHub Actions)?</h4>
           <p>
-            Skrypt chmurowy <code>scripts/fetch_prices.js</code> uruchamia się codziennie o <b>05:00 UTC</b> w środowisku GitHub Actions. Pobiera ostatnie dwa notowania NBP, przelicza koszty dla monitorowanych kempingów, wylicza delty (różnice w PLN i %) względem poprzedniego dnia i zapisuje wynik do pliku <code>data/live_prices.json</code>.
+            Skrypt chmurowy <code>scripts/fetch_prices.js</code> uruchamia się w dni robocze (pon–pt) o <b>11:30 UTC</b> (12:30 zima / 13:30 lato w PL, tuż po publikacji nowej Tabeli A przez NBP) w środowisku GitHub Actions. Pobiera ostatnie dwa notowania NBP, przelicza koszty dla monitorowanych kempingów, wylicza delty (różnice w PLN i %) względem poprzedniego dnia i zapisuje wynik do pliku <code>data/live_prices.json</code>.
           </p>
         </div>
         <div class="reason-item">

@@ -51,7 +51,8 @@ Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)
 ├── scripts/
 │   └── fetch_prices.js         # Skrypt Node.js odpytujący API NBP
 └── .github/workflows/
-    └── update_prices.yml       # Harmonogram CRON automatyzacji GitHub Actions
+    ├── update_prices.yml       # Aktualizacja kursów NBP w dni robocze (11:30 UTC / po publikacji)
+    └── link_health_check.yml   # Cotygodniowy health-check linków kempingów (poniedziałki 06:00 UTC)
 ```
 
 ---
@@ -156,7 +157,7 @@ W katalogu `scripts/` znajdują się skrypty automatycznej walidacji linków z `
 ## 4. Architektura Monitoringu Cen i Kursu Walut
 
 ```text
-[GitHub Actions CRON: 05:00 UTC]
+[GitHub Actions CRON: 11:30 UTC (pon–pt)]
               │
               ▼
 [Node.js: scripts/fetch_prices.js] ──► [API NBP Tabela A: /rates/a/eur/last/2/]
