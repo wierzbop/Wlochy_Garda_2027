@@ -32,6 +32,8 @@ header p {
   padding: 9px 24px;
   overflow-x: auto;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 .region-label {
   font-size: 12px;
@@ -123,6 +125,8 @@ header p {
   background: #0d2c3e;
   padding: 6px 24px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 .tab-btn {
   background: transparent;
@@ -385,7 +389,7 @@ header p {
 }
 .layout {
   display: grid;
-  grid-template-columns: 410px minmax(0, 1fr);
+  grid-template-columns: minmax(330px, 390px) minmax(0, 1fr);
   height: calc(100vh - 240px);
   min-height: 550px;
 }
@@ -989,20 +993,29 @@ tbody tr:hover {
   user-select: none;
   -webkit-user-drag: none;
 }
-@media (max-width: 800px) {
+@media (max-width: 900px) {
   .layout {
     display: flex;
     flex-direction: column;
     height: auto;
+    min-height: 0;
   }
   aside {
     order: 2;
     overflow: visible;
+    padding: 14px;
+    border-right: none;
+    border-top: 1px solid #dbe5eb;
   }
   #map {
     order: 1;
-    height: 55vh;
-    min-height: 350px;
+    height: 38vh;
+    min-height: 260px;
+    max-height: 420px;
+    width: 100%;
+  }
+  .control-bar {
+    padding: 10px 14px;
   }
   header h1 {
     font-size: 20px;
@@ -1012,9 +1025,6 @@ tbody tr:hover {
   }
   .tabs-nav {
     padding: 6px 12px;
-  }
-  .control-bar {
-    padding: 10px 14px;
   }
   .modal-pricing-grid {
     grid-template-columns: 1fr;
@@ -1028,6 +1038,34 @@ tbody tr:hover {
   }
   .route-calc-grid {
     grid-template-columns: 1fr;
+  }
+  .price-sub-box {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .pp-item {
+    text-align: left;
+  }
+}
+
+@media (max-width: 500px) {
+  header {
+    padding: 12px 14px;
+  }
+  header h1 {
+    font-size: 18px;
+  }
+  .card {
+    padding: 13px;
+    border-radius: 12px;
+  }
+  .modal {
+    max-height: 94vh;
+    border-radius: 14px;
+    margin-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .quick-chips .chip-btn {
+    padding: 6px 11px;
   }
 }
 /* Style dla Kreatora Planu Wyjazdu (Wizard Modal) */

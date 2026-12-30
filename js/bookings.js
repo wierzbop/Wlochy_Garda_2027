@@ -23,7 +23,7 @@
 
   function findSiteByName(siteName) {
     if (typeof REGIONS_DATA === 'undefined') return null;
-    for (const rKey of ['garda', 'pisa', 'venice', 'sardinia']) {
+    for (const rKey of ['garda', 'pisa', 'venice', 'istria', 'sardinia']) {
       const reg = REGIONS_DATA[rKey];
       if (reg && reg.sites) {
         const found = reg.sites.find(s => s.name === siteName);
@@ -512,6 +512,13 @@
   s1Out.addEventListener('change', () => {
     syncNightsFromDates(s1In, s1Out, s1Nights);
     applySiteEstimatesIfNoBooking(1);
+    const s2Nr = (document.getElementById('stage2-booking-nr').value || '').trim();
+    if (!s2Nr && enableS2 && enableS2.checked) {
+      // Automatycznie łączymy zameldowanie Etapu 2 z dniem wymeldowania z Etapu 1
+      s2In.value = s1Out.value;
+      syncNightsFromDates(s2In, s2Out, s2Nights);
+      applySiteEstimatesIfNoBooking(2);
+    }
     recalculateSummary();
   });
   s1Nights.addEventListener('input', () => {

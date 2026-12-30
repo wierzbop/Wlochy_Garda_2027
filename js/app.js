@@ -656,22 +656,45 @@ function initTripApp() {
   function getDynamicBookingUrl(s, nights) {
     if (!s || !s.url) return '#';
 
-    // Dla Eurocamp kierujemy bezpośrednio na stronę kempingu bez dat 2027, które zwracają błąd 404
-    if (s.isEurocamp) {
-      return s.url;
-    }
+    const stay = getCalculatedStayDates();
+    const pad = n => String(n).padStart(2, '0');
+    const inIso = `${stay.checkInDate.getFullYear()}-${pad(stay.checkInDate.getMonth() + 1)}-${pad(stay.checkInDate.getDate())}`;
+    const outIso = `${stay.checkOutDate.getFullYear()}-${pad(stay.checkOutDate.getMonth() + 1)}-${pad(stay.checkOutDate.getDate())}`;
 
     try {
+      // 1. Obsługa platformy mybookingsite.io (np. Baia Holiday) z parametrami w hashu (#home?...)
+      if (s.url.includes('mybookingsite.io')) {
+        let updatedUrl = s.url;
+        if (updatedUrl.includes('checkIn=')) {
+          updatedUrl = updatedUrl.replace(/checkIn=\d{4}-\d{2}-\d{2}/, `checkIn=${inIso}`);
+        }
+        if (updatedUrl.includes('checkOut=')) {
+          updatedUrl = updatedUrl.replace(/checkOut=\d{4}-\d{2}-\d{2}/, `checkOut=${outIso}`);
+        }
+        return updatedUrl;
+      }
+
+      // 2. Obsługa Eurocamp - przekazujemy wyliczone daty w parametrach zapytania bez zmiany ścieżki
+      if (s.isEurocamp) {
+        const urlObj = new URL(s.url);
+        urlObj.searchParams.set('arrivalDate', inIso);
+        urlObj.searchParams.set('departureDate', outIso);
+        urlObj.searchParams.set('adults', '4');
+        return urlObj.toString();
+      }
+
+      // 3. Obsługa Booking.com
       const urlObj = new URL(s.url);
       if (urlObj.hostname.includes('booking.com')) {
-        const stay = getCalculatedStayDates();
-        const pad = n => String(n).padStart(2, '0');
-        const inIso = `${stay.checkInDate.getFullYear()}-${pad(stay.checkInDate.getMonth() + 1)}-${pad(stay.checkInDate.getDate())}`;
-        const outIso = `${stay.checkOutDate.getFullYear()}-${pad(stay.checkOutDate.getMonth() + 1)}-${pad(stay.checkOutDate.getDate())}`;
         urlObj.searchParams.set('checkin', inIso);
         urlObj.searchParams.set('checkout', outIso);
         urlObj.searchParams.set('group_adults', '4');
+        return urlObj.toString();
       }
+
+      // 4. Pozostałe bezpośrednie silniki rezerwacji
+      urlObj.searchParams.set('checkin', inIso);
+      urlObj.searchParams.set('checkout', outIso);
       return urlObj.toString();
     } catch (e) {
       return s.url;
@@ -1214,7 +1237,7 @@ function initTripApp() {
       checkInDate = new Date(arrDate.getFullYear(), arrDate.getMonth(), arrDate.getDate());
     }
 
-    const checkOutDate = new Date(arrDate.getFullYear(), arrDate.getMonth(), arrDate.getDate() + currentNights);
+    const checkOutDate = new Date(checkInDate.getFullYear(), checkInDate.getMonth(), checkInDate.getDate() + currentNights);
 
     const daysNom = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
     const daysGen = ['niedzieli', 'poniedziałku', 'wtorku', 'środy', 'czwartku', 'piątku', 'soboty'];
