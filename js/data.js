@@ -935,4 +935,123 @@ const REGIONS_DATA = {
       }
     ]
   }
+,
+  slowenia_bled: {
+    "key": "slowenia_bled",
+    "name": "Słowenia · Jezioro Bled i Alpy Julijskie",
+    "shortName": "Bled (Słowenia)",
+    "routeTarget": "Jezioro Bled, Alpy Julijskie oraz dolina rzeki Socza",
+    "distanceOneWay": 1050,
+    "distanceRoundtrip": 2100,
+    "mapCenter": [
+      46.3692,
+      14.1136
+    ],
+    "mapZoom": 11,
+    "transferFromGarda": {
+      "name": "Transfer Etap 1 ➔ Etap 2: Garda ➔ Słowenia Jezioro Bled",
+      "distanceKm": 390,
+      "durationHours": "4h 15 min",
+      "tollEur": 35,
+      "routeDesc": "Autostrada A4 z rejonu Gardy (Werona/Wenecja) w kierunku Triestu, dalej wjazd do Słowenii autostradą A1/H4 na Lublanę i odbicie na autostradę A2 w stronę Jesenic/Kranja, zjazd na Bled. Wymagana słoweńska winieta autostradowa."
+    },
+    "returnToPoland": {
+      "name": "Powrót do Polski: Słowenia Jezioro Bled ➔ Piastów",
+      "distanceKm": 1050,
+      "durationHours": "11h 15 min",
+      "tollEur": 30,
+      "routeDesc": "Trasa powrotna z Bledu przez tunel Karawanki (Austria), następnie autostradą A10 przez Villach, Salzburg w kierunku Wiednia i dalej autostradą A5 do Czech (Brno), stamtąd przez Ostrawę i Katowice autostradą A1 do węzła z A2 w kierunku Piastowa."
+    },
+    "sites": [
+      {
+        "name": "Camping Bled",
+        "city": "Bled",
+        "lat": 46.3578,
+        "lon": 14.0783,
+        "desc": "Malowniczo położony kemping tuż nad brzegiem Jeziora Bled, otoczony lasem sosnowym i szczytami Alp Julijskich. Idealna baza wypadowa do wąwozu Vintgar oraz na wędrówki piesze.",
+        "unit": "Glamping Tent / Mobile Home Premium",
+        "tag": "Nad jeziorem",
+        "color": "#096c88",
+        "verdict": "Najlepsza lokalizacja bezpośrednio nad jeziorem z pełną infrastrukturą kempingową.",
+        "minEur": 120,
+        "maxEur": 180,
+        "extras": "Klimatyzacja: w cenie; Wi-Fi: w cenie; taksa klimatyczna: płatna na miejscu",
+        "url": "https://www.sava-hotels-resorts.com/en/camping-bled"
+      },
+      {
+        "name": "River Camping Bled",
+        "city": "Bled / Lesce",
+        "lat": 46.3452,
+        "lon": 14.1421,
+        "desc": "Nowoczesny, ekologiczny kemping nad brzegiem rzeki Sawy. Oferuje podgrzewany basen, nowoczesne zaplecze sanitarne oraz wysoki standard domków i stanowisk kamperowych.",
+        "unit": "Mobile Home Deluxe (2 sypialnie)",
+        "tag": "Eko & Basen",
+        "color": "#2e7d32",
+        "verdict": "Świetna alternatywa dla zatłoczonych miejsc nad samym jeziorem, wysoki standard.",
+        "minEur": 110,
+        "maxEur": 165,
+        "extras": "Klimatyzacja: w cenie; basen: w cenie; ładowanie EV: opcja dodatková",
+        "url": "https://www.rivercampingbled.si"
+      }
+    ]
+  },
+  balaton: {
+    "key": "balaton",
+    "name": "Węgry · Jezioro Balaton i region winiarski",
+    "shortName": "Balaton (Węgry)",
+    "routeTarget": "Węgierskie Morze",
+    "distanceOneWay": 920,
+    "distanceRoundtrip": 1840,
+    "mapCenter": [
+      46.85,
+      17.75
+    ],
+    "mapZoom": 10,
+    "transferFromGarda": {
+      "name": "Transfer Etap 1 ➔ Etap 2: Garda ➔ Balaton",
+      "distanceKm": 590,
+      "durationHours": "5h 45 min",
+      "tollEur": 55,
+      "routeDesc": "Z Peschiera del Garda autostradą A4 na wschód przez Weronę, Padwę i Wenecję, następnie przez Triest do Słowenii (autostrada A1 przez Lublanę w kierunku Mariboru) i dalej węgierską autostradą M7 bezpośrednio nad południowy brzeg Balatonu."
+    },
+    "returnToPoland": {
+      "name": "Powrót do Polski: Balaton ➔ Piastów",
+      "distanceKm": 720,
+      "durationHours": "7h 30 min",
+      "tollEur": 35,
+      "routeDesc": "Z rejonu Balatonu autostradą M7 na północ do Budapesztu, dalej trasą M0 wokół stolicy i autostradą M1 do granicy słowackiej. Przez Słowację trasą R1/D1 na Żylinę, przejście w Skalitem i polską autostradą A1 oraz A2 bezpośrednio do węzła w Pruszkowie/Piastowie."
+    },
+    "sites": [
+      {
+        "name": "Aranypart Camping",
+        "city": "Siófok",
+        "lat": 46.9112,
+        "lon": 18.0435,
+        "desc": "Rozległy i popularny kemping położony bezpośrednio nad brzegiem Balatonu z szeroką plażą, zjeżdżalniami wodnymi, animacjami dla dzieci oraz bogatą infrastrukturą gastronomiczną i sportową.",
+        "unit": "Mobile Home Sun (2 sypialnie, taras)",
+        "tag": "Życie nocne i rodziny",
+        "color": "#096c88",
+        "verdict": "Świetny wybór dla rodzin z dziećmi szukających aktywności i bliskości tętniącego życiem Siófok.",
+        "minEur": 95,
+        "maxEur": 145,
+        "extras": "Klimatyzacja: w cenie; sprzątanie końcowe: 40 €; kaucja zwrotna: 100 €",
+        "url": "https://www.aranypartcamping.hu"
+      },
+      {
+        "name": "Mirabella Camping",
+        "city": "Zamárdi",
+        "lat": 46.8834,
+        "lon": 17.9512,
+        "desc": "Kemping z podgrzewanym basenem, bezpośrednim dostępem do jeziora, płytką wodą idealną dla najmłodszych oraz pięknym widokiem na Półwysep Tihany.",
+        "unit": "Mobile Home Comfort Plus",
+        "tag": "Widok na Tihany",
+        "color": "#2e7d32",
+        "verdict": "Najlepsza panorama na półwysep i spokojniejsza atmosfera niż w sąsiednim Siófok.",
+        "minEur": 100,
+        "maxEur": 155,
+        "extras": "Klimatyzacja: w cenie; sprzątanie końcowe: w cenie przy pobycie > 5 nocy; kaucja: 100 €",
+        "url": "https://www.mirabellacamping.hu"
+      }
+    ]
+  },
 };

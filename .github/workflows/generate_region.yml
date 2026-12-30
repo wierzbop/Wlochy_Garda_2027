@@ -1,0 +1,38 @@
+name: Generowanie Nowego Regionu przez AI (Gemini Flash)
+
+on:
+  workflow_dispatch:
+    inputs:
+      region_name:
+        description: 'Nazwa regionu / kraju (np. Austria Karyntia jeziora, Słowenia Jezioro Bled, Węgry Balaton)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-publish:
+    name: Generowanie kodu i strony HTML
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobranie repozytorium
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Wywołanie skryptu AI i kompilacja podstrony
+        run: node scripts/ai_add_region.js "${{ inputs.region_name }}" --save
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+      - name: Zapis i publikacja nowej podstrony w repozytorium
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add js/data.js regions/*.html *.html
+          git commit -m "feat(ai): automatycznie wygenerowano nową podstronę dla: '${{ inputs.region_name }}' [skip ci]" || echo "Brak zmian"
+          git push

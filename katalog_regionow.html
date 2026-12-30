@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+  <title>Katalog Regionów i Baza Tras | Włochy & Europa 2027</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .catalog-container {
+      max-width: 1100px;
+      margin: 28px auto 60px;
+      padding: 0 20px;
+    }
+    .catalog-section {
+      background: #fff;
+      border: 1px solid #dce7ed;
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 3px 12px rgba(23, 48, 71, 0.05);
+    }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .region-card {
+      background: #f8fbfd;
+      border: 1px solid #cfe0eb;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.15s;
+    }
+    .region-card:hover {
+      border-color: #096c88;
+      box-shadow: 0 4px 14px rgba(9, 108, 136, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📚 Katalog Regionów i Baza Wiedzy o Trasach</h1>
+    <p>Główne kierunki urlopu 2027 oraz baza alternatywnych tras generowanych przez AI</p>
+  </header>
+
+  <div class="region-nav">
+    <span class="region-label">🧭 Nawigacja:</span>
+    <a href="garda_kempingi_2027_1.html" class="region-link">🏞️ Jezioro Garda</a>
+    <a href="pisa.html" class="region-link">🏖️ Piza & Toskania</a>
+    <a href="venice.html" class="region-link">🎭 Wenecja & Riwiera</a>
+    <a href="istria.html" class="region-link">🇭🇷 Istria (Chorwacja)</a>
+    <a href="katalog_regionow.html" class="region-link active" style="background:#7c3aed;border-color:#9333ea">📚 Baza Regionów</a>
+    <a href="rezerwacje.html" class="region-link" style="background:#1b6340;border-color:#2e9160">📋 Moje Rezerwacje</a>
+    <a href="ai_integracja.html" class="region-link" style="margin-left:auto">🤖 Generator AI</a>
+  </div>
+
+  <main class="catalog-container">
+    <!-- GŁÓWNE REGIONY URLOPU -->
+    <div class="catalog-section">
+      <h2 style="margin:0 0 6px;color:#123c55;font-size:19px">⭐ Główne Regiony Wyjazdu (Włochy & Chorwacja 2027)</h2>
+      <p style="margin:0;font-size:13px;color:#557082">Oficjalne cele urlopu dla 2 rodzin z pełnym zestawieniem kosztów i kempingów:</p>
+      <div class="catalog-grid">
+        <div class="region-card" style="border-left:4px solid #096c88">
+          <div>
+            <span class="badge" style="background:#eef6f9;color:#096c88">Etap 1 · Baza Wypadowa</span>
+            <h3 style="margin:4px 0 6px;font-size:17px;color:#123c55">🏞️ Jezioro Garda</h3>
+            <p style="margin:0;font-size:12.5px;color:#557082">~1 315 km z Piastowa. Ciepłe jezioro, parki rozrywki (Gardaland) i promenady.</p>
+          </div>
+          <a href="garda_kempingi_2027_1.html" class="btn" style="margin-top:12px;justify-content:center">Otwórz oferty ➔</a>
+        </div>
+        <div class="region-card" style="border-left:4px solid #27ae60">
+          <div>
+            <span class="badge" style="background:#f0fdf4;color:#166534">Wariant Etapu 2 (Włochy)</span>
+            <h3 style="margin:4px 0 6px;font-size:17px;color:#123c55">🏖️ Piza & Toskania</h3>
+            <p style="margin:0;font-size:12.5px;color:#557082">~275 km transferu z Gardy. Piaszczyste plaże Morza Tyrreńskiego i Krzywa Wieża.</p>
+          </div>
+          <a href="pisa.html" class="btn" style="margin-top:12px;justify-content:center">Otwórz oferty ➔</a>
+        </div>
+        <div class="region-card" style="border-left:4px solid #e67e22">
+          <div>
+            <span class="badge" style="background:#fffbeb;color:#b45309">Wariant Etapu 2 (Włochy)</span>
+            <h3 style="margin:4px 0 6px;font-size:17px;color:#123c55">🎭 Wenecja & Riwiera</h3>
+            <p style="margin:0;font-size:12.5px;color:#557082">~160 km transferu z Gardy. Półwysep Cavallino, szerokie plaże i rejsy do Wenecji.</p>
+          </div>
+          <a href="venice.html" class="btn" style="margin-top:12px;justify-content:center">Otwórz oferty ➔</a>
+        </div>
+        <div class="region-card" style="border-left:4px solid #8e44ad">
+          <div>
+            <span class="badge" style="background:#f3e8ff;color:#7c3aed">Wariant Etapu 2 (Chorwacja)</span>
+            <h3 style="margin:4px 0 6px;font-size:17px;color:#123c55">🇭🇷 Istria (Poreč / Umag)</h3>
+            <p style="margin:0;font-size:12.5px;color:#557082">~350 km z Gardy. Krystaliczne morze, aquaparki i o 240 km krótszy powrót do Polski.</p>
+          </div>
+          <a href="istria.html" class="btn" style="margin-top:12px;justify-content:center">Otwórz oferty ➔</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- BAZA REGIONÓW GENEROWANYCH PRZEZ AI -->
+    <div class="catalog-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div>
+          <h2 style="margin:0;color:#123c55;font-size:19px">🤖 Baza Wiedzy AI (Dodatkowe Kraje i Regiony)</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:#557082">Kierunki wygenerowane automatycznie przez asystenta Gemini Flash:</p>
+        </div>
+        <a href="ai_integracja.html" class="btn btn-secondary" style="font-size:12px">✨ Wygeneruj nowy region w AI</a>
+      </div>
+      <div id="ai-regions-list" class="catalog-grid"></div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script>
+    // Dynamiczne renderowanie regionów spoza podstawowej czwórki
+    const container = document.getElementById('ai-regions-list');
+    if (container && typeof REGIONS_DATA !== 'undefined') {
+      const coreKeys = ['transfers', 'garda', 'pisa', 'venice', 'istria', 'sardinia'];
+      const customKeys = Object.keys(REGIONS_DATA).filter(k => !coreKeys.includes(k));
+
+      if (customKeys.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column:1/-1;background:#f8fafc;border:1px dashed #cfdfe7;border-radius:12px;padding:24px;text-align:center;color:#557082">
+            <p style="margin:0 0 10px;font-size:13.5px">Nie wygenerowano jeszcze żadnych dodatkowych podstron w repozytorium.</p>
+            <a href="ai_integracja.html" class="btn" style="font-size:12px">Przejdź do Generatora AI i wpisz np. „Austria” lub „Słowenia” ➔</a>
+          </div>
+        `;
+      } else {
+        container.innerHTML = customKeys.map(k => {
+          const reg = REGIONS_DATA[k];
+          return `
+            <div class="region-card">
+              <div>
+                <span class="badge" style="background:#f3e8ff;color:#7c3aed">Wygenerowano z AI</span>
+                <h3 style="margin:4px 0 6px;font-size:17px;color:#123c55">${reg.name}</h3>
+                <p style="margin:0;font-size:12.5px;color:#557082">Odległość: ~${reg.distanceOneWay} km · Kempingi w bazie: ${reg.sites?.length || 0}</p>
+              </div>
+              <a href="regions/${k}.html" class="btn" style="margin-top:12px;justify-content:center">Otwórz podstronę ➔</a>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+  </script>
+</body>
+</html>

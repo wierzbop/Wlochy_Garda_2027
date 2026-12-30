@@ -41,6 +41,8 @@ Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)
 ├── metodologia_cen.html        # Raport metodologiczny i status monitoringu NBP
 ├── dokumentacja.html           # Kompletna dokumentacja techniczna w formacie HTML
 ├── ai_integracja.html          # Analiza i plany integracji z LLM (Gemini Flash 0 zł)
+├── katalog_regionow.html       # Katalog stałych tras oraz baza wygenerowanych regionów AI
+├── regions/                    # Podkatalog na podstrony generowane przez AI
 ├── README.md                   # Dokumentacja ogólna projektu
 ├── staticwebapp.config.json    # Konfiguracja nagłówków i routingu Azure SWA
 ├── css/
@@ -211,9 +213,10 @@ Do lokalnego zarządzania procesami GitHub Actions z konsoli (PowerShell / Git B
 - **Siatka modala na wąskich ekranach:** Klasa `.wizard-choice-grid` na ekranach < 500px automatycznie przełącza się na 1 kolumnę z powiększonymi przyciskami dotykowymi min. 44px.
 
 ### N. Architektura Modułu AI i Integracji z LLM (Gemini Flash)
-- **Bezkosztowy model (Free Tier):** Integracja bazuje na modelach `gemini-2.0-flash` oraz `gemini-1.5-flash` dostępnych w Google AI Studio z darmowym limitem do 1 500 zapytań dziennie i brakiem wymogu podpinania karty płatniczej.
+- **Bezkosztowy model (Free Tier):** Integracja bazuje na modelu `gemini-3.8-flash` dostępnym w Google AI Studio z darmowym limitem do 1 500 zapytań dziennie i brakiem wymogu podpinania karty płatniczej.
 - **Klient w przeglądarce (`js/ai_service.js`):** Samodzielny moduł używający Structured Outputs (`responseMimeType: "application/json"`), który na podstawie zapytania użytkownika generuje kompletny obiekt regionu z kalkulacją odległości z Piastowa i Gardy, opłatami i listą kempingów.
 - **Asystent CLI (`scripts/ai_add_region.js`):** Narzędzie konsolowe Node.js generujące gotowe obiekty JSON do rozszerzania `js/data.js` bez zewnętrznych zależności npm.
+- **Izolacja w podkatalogu `regions/`:** Nowo wygenerowane strony HTML trafiają wyłącznie do folderu `regions/` (np. `regions/slowenia_bled.html`), co chroni katalog główny przed zaśmiecaniem i zachowuje nienaruszony CORE oficjalnego wyjazdu.
 - **Odporność i brak regresji:** Moduły AI są całkowicie odseparowane od krytycznej ścieżki `app.js` i `data.js`, eliminując ryzyko błędów dla istniejących widoków.
 
 ---

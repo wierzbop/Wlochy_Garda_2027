@@ -6,7 +6,7 @@
  */
 
 const AiService = (function () {
-  const GEMINI_MODEL = 'gemini-2.0-flash';
+  const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
   const STORAGE_KEY_CUSTOM_REGIONS = 'ai_custom_regions';
 
   // Schemat promptu wymuszający ścisły format danych zgodny z data.js
@@ -56,7 +56,7 @@ Wygeneruj dane w ŚCIŚLE POPRAWNYM formacie JSON (bez bloków markdown, czysty 
 }`;
   }
 
-  async function generateRegion(apiKey, regionQuery) {
+  async function generateRegion(apiKey, regionQuery, onLog) {
     if (!apiKey) {
       throw new Error('Wymagany jest bezpłatny klucz API Gemini z Google AI Studio.');
     }
@@ -64,7 +64,9 @@ Wygeneruj dane w ŚCIŚLE POPRAWNYM formacie JSON (bez bloków markdown, czysty 
       throw new Error('Wpisz poprawną nazwę regionu (min. 3 znaki).');
     }
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+    if (typeof onLog === 'function') {
+      onLog('Budowanie promptu i schematu JSON dla logistyki (baza: Piastów / Garda)...');
+    }
 
     const payload = {
       contents: [
@@ -78,18 +80,51 @@ Wygeneruj dane w ŚCIŚLE POPRAWNYM formacie JSON (bez bloków markdown, czysty 
       }
     };
 
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
+    let lastError = null;
+    let data = null;
 
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`Błąd API Gemini (${res.status}): ${errText}`);
+    for (const model of GEMINI_MODELS) {
+      if (typeof onLog === 'function') {
+        onLog(`Wysyłanie zapytania POST do Google Generative Language API (model: ${model})...`);
+      }
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (typeof onLog === 'function') {
+          onLog(`Otrzymano odpowiedź sieciową HTTP ${res.status} od Google AI Studio.`);
+        }
+        if (!res.ok) {
+          if (res.status === 429) {
+            throw new Error('Limit zapytań lub Spending Cap wyczerpany (kod 429). Jeśli projekt miał podpiętą kartę ze spending cap = 0, wejdź na https://aistudio.google.com/app/apikey i utwórz klucz wybierając opcję "Create API key in NEW project" (czysty projekt darmowy bez billing account).');
+          }
+          const errText = await res.text();
+          throw new Error(`Błąd API Gemini (${res.status} model ${model}): ${errText}`);
+        }
+        if (typeof onLog === 'function') {
+          onLog('Odpowiedź poprawna. Dekodowanie strumienia danych...');
+        }
+        data = await res.json();
+        break;
+      } catch (err) {
+        lastError = err;
+        if (typeof onLog === 'function') {
+          onLog(`Ostrzeżenie dla modelu ${model}: ${err.message}. Sprawdzam kolejny model...`);
+        }
+      }
     }
 
-    const data = await res.json();
+    if (!data) {
+      throw lastError || new Error('Nie udało się połączyć z API Gemini.');
+    }
+
+    if (typeof onLog === 'function') {
+      onLog('Ekstrakcja i walidacja wygenerowanego obiektu JSON Schema...');
+    }
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!rawText) {
       throw new Error('Otrzymano pustą odpowiedź od modelu AI.');
@@ -98,6 +133,9 @@ Wygeneruj dane w ŚCIŚLE POPRAWNYM formacie JSON (bez bloków markdown, czysty 
     let parsed;
     try {
       parsed = JSON.parse(rawText);
+      if (typeof onLog === 'function') {
+        onLog(`Struktura JSON poprawna! Zidentyfikowano ${parsed.sites?.length || 0} kempingów i kalkulację trasy.`);
+      }
     } catch (e) {
       throw new Error('Nie udało się sparsować odpowiedzi JSON z modelu Gemini.');
     }

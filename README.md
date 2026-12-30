@@ -69,6 +69,9 @@ Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizac
 ├── venice.html                  # Widok regionu: Wenecja & Riwiera Adriatyku
 ├── istria.html                  # Widok regionu: Chorwacja (Półwysep Istria)
 ├── sardynia.html                # Widok regionu: Sardynia (opcja zawieszona)
+├── ai_integracja.html           # Generator i analiza integracji z AI (Gemini Flash 0 zł)
+├── katalog_regionow.html        # Baza wiedzy i katalog regionów (CORE + AI)
+├── regions/                     # Podkatalog na strony HTML generowane przez AI
 ├── rezerwacje.html              # Menedżer rzeczywistych rezerwacji i kosztów
 ├── metodologia_cen.html         # Raport metodologiczny, benchmarki i status NBP
 ├── staticwebapp.config.json     # Konfiguracja Azure Static Web Apps (routing i nagłówki)
