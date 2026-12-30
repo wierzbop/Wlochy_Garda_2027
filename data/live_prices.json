@@ -1,0 +1,146 @@
+{
+  "last_updated": "2026-12-29T23:14:00.000Z",
+  "last_date": "2026-12-29",
+  "currency": {
+    "code": "EUR",
+    "nbp_rate": 4.2850,
+    "nbp_effective_date": "2026-12-29",
+    "previous_rate": 4.2980,
+    "diff_rate": -0.0130
+  },
+  "sites": {
+    "bella_italia": {
+      "name": "Camping Bella Italia",
+      "region": "garda",
+      "isEurocamp": true,
+      "eurocampCode": "IL019",
+      "night_min_eur": 115,
+      "night_max_eur": 155,
+      "price_7nights_1unit_eur": "805 – 1085 €",
+      "price_7nights_1unit_eur_avg": 945,
+      "price_7nights_1unit_pln": "~3 449 – 4 649 zł",
+      "price_7nights_1unit_pln_avg": 4049,
+      "price_7nights_2units_pln": "~6 898 – 9 298 zł",
+      "delta_vs_previous_run": {
+        "diff_pln": -12,
+        "diff_eur": 0,
+        "change_pct": -0.3,
+        "status": "taniej"
+      }
+    },
+    "cisano": {
+      "name": "Camping Cisano & San Vito",
+      "region": "garda",
+      "isEurocamp": true,
+      "eurocampCode": "IL020",
+      "night_min_eur": 110,
+      "night_max_eur": 145,
+      "price_7nights_1unit_eur": "770 – 1015 €",
+      "price_7nights_1unit_eur_avg": 893,
+      "price_7nights_1unit_pln": "~3 299 – 4 349 zł",
+      "price_7nights_1unit_pln_avg": 3824,
+      "price_7nights_2units_pln": "~6 598 – 8 698 zł",
+      "delta_vs_previous_run": {
+        "diff_pln": -11,
+        "diff_eur": 0,
+        "change_pct": -0.29,
+        "status": "taniej"
+      }
+    },
+    "del_garda": {
+      "name": "Campeggio del Garda",
+      "region": "garda",
+      "isEurocamp": true,
+      "eurocampCode": "IL022",
+      "night_min_eur": 105,
+      "night_max_eur": 135,
+      "price_7nights_1unit_eur": "735 – 945 €",
+      "price_7nights_1unit_eur_avg": 840,
+      "price_7nights_1unit_pln": "~3 150 – 4 049 zł",
+      "price_7nights_1unit_pln_avg": 3599,
+      "price_7nights_2units_pln": "~6 300 – 8 098 zł",
+      "delta_vs_previous_run": {
+        "diff_pln": -10,
+        "diff_eur": 0,
+        "change_pct": -0.28,
+        "status": "taniej"
+      }
+    },
+    "hu_park_albatros": {
+      "name": "Hu Park Albatros Village",
+      "region": "pisa",
+      "isEurocamp": true,
+      "eurocampCode": "IN022",
+      "night_min_eur": 135,
+      "night_max_eur": 195,
+      "price_7nights_1unit_eur": "945 – 1365 €",
+      "price_7nights_1unit_eur_avg": 1155,
+      "price_7nights_1unit_pln": "~4 049 – 5 849 zł",
+      "price_7nights_1unit_pln_avg": 4949,
+      "price_7nights_2units_pln": "~8 098 – 11 698 zł",
+      "delta_vs_previous_run": {
+        "diff_pln": -15,
+        "diff_eur": 0,
+        "change_pct": -0.3,
+        "status": "taniej"
+      }
+    },
+    "marina_di_venezia": {
+      "name": "Camping Marina di Venezia",
+      "region": "venice",
+      "isEurocamp": true,
+      "eurocampCode": "IA022",
+      "night_min_eur": 125,
+      "night_max_eur": 180,
+      "price_7nights_1unit_eur": "875 – 1260 €",
+      "price_7nights_1unit_eur_avg": 1068,
+      "price_7nights_1unit_pln": "~3 749 – 5 399 zł",
+      "price_7nights_1unit_pln_avg": 4574,
+      "price_7nights_2units_pln": "~7 498 – 10 798 zł",
+      "delta_vs_previous_run": {
+        "diff_pln": -14,
+        "diff_eur": 0,
+        "change_pct": -0.31,
+        "status": "taniej"
+      }
+    },
+    "pra_delle_torri": {
+      "name": "Centro Vacanze Pra delle Torri",
+      "region": "venice",
+      "isEurocamp": true,
+      "eurocampCode": "IA012",
+      "night_min_eur": 135,
+      "night_max_eur": 195,
+      "price_7nights_1unit_eur": "945 – 1365 €",
+      "price_7nights_1unit_eur_avg": 1155,
+      "price_7nights_1unit_pln": "~4 049 – 5 849 zł",
+      "price_7nights_1unit_pln_avg": 4949,
+      "price_7nights_2units_pln": "~8 098 – 11 698 zł",
+      "delta_vs_previous_run": {
+        "diff_pln": -15,
+        "diff_eur": 0,
+        "change_pct": -0.3,
+        "status": "taniej"
+      }
+    },
+    "ca_savio": {
+      "name": "Camping Ca Savio",
+      "region": "venice",
+      "isEurocamp": true,
+      "eurocampCode": "IA015",
+      "night_min_eur": 100,
+      "night_max_eur": 140,
+      "price_7nights_1unit_eur": "700 – 980 €",
+      "price_7nights_1unit_eur_avg": 840,
+      "price_7nights_1unit_pln": "~2 999 – 4 199 zł",
+      "price_7nights_1unit_pln_avg": 3599,
+      "price_7nights_2units_pln": "~5 998 – 8 398 zł",
+      "delta_vs_previous_run": {
+        "diff_pln": -11,
+        "diff_eur": 0,
+        "change_pct": -0.3,
+        "status": "taniej"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+# Pliki systemowe Windows i macOS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# Środowiska IDE i edytory
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Node.js / npm (na wypadek uruchamiania skryptów lokalnie)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# Pliki tymczasowe i kopie zapasowe
+*.tmp
+*.bak
+*~

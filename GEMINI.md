@@ -1,0 +1,207 @@
+# Dokumentacja Techniczna: Włochy 2027 – Planer Wyjazdu i Porównywarka Kempingów
+
+Niniejszy dokument stanowi wyczerpującą dokumentację techniczną i biznesową aplikacji internetowej wspomagającej organizację, kalkulację budżetu i logistykę wyjazdu wakacyjnego do Włoch w czerwcu/lipcu 2027 roku.
+
+---
+
+## 1. Założenia Biznesowe i Logistyczne
+
+1. **Cel i Profil Wyjazdu:**
+   - **Uczestnicy:** 2 zaprzyjaźnione rodziny, łącznie 8 osób (4 dorosłych + 4 dzieci).
+   - **Zakwaterowanie:** 2 niezależne domki holenderskie (mobile home) 2- lub 3-sypialniowe z klimatyzacją i zadaszonym tarasem.
+   - **Punkt startu i mety:** Piastów / Pruszków (woj. mazowieckie, węzeł A2/S2/A1).
+   - **Okres wyjazdu:** Druga połowa czerwca / początek lipca 2027 roku.
+2. **Elastyczne Formuły Urlopu:**
+   - **Pętla 2-etapowa (`isMultiStageEnabled = true`):**
+     - **Trasa A:** `Jezioro Garda (Etap 1)` ➔ `Transfer przez Apeniny (~275 km)` ➔ `Piza / Wybrzeże Toskanii (Etap 2)`.
+     - **Trasa B:** `Wenecja / Cavallino (Etap 1)` ➔ `Transfer przez Bolonię/Florencję (~320 km)` ➔ `Piza / Wybrzeże Toskanii (Etap 2)`.
+   - **Pobyt stacjonarny 1-etapowy (`isMultiStageEnabled = false`):** Cały urlop (10–14 nocy) spędzany na jednym wybranym kempingu.
+3. **Harmonogram Tranzytu i Okna Przyjazdowe:**
+   - **Start z Piastowa:** Piątek 18.06.2027, godz. 21:30.
+   - **Przyjazd na kemping Etapu 1:** Sobota 19.06.2027 w oknie godz. 12:00–14:00 (omijanie porannych zatorów, rejestracja na recepcji, obiad, wejście do domku o 15:00).
+   - **Wyjazd powrotny z Pizy:** Sobota wieczorem (ok. 18:30–19:30).
+   - **Przyjazd do Polski:** Niedziela przed południem (ok. 10:00–11:30).
+
+---
+
+## 2. Architektura Oprogramowania
+
+Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)** w oparciu o czyste technologie webowe (Vanilla JavaScript ES6+, HTML5, CSS3), bez zewnętrznych frameworków i bundlerów, zoptymalizowana pod hosting Jamstack (Azure Static Web Apps / GitHub Pages).
+
+### Drzewo plików projektu:
+```text
+├── index.html                   # Entry point z natychmiastowym przekierowaniem
+├── garda_kempingi_2027_1.html   # Widok regionu: Jezioro Garda
+├── pisa.html                   # Widok regionu: Piza & Wybrzeże Toskanii
+├── venice.html                 # Widok regionu: Wenecja & Riwiera Adriatyku
+├── sardynia.html               # Widok regionu: Sardynia (opcja zawieszona w UI)
+├── metodologia_cen.html        # Raport metodologiczny i status monitoringu NBP
+├── staticwebapp.config.json    # Konfiguracja nagłówków i routingu Azure SWA
+├── css/
+│   └── style.css               # Wspólny arkusz stylów i design system
+├── js/
+│   ├── data.js                 # Model danych obiektów, transferów i opłat
+│   └── app.js                  # Silnik aplikacji, kalkulatory, Leaflet, UI
+├── data/
+│   ├── live_prices.json        # Dzienny snapshot cenowy i kursu EUR/PLN
+│   └── prices_history.json     # Chronologiczne archiwum notowań
+├── scripts/
+│   └── fetch_prices.js         # Skrypt Node.js odpytujący API NBP
+└── .github/workflows/
+    └── update_prices.yml       # Harmonogram CRON automatyzacji GitHub Actions
+```
+
+---
+
+## 3. Szczegółowy Opis Modułów Aplikacji
+
+### A. Kreator Planu Wyjazdu (Onboarding Wizard Modal)
+- Uruchamia się automatycznie przy pierwszej wizycie (flaga `localStorage.getItem('trip_wizard_completed')`).
+- Pozwala skonfigurować:
+  1. Formułę podróży: Objazdowa 2-etapowa (`isMultiStageEnabled = true`) vs Stacjonarna 1-etapowa (`isMultiStageEnabled = false`).
+  2. Trasę: `Garda ➔ Piza` lub `Wenecja ➔ Piza` (albo pojedynczy region).
+  3. Łączny czas urlopu: 10, 11, 12, 13 lub 14 nocy we Włoszech.
+  4. Podział nocy między etapami przy użyciu dynamicznego suwaka (`range`), z automatycznym wyliczaniem dni i formatowaniem dat.
+- Po zatwierdzeniu automatycznie przekierowuje użytkownika na właściwy plik HTML kempingu pierwszego wyboru.
+
+### B. Pasek Nawigacji i Kontroli Pętli Urlopowej
+- Wyświetla kontekstowy znacznik **„Jesteś tutaj”**, wskazujący oglądany etap.
+- Prezentuje dynamiczne daty pobytu, transferu i powrotu do Polski.
+- Umożliwia zmianę łącznego czasu trwania urlopu bez otwierania modala za pomocą selektora w pasku.
+- Pasek kontrolny (`.control-bar` z selektorem nocy i standardu Eurocamp) wyświetla się wyłącznie w zakładce głównej (`tab-map`), a przy przejściu na tabelę, ranking, trendy czy trasę jest automatycznie ukrywany w celu zachowania czystego widoku.
+
+### C. Matryca Standardów Eurocamp i Dynamiczny Pricing
+Aplikacja uwzględnia 4 standardy domków holenderskich:
+- **Classic (-12%):** wariant ekonomiczny, tradycyjne wykończenie, węższe łóżka.
+- **Comfort ⭐ (Rekomendowany Sweet Spot, -6%):** 2 sypialnie, klimatyzacja w cenie, pełnowymiarowa lodówka z zamrażarką, zadaszony drewniany taras.
+- **Azure Lounge (Benchmark 1.0x):** duże przeszklenia, łóżko małżeńskie 160×200 cm, obszerny taras Lounge z sofą narożną.
+- **Premium (+25%):** segment luksusowy, zmywarka do naczyń, ekspres Nespresso, grill.
+
+### D. Model Sezonowości Cenowej (Progi Turnusowe)
+W przypadku Etapu 2 (Piza) daty pobytu przesuwają się na koniec czerwca i początek lipca. Algorytm `getStageDatesAndSeason(nights)` bada każdą dobę pobytu:
+- Doby do 25 czerwca: współczynnik bazowy `1.0`.
+- Doby od 26 do 30 czerwca (początek wakacji w Europie Zachodniej): współczynnik `1.18` (+18%).
+- Doby w lipcu: współczynnik `1.45` (+45%).
+Aplikacja wylicza średni ważony mnożnik i odpowiednio koryguje stawki, informując o tym użytkownika dedykowanym banerem ostrzegawczym.
+
+### E. Porównanie z Rynkiem (Eurocamp vs Booking / Recepcja)
+Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor` (zazwyczaj +8% do +15%) i w czasie rzeczywistym kalkuluje:
+- Rynkowy koszt rezerwacji bezpośredniej przez Booking.com lub recepcję resortu.
+- Szacowaną kwotę oszczędności przy wczesnej rezerwacji u touroperatora na 1 domek oraz łącznie na 2 domki (8 osób).
+- **Dynamiczne Linki Rezerwacyjne:** Funkcja `getDynamicBookingUrl(s, nights)` w czasie rzeczywistym dokleja do oficjalnych adresów Eurocamp.pl (ze zweryfikowanym prefiksem ścieżki `/nasze-campingi/`) parametry `arrivalDate=YYYY-MM-DD`, `departureDate=YYYY-MM-DD` oraz `duration=N` wyliczone dla danego etapu trasy (oraz `checkin`/`checkout` dla obiektów z Booking.com).
+- **Higiena Interfejsu Zakładek:** Pasek kontrolny `.control-bar` (wybór nocy, standardu i kurs waluty) jest aktywny wyłącznie w widoku `tab-map` – przy przełączaniu na tabelę, ranking, trendy czy trasę jest ukrywany, zapewniając czytelny widok.
+
+### F. Interaktywna Mapa (Leaflet.js)
+- Wykorzystuje podkład kafelków **Esri World Street Map** z fallbackiem do iframe OpenStreetMap.
+- Indywidualne pinezki `L.divIcon` o dedykowanej kolorystyce i numeracji spójnej z kartami bocznymi.
+- Wyskakujące okienka popup z podsumowaniem kosztów dla 1 i 2 domków oraz przyciskami przejścia do pełnej kalkulacji.
+
+### G. Wyszukiwarka Pełnotekstowa i Cross-Regionalna
+- Przeszukuje pola: `name`, `city`, `desc`, `tag`, `unit`, `verdict`, `extras`.
+- Filtruje symultanicznie karty w zakładce mapy oraz wiersze w tabeli porównawczej.
+- W przypadku wpisania nazwy innego regionu (np. będąc na Gardzie użytkownik wpisze *„Wenecja”* lub *„Albatros”*), wyszukiwarka wyświetla interaktywny baner przekierowujący na odpowiednią podstronę.
+
+### H. Algorytm Rankingu Opłacalności (Scoring)
+- Baza wyjściowa każdego kempingu wynosi **100 punktów**.
+- **Punkty ujemne (kary):**
+  - Obowiązkowa, narzucona opłata za sprzątanie (np. -25 pkt).
+  - Zamrożenie kaucji zwrotnej (np. -10 pkt).
+  - Płatna pościel (-2 pkt, symboliczna waga, gdyż rodzina przywozi własną z domu).
+- **Punkty dodatnie (bonusy):**
+  - Klimatyzacja wliczona w cenę domku (+12 do +18 pkt).
+  - Własna infrastruktura aquaparku w cenie (+14 do +18 pkt).
+  - Bezpośrednie wyjście na plażę lub promenadę (+8 do +16 pkt).
+
+### I. Logistyka Trasy, Paliwa i Opłat Drogowych
+- **Kalkulator ETA:** bada godzinę wyjazdu i czas jazdy, klasyfikując ruch (poranny zator, szczyt turnusowy w sobotę, okno check-in 12:00–14:00, cisza nocna).
+- **Kalkulacja paliwa:** dynamicznie przelicza litry i koszt w PLN/EUR. W trybie 2-etapowym sumuje pełną pętlę: `Piastów ➔ Etap 1 ➔ Transfer do Pizy ➔ Powrót z Pizy do Piastowa (~3 070 – 3 115 km)`.
+- **Poradnik taniego tankowania:**
+  - Krok 1: Tankowanie do pełna w Polsce (A1 MOP Mszana/Gorzyczki).
+  - Krok 2: Bezwzględny brak tankowania w Czechach (wysokie marże autostradowe, odcinek to tylko ~215 km).
+  - Krok 3: Unikanie stacji przy autostradzie w Austrii (narzut 0,35–0,45 €/l). Wskazanie zjazdów na stacje miejskie w Villach/Arnoldstein przed granicą włoską.
+  - Krok 4: Tankowanie we Włoszech wyłącznie na stanowiskach *Self* (unikanie droższego *Servito*).
+
+---
+
+## 4. Architektura Monitoringu Cen i Kursu Walut
+
+```text
+[GitHub Actions CRON: 05:00 UTC]
+              │
+              ▼
+[Node.js: scripts/fetch_prices.js] ──► [API NBP Tabela A: /rates/a/eur/last/2/]
+              │
+              ├─► Pobiera aktualny kurs i różnicę vs wczoraj
+              ├─► Przelicza koszty monitorowanych kempingów
+              ├─► Zapisuje: data/live_prices.json
+              └─► Dopisuje do archiwum: data/prices_history.json
+              │
+              ▼
+[Git Auto-Commit: github-actions[bot]]
+```
+
+### Mechanizm Odczytu w Przeglądarce:
+1. Aplikacja próbuje odczytać `data/live_prices.json`.
+2. Jeśli plik jest niedostępny (np. otwieranie lokalne przez protokół `file:///`), następuje automatyczny fallback bezpośrednio do publicznego endpointu NBP (`https://api.nbp.pl/api/exchangerates/rates/a/eur/last/2/?format=json`), który nie posiada blokad CORS.
+3. Pobrana wartość kursu trafia do `localStorage.getItem('nbp_eur_rate')`, dzięki czemu wszystkie widoki w aplikacji prezentują identyczną, spójną stawkę.
+
+---
+
+## 5. Zmienne Stanu w `localStorage`
+
+| Klucz | Typ | Opis |
+| :--- | :--- | :--- |
+| `trip_wizard_completed` | `boolean` | Flaga określająca, czy użytkownik przeszedł wstępną konfigurację w modalu onboardingu. |
+| `trip_multi_stage_enabled` | `boolean` | `true` = trasa 2-etapowa, `false` = pobyt stacjonarny w jednym miejscu. |
+| `trip_total_vacation_nights` | `number` | Łączna liczba nocy urlopu we Włoszech (domyślnie 14, zakres 10–14). |
+| `trip_route_plan` | `string` | Wybrana pętla: `'garda_pisa'` lub `'venice_pisa'`. |
+| `trip_stage1_nights` | `number` | Liczba nocy spędzanych na Etapie 1 (Garda / Wenecja). |
+| `trip_stage2_nights` | `number` | Liczba nocy spędzanych na Etapie 2 (Piza). |
+| `eurocamp_tier` | `string` | Wybrany standard domku: `'classic'`, `'comfort'`, `'azure'`, `'premium'`. |
+| `garda_nights` | `number` | Liczba nocy w bieżącym widoku regionu. |
+| `nbp_eur_rate` | `number` | Ostatnio zsynchronizowany kurs EUR/PLN z NBP. |
+| `garda_route_day` | `string` | Dzień wyjazdu z Polski (`'fri'` / `'sat'`). |
+| `garda_route_time` | `string` | Godzina wyjazdu (domyślnie `'21:30'`). |
+| `garda_route_duration` | `number` | Szacowany czas jazdy w godzinach (14, 15 lub 16). |
+| `garda_fuel_consumption` | `number` | Średnie spalanie w l/100 km (domyślnie 7.0). |
+| `garda_fuel_price_pln` | `number` | Cena litra paliwa w PLN (domyślnie 6.65). |
+| `garda_fuel_price_eur` | `number` | Cena litra paliwa w EUR (domyślnie 1.55). |
+
+---
+
+## 6. Wytyczne Dotyczące Bezpieczeństwa i Rozwoju
+
+1. **Odporność na błędy parsowania:** Wszystkie wywołania `localStorage` muszą być zabezpieczone blokami `try...catch`, aby zapobiec awarii skryptu w trybie incognito lub przy restrykcyjnych politykach cookies.
+2. **Single Source of Truth dla kursów walut:** Wartość `EUR_PLN` nie może być duplikowana jako niezależna stała w różnych plikach – jest inicjalizowana z cache'u NBP i synchronizowana przez `syncLiveExchangeRate()`.
+3. **Ochrona przed pętlami przekierowań:** Przekierowanie w `index.html` oraz w kreatorze wyjazdu sprawdza zgodność `targetRegion !== regionKey` przed wywołaniem zmiany lokalizacji.
+4. **Nagłówki bezpieczeństwa:** Plik `staticwebapp.config.json` definiuje rygorystyczne nagłówki `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN` oraz wymuszenie HTTPS przez `Strict-Transport-Security`.
+
+---
+
+## 7. Wdrożenie na Azure Static Web Apps (Procedura na jutro)
+
+Aplikacja kwalifikuje się w 100% do bezpłatnego planu **Azure Static Web Apps (Free Tier)** – zerowe koszty utrzymania, 100 GB darmowego transferu miesięcznie i darmowy certyfikat SSL od Microsoftu.
+
+### Krok po kroku w portalu Azure (`portal.azure.com`):
+1. **Tworzenie zasobu:** Wyszukaj **Static Web Apps** ➔ Kliknij **Create**.
+2. **Podstawowe dane:**
+   - **Subscription / Resource Group:** wybierz swoją grupę zasobów.
+   - **Plan type:** `Free` (0 zł).
+   - **Region:** `West Europe` lub `North Europe`.
+3. **Połączenie z repozytorium:**
+   - **Source:** `GitHub`.
+   - Autoryzuj konto i wybierz repozytorium projektu oraz gałąź `main`.
+4. **Ustawienia kompilacji (Build Presets):**
+   - **Build Presets:** `Custom` (brak bundlerów/frameworków).
+   - **App location:** `/`
+   - **Api location:** *(pozostaw puste)*
+   - **Output location:** *(pozostaw puste lub wpisz `/`)*
+5. **Weryfikacja wygenerowanego workflow w GitHubie:**
+   W `.github/workflows/azure-static-web-apps-*.yml` upewnij się, że ustawione jest pominięcie budowania:
+   ```yaml
+   app_location: "/"
+   api_location: ""
+   output_location: ""
+   skip_app_build: true
+   ```
+6. **Uprawnienia bota cenowego:** W repozytorium GitHub (**Settings ➔ Actions ➔ General ➔ Workflow permissions**) włącz opcję **Read and write permissions**, aby bot NBP mógł commitować zaktualizowany `live_prices.json`.

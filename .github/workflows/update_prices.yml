@@ -1,0 +1,40 @@
+name: Codzienna aktualizacja i archiwizacja cen
+
+on:
+  schedule:
+    # Uruchomienie codziennie o 05:00 UTC (06:00 czasu zimowego / 07:00 letniego w PL)
+    - cron: '0 5 * * *'
+  workflow_dispatch: # Możliwość uruchomienia ręcznego z poziomu GitHub Actions
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-and-archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobranie repozytorium
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Uruchomienie skryptu aktualizacji i kalkulacji delty
+        run: node scripts/fetch_prices.js
+
+      - name: Zapis i commit zmian w repozytorium
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/live_prices.json data/prices_history.json
+          if git diff --staged --quiet; then
+            echo "Brak zmian w danych cenowych – commit pominięty."
+          else
+            TODAY=$(date -u +'%Y-%m-%d')
+            git commit -m "chore(data): codzienna aktualizacja cen i kursu EUR [$TODAY] [skip ci]"
+            git push
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

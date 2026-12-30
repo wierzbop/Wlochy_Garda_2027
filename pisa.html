@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Piza & Toskania 2027 | Planer Kempingów nad Morzem</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-region="pisa">
+  <header>
+    <h1>🏖️ Piza & Wybrzeże Toskanii 2027 · Kempingi nad Morzem (8 osób)</h1>
+    <p id="header-subtitle">Termin: od soboty 19.06.2027 · 7 nocy · Wariant: 2 domki × 4 osoby</p>
+  </header>
+
+  <div class="region-nav">
+    <span class="region-label">🌍 Region:</span>
+    <a href="garda_kempingi_2027_1.html" class="region-link">🏞️ Jezioro Garda</a>
+    <a href="pisa.html" class="region-link active">🏖️ Piza & Toskania (morze)</a>
+    <a href="venice.html" class="region-link">🎭 Wenecja & Riwiera (morze)</a>
+    <a href="sardynia.html" class="region-link disabled" tabindex="-1" aria-disabled="true" title="Opcja zawieszona ze względu na wysoki koszt i czas nocnego promu">🏝️ Sardynia (zawieszona · prom)</a>
+    <a href="metodologia_cen.html" class="region-link" style="margin-left:auto;background:#0d3d59;border-color:#386b8c" title="Zobacz skąd pochodzą ceny i dlaczego Eurocamp różni się od Bookingu">ℹ️ Skąd te ceny? (Metodologia)</a>
+  </div>
+
+  <div id="trip-plan-container"></div>
+
+  <nav class="tabs-nav">
+    <button type="button" class="tab-btn active" data-tab="tab-map">🗺️ Mapa i oferty</button>
+    <button type="button" class="tab-btn" data-tab="tab-pricing">📊 Tabela porównawcza</button>
+    <button type="button" class="tab-btn" data-tab="tab-ranking">🏆 Ranking opłacalności</button>
+    <button type="button" class="tab-btn" data-tab="tab-trends">📈 Trendy cen (sezonowość)</button>
+    <button type="button" class="tab-btn" data-tab="tab-route">🚗 Trasa z Piastowa</button>
+  </nav>
+
+  <div class="control-bar">
+    <div class="nights-control">
+      <label for="nights-input" style="font-size:13.5px;font-weight:600;color:#123c55">📅 Długość pobytu:</label>
+      <div style="display:inline-flex;align-items:center;gap:4px">
+        <button type="button" id="nights-dec" class="btn btn-secondary" style="padding:4px 9px;font-size:13px;line-height:1">−</button>
+        <input type="number" id="nights-input" min="1" max="30" value="7" style="width:48px;padding:5px;text-align:center;font-weight:700;border:1px solid #bacbd5;border-radius:6px;font-size:13.5px">
+        <button type="button" id="nights-inc" class="btn btn-secondary" style="padding:4px 9px;font-size:13px;line-height:1">+</button>
+      </div>
+      <span id="nights-badge" style="font-size:13px;color:#096c88;font-weight:600">7 nocy</span>
+      <span id="stay-dates-chip" style="font-size:12px;background:#eef6f9;color:#123c55;border:1px solid #cfdfe7;padding:3px 9px;border-radius:12px;font-weight:600">od sob. 19.06 do sob. 26.06</span>
+      <div class="quick-chips">
+        <button type="button" class="chip-btn" data-nights="3">3 noce</button>
+        <button type="button" class="chip-btn" data-nights="5">5 nocy</button>
+        <button type="button" class="chip-btn active" data-nights="7">7 nocy (tydzień)</button>
+        <button type="button" class="chip-btn" data-nights="10">10 nocy</button>
+        <button type="button" class="chip-btn" data-nights="14">14 nocy</button>
+      </div>
+    </div>
+    <div style="font-size:12.5px;color:#557082">Kalkulacja dla <b>8 osób</b> (2 domki × 4 os.) · Kurs 1 EUR = <b id="current-eur-rate">4,2850 zł</b> (NBP) · <a href="metodologia_cen.html" style="color:#096c88;font-weight:700;text-decoration:underline">Skąd te ceny i oszczędności? ↗</a></div>
+    <div class="tier-control-row">
+      <span style="font-size:12.5px;font-weight:700;color:#123c55">⛺ Standard domku Eurocamp:</span>
+      <div class="quick-chips" id="tier-chips">
+        <button type="button" class="chip-btn" data-tier="classic">Classic (-12%)</button>
+        <button type="button" class="chip-btn active" data-tier="comfort">Comfort ⭐ (Rekomendowany 4 os.)</button>
+        <button type="button" class="chip-btn" data-tier="azure">Azure Lounge</button>
+        <button type="button" class="chip-btn" data-tier="premium">Premium (+25%)</button>
+      </div>
+      <span style="font-size:11.5px;color:#557082">Wpływa dynamicznie na ceny Eurocamp (<a href="metodologia_cen.html" style="color:#096c88;text-decoration:underline">jak liczymy?</a>)</span>
+    </div>
+  </div>
+
+  <main>
+    <div id="tab-map" class="tab-view active">
+      <div class="layout">
+        <aside>
+          <div class="notice"><b>Kempingi nad morzem w Toskanii:</b> Obiekty zlokalizowane od Viareggio po Marina di Pisa i San Vincenzo. Wszystkie z dostępem do plaży i basenów.</div>
+          <div class="toolbar">
+            <input id="search" aria-label="Filtruj kempingi" placeholder="Szukaj po nazwie lub miejscowości…">
+            <button id="reset" class="btn btn-secondary" type="button">Wszystkie</button>
+          </div>
+          <div id="cards"></div>
+          <p class="meta">Podkład mapy: Esri World Street Map. Rezerwacja oficjalna otwiera się jesienią 2026.</p>
+        </aside>
+        <div id="map" aria-label="Interaktywna mapa kempingów"></div>
+      </div>
+    </div>
+
+    <div id="tab-pricing" class="tab-view">
+      <div class="table-container">
+        <div class="table-card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Kemping</th>
+                  <th>Miejscowość</th>
+                  <th>Typ domku</th>
+                  <th>1 noc (1 domek)</th>
+                  <th id="th-stay1">7 nocy (1 domek)</th>
+                  <th id="th-stay2">Razem: 2 domki × 7 nocy (8 os.)</th>
+                  <th>Opłaty dodatkowe</th>
+                </tr>
+              </thead>
+              <tbody id="pricing-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="info-grid">
+          <div class="info-box"><h4>💶 Podatek turystyczny w Toskanii</h4><p>Pobierany na miejscu przez gminę: ok. <strong>1,00 € – 2,00 € / osoba / noc</strong>.</p></div>
+          <div class="info-box"><h4>🏖️ Plaże publiczne vs Bagni</h4><p>Większość obiektów ma bezpośrednie dojście lub darmowy bus na szerokie plaże piaszczyste.</p></div>
+          <div class="info-box"><h4>💳 Kaucja zwrotna</h4><p>Zazwyczaj <strong>100 € za domek</strong> (gotówka lub preautoryzacja na karcie).</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-ranking" class="tab-view">
+      <div class="table-container">
+        <div style="background:#eef6f9;border-left:4px solid #096c88;padding:14px;border-radius:0 8px 8px 0;margin-bottom:20px;font-size:13.5px;line-height:1.5">
+          <b style="color:#123c55">Zasady rankingu opłacalności:</b> Każda oferta startuje z pulą 100 pkt. Odejmujemy punkty za opłaty ukryte (płatna klimatyzacja, kaucja), a nagradzamy za bezpłatne busy plażowe, bliskość morza oraz wliczone AC.
+        </div>
+        <div id="ranking-list"></div>
+      </div>
+    </div>
+
+    <div id="tab-trends" class="tab-view">
+      <div class="table-container">
+        <div class="chart-container">
+          <h3 style="margin:0 0 6px;color:#123c55">📈 Zmiana cen domku w Toskanii (maj – wrzesień)</h3>
+          <p style="font-size:13px;color:#557082;margin:0 0 16px">Poniższy wykres prezentuje dynamikę cen w Toskanii. W terminie 19–26 czerwca stawki są o ok. 45% niższe niż w sierpniu!</p>
+          <div id="chart-legend" class="chart-legend"></div>
+          <div style="overflow-x:auto"><div id="svg-chart-wrapper" style="min-width:620px"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-route" class="tab-view">
+      <div class="table-container">
+        <div class="route-calc-box">
+          <div class="route-calc-grid">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+                <span style="font-size:24px">📍</span>
+                <div>
+                  <h3 style="margin:0;font-size:18px;color:#123c55">Start: Polska · Piastów / Pruszków (węzeł A2 / S2)</h3>
+                  <span id="route-dest-sub" style="font-size:12.5px;color:#557082">Cel: Piza & Wybrzeże Toskanii · Dystans: ~1 480 km</span>
+                </div>
+              </div>
+              <div style="margin-bottom:14px">
+                <label style="font-weight:700;font-size:13px;color:#123c55;display:block;margin-bottom:6px">Dzień i tryb wyjazdu z Piastowa:</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                  <button type="button" class="route-pill-btn active" data-rday="fri">🌙 Piątek 18.06 (nocny)</button>
+                  <button type="button" class="route-pill-btn" data-rday="sat">☀️ Sobota 19.06 (dzienny)</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <input type="time" id="route-time-input" value="18:00" style="padding:8px 12px;border:1px solid #bacbd5;border-radius:8px;font-size:15px;font-weight:700;color:#123c55">
+                  <div id="route-time-chips" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+                </div>
+              </div>
+              <div>
+                <label style="font-weight:700;font-size:13px;color:#123c55;display:block;margin-bottom:6px">Szacowany czas podróży (z postojami dla 2 rodzin):</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button type="button" class="route-pill-btn" data-rdur="14">14h (szybkie tempo)</button>
+                  <button type="button" class="route-pill-btn active" data-rdur="15">15h (rekomendowane)</button>
+                  <button type="button" class="route-pill-btn" data-rdur="16">16h (spokojne / zatory)</button>
+                </div>
+              </div>
+            </div>
+            <div class="eta-result-card">
+              <span style="font-size:12px;text-transform:uppercase;letter-spacing:1px;opacity:.9">Szacowany przyjazd do Toskanii:</span>
+              <div id="eta-display-time" class="eta-time-val">Sobota 19.06 · 09:00 rano</div>
+              <div id="eta-stay-dates" style="font-size:12.5px;margin-bottom:8px;color:#dcfce7;font-weight:600"></div>
+              <div id="eta-display-verdict" style="font-size:13px;line-height:1.5;background:rgba(255,255,255,.14);padding:10px 12px;border-radius:8px"></div>
+            </div>
+          </div>
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid #dce7ed">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+              <h4 id="fuel-calc-title" style="margin:0;font-size:15px;color:#123c55;display:flex;align-items:center;gap:6px">⛽ Szacunkowy koszt paliwa</h4>
+              <span id="fuel-calc-sub" style="font-size:12px;color:#557082"></span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end">
+              <div>
+                <label for="fuel-consumption" style="font-weight:700;font-size:12.5px;color:#123c55;display:block;margin-bottom:5px">Średnie spalanie (l/100 km):</label>
+                <input type="number" id="fuel-consumption" min="3" max="25" step="0.1" value="7.0" style="width:100%;padding:8px 10px;border:1px solid #bacbd5;border-radius:8px;font-size:14px;font-weight:700;color:#123c55">
+              </div>
+              <div>
+                <label for="fuel-price-pln" style="font-weight:700;font-size:12.5px;color:#123c55;display:block;margin-bottom:5px">Cena paliwa w PLN (zł / litr):</label>
+                <input type="number" id="fuel-price-pln" min="1" max="25" step="0.05" value="6.65" style="width:100%;padding:8px 10px;border:1px solid #bacbd5;border-radius:8px;font-size:14px;font-weight:700;color:#123c55">
+              </div>
+              <div>
+                <label for="fuel-price-eur" style="font-weight:700;font-size:12.5px;color:#123c55;display:block;margin-bottom:5px">Cena paliwa w EUR (€ / litr):</label>
+                <input type="number" id="fuel-price-eur" min="0.5" max="5" step="0.01" value="1.55" style="width:100%;padding:8px 10px;border:1px solid #bacbd5;border-radius:8px;font-size:14px;font-weight:700;color:#123c55">
+              </div>
+              <div style="background:#eef6f9;border:1px solid #cfdfe7;border-radius:10px;padding:10px 14px">
+                <div style="font-size:11px;font-weight:700;color:#557082;text-transform:uppercase;letter-spacing:.3px">Razem paliwo (obie strony):</div>
+                <div id="fuel-total-cost" style="font-size:17px;font-weight:800;color:#096c88;margin:2px 0"></div>
+                <div id="fuel-liters" style="font-size:11.5px;color:#557082;line-height:1.4"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="info-grid">
+          <div class="toll-card" style="grid-column:1/-1">
+            <h4 id="route-guide-title">🛣️ Rekomendowana trasa z Piastowa: Piza & Toskania</h4>
+            <div id="route-timeline-box" class="route-timeline"></div>
+          </div>
+          <div class="toll-card">
+            <h4 id="toll-card-header">🎟️ Winiety i opłaty (dla 1 auta w obie strony)</h4>
+            <div id="toll-card-body"></div>
+          </div>
+          <div class="toll-card">
+            <h4>⛽ Poradnik tankowania i zjazdów</h4>
+            <div id="fuel-tips-body"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="details-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span id="modal-tag" class="badge"></span>
+          <h2 id="modal-title"></h2>
+          <div id="modal-city" style="font-size:13px;opacity:.9"></div>
+        </div>
+        <button type="button" id="modal-close" aria-label="Zamknij">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-desc"></p>
+        <div class="modal-pricing-grid">
+          <div class="metric-tile"><span>Cena za 1 dobę (1 domek 4-os.)</span><strong id="modal-night"></strong></div>
+          <div class="metric-tile"><span id="modal-lbl-week1">Koszt 1 domku</span><strong id="modal-week1"></strong></div>
+          <div class="metric-tile"><span id="modal-lbl-week2">Razem dla 8 osób (2 domki)</span><strong id="modal-week2"></strong></div>
+          <div class="metric-tile"><span>Szacunkowy koszt na 1 osobę</span><strong id="modal-per-person"></strong></div>
+        </div>
+        <div style="background:#f7fafc;border:1px solid #dce7ed;border-radius:10px;padding:14px;margin-top:12px;display:flex;flex-direction:column;gap:10px">
+          <div><h4 style="margin:0 0 4px;color:#123c55;font-size:13.5px">💶 Dodatkowe informacje i opłaty:</h4><p id="modal-extras" style="margin:0;font-size:12.5px;color:#4c6270"></p></div>
+          <div style="border-top:1px solid #e7eff3;padding-top:8px"><h4 style="margin:0 0 4px;color:#123c55;font-size:13.5px">🛏️ Pościel i ręczniki (opcja płatna vs własna):</h4><p id="modal-linen" style="margin:0;font-size:12.5px;color:#4c6270"></p></div>
+          <div style="border-top:1px solid #e7eff3;padding-top:8px"><h4 style="margin:0 0 4px;color:#123c55;font-size:13.5px">🛡️ Kaucja zwrotna i kiedy może przepaść:</h4><p id="modal-deposit" style="margin:0;font-size:12.5px;color:#4c6270"></p></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-btn-map" class="btn btn-secondary">Pokaż na mapie</button>
+        <a id="modal-link" href="#" target="_blank" rel="noopener noreferrer" class="btn">Przejdź do oferty ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

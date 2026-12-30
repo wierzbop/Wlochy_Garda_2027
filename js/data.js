@@ -1,0 +1,733 @@
+const REGIONS_DATA = {
+  transfers: {
+    garda_to_pisa: {
+      name: 'Transfer Etap 1 ➔ Etap 2: Garda ➔ Piza',
+      distanceKm: 275,
+      durationHours: '3h 15 min',
+      tollEur: 23,
+      routeDesc: 'Peschiera del Garda ➔ A22 Werona/Mantua ➔ A1 Modena ➔ A15 La Spezia (Cisa) ➔ A12 Viareggio / Piza. Malowniczy przejazd przez przełęcz Cisa z wjazdem na Wybrzeże Tyrreńskie.'
+    },
+    venice_to_pisa: {
+      name: 'Transfer Etap 1 ➔ Etap 2: Wenecja (Cavallino) ➔ Piza',
+      distanceKm: 320,
+      durationHours: '3h 45 min',
+      tollEur: 28,
+      routeDesc: 'Cavallino/Mestre ➔ A13 Padwa ➔ Bolonia ➔ A1 Variante di Valico (Apeniny) ➔ Florencja ➔ A11 Piza. Przejazd przez serce Toskanii z możliwością obiadu pod Bolonią lub Florencją.'
+    },
+    pisa_to_poland: {
+      name: 'Powrót do Polski: Piza ➔ Piastów',
+      distanceKm: 1480,
+      durationHours: '15h 30 min',
+      tollEur: 44,
+      routeDesc: 'Piza ➔ A11 Florencja ➔ A1 Bolonia ➔ A13 Padwa ➔ Tarvisio ➔ Austria (A2 Villach/Graz/Wiedeń) ➔ Czechy (Brno/Ostrawa) ➔ A1 Gorzyczki ➔ A2 Piastów. Wyjazd w sobotę wieczorem (ok. 18:30–19:30) pozwala dotrzeć do Piastowa w niedzielę przed południem (ok. 10:00–11:30).'
+    }
+  },
+  garda: {
+    name: 'Jezioro Garda',
+    shortName: 'Garda',
+    title: 'Jezioro Garda · Cennik i Kempingi',
+    routeTarget: 'Jezioro Garda (południowe wybrzeże)',
+    distanceOneWay: 1315,
+    distanceRoundtrip: 2630,
+    mapCenter: [45.50, 10.65],
+    mapZoom: 10,
+    tollHeader: '🎟️ Winiety i opłaty (dla 1 auta w obie strony)',
+    tollHtml: `
+      <ul style="margin:6px 0 0;padding-left:18px">
+        <li><b>Czechy:</b> e-winieta 10-dniowa ok. <b>270 CZK (~48 zł)</b>.</li>
+        <li><b>Austria:</b> e-winieta 10-dniowa ok. <b>11,50 € (~50 zł)</b>.</li>
+        <li><b>Włochy:</b> autostrada A4 granica Tarvisio – Peschiera ok. <b>28 € w 1 stronę (~240 zł w 2 strony)</b>.</li>
+        <li><b>Razem opłaty drogowe:</b> ok. <b>340 – 360 zł / auto</b> w obie strony.</li>
+      </ul>`,
+    timelineHtml: `
+      <div class="route-step"><h4>1. Polska: Piastów → A2 → A1 Gorzyczki (granica CZ)</h4><p>~375 km · ok. 3.5h płynnej jazdy. <b>Tankowanie do pełna:</b> MOP Mszana / Gorzyczki na A1 (ostatnia stacja przed granicą – najtańsze paliwo na trasie!).</p></div>
+      <div class="route-step"><h4>2. Czechy: Ostrawa → Ołomuniec → Brno → Mikulov</h4><p>~215 km · ok. 2h 15 min. Wymagana e-winieta (edalnice.cz). Płynny tranzyt bez tankowania przy autostradzie.</p></div>
+      <div class="route-step"><h4>3. Austria: Wiedeń (S1) → Graz (A2) → Villach → Tarvisio (Włochy)</h4><p>~425 km · ok. 4.5h. E-winieta (asfinag.at). Autostrada A2 przez Karyntię omija korki Brenneru. <b>Strategiczny zjazd na tankowanie:</b> zjedź 1–2 km z A2 w Villach lub Arnoldstein (stacje Jet / Hofer / Turmöl) przed wjazdem do Włoch.</p></div>
+      <div class="route-step last"><h4>4. Włochy: Tarvisio → Udine → Wenecja → Werona → Jezioro Garda</h4><p>~300 km · ok. 3h. Autostrada A4 płatna na bramkach. Zjazd Peschiera del Garda lub Desenzano. Tankowanie we Włoszech tylko na dystrybutorach <i>Self</i>.</p></div>`,
+    fuelTipsHtml: `
+      <ul style="margin:6px 0 0;padding-left:18px;line-height:1.55">
+        <li><b>⛽ Krok 1 – Polska (do pełna):</b> Zatankuj do pełna na A1 na MOP Mszana / Gorzyczki przed samą granicą CZ. W Polsce paliwo jest tańsze o 1,20–1,50 zł/l niż w Austrii i Włoszech.</li>
+        <li><b>🇨🇿 Czy tankować w Czechach? NIE WARTO:</b> Tranzyt przez Czechy to tylko ~215 km (~15 l paliwa). Paliwo na czeskiej autostradzie D1 bywa drogie (ponad 7 zł/l). Z polskim pełnym bakiem spokojnie przejedziecie Czechy i dojedziecie w głąb Austrii bez tankowania!</li>
+        <li><b>🚫 Krok 2 – Austria (nie tankuj przy autostradzie A2!):</b> Stacje bezpośrednio przy austriackiej autostradzie narzucają marże wyższe o <b>0,30–0,45 €/litr</b> (~1,50–2,00 zł/l drożej!).</li>
+        <li><b>💡 Krok 3 – Zjazd w Karyntii (oszczędność 50–70 zł na baku):</b> Zjedź 1–2 km z A2 na stację miejską tuż przed granicą z Włochami:
+          <br>• Węzeł <b>Villach-Faaker See:</b> stacje <i>Jet</i> lub <i>Hofer Diskont</i> (ul. Maria Gailer Str.)
+          <br>• Węzeł <b>Arnoldstein:</b> stacja <i>Turmöl</i> (ostatni zjazd przed granicą Tarvisio).</li>
+        <li><b>🇮🇹 Krok 4 – Włochy (Self vs Servito):</b> We Włoszech unikaj dystrybutorów z obsługą (<b>Servito</b> – dopłata nawet +0,30 €/l!). Podjeżdżaj wyłącznie pod dystrybutory samoobsługowe (<b>Self</b>).</li>
+      </ul>`,
+    sites: [
+      {
+        isEurocamp: true,
+        eurocampCode: 'IL019',
+        directVendor: 'Booking.com / kemping bezpośrednio',
+        directFactor: 1.12,
+        name: 'Camping Bella Italia',
+        city: 'Peschiera del Garda',
+        lat: 45.4445,
+        lon: 10.6765,
+        desc: 'Największy i najbardziej znany kemping na południu Gardy. Ogromny kompleks basenów, bezpośrednie zejście do jeziora i promenady do centrum.',
+        unit: 'Happy Premium / Lago Family (2 sypialnie)',
+        tag: 'Rodzinny · baseny',
+        color: '#096c88',
+        verdict: 'Super baseny w cenie · Sprzątanie własne bez opłat (OK) · Kaucja zwrotna 100 €',
+        minEur: 115,
+        maxEur: 155,
+        extras: 'Sprzątanie: własne (0 zł) · opcjonalnie 50 €; pościel: ~12–15 €/os.; kaucja: 100 €',
+        linen: '<b>Opcjonalnie płatna:</b> ok. 12–15 € / zestaw pojedynczy, ręczniki ok. 8–10 €/os. <br>💡 <b>Rekomendacja:</b> Przywieźcie z domu własne poszewki i prześcieradła (0 zł).',
+        deposit: '<b>100 €</b> (gotówka lub preautoryzacja). Zwracana po oddaniu czystego aneksu kuchennego i wyrzuceniu śmieci.',
+        seasonCurve: [75, 110, 135, 210, 260, 95],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 € zamraża gotówkę na czas wyjazdu', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalnie płatna (własna z domu = 0 zł)', pts: -2 },
+          { type: 'bonus', text: 'Sprzątanie własne w cenie (brak przymusowej opłaty)', pts: +6 },
+          { type: 'bonus', text: 'Olbrzymia infrastruktura wodno-basenowa w cenie', pts: +14 },
+          { type: 'bonus', text: 'Bezpośrednie wyjście na promenadę do centrum Peschiera', pts: +8 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/wlochy/jezioro-garda/camping-bella-italia'
+      },
+      {
+        isEurocamp: true,
+        eurocampCode: 'IL020',
+        directVendor: 'Booking.com / Albatross Reisen',
+        directFactor: 1.08,
+        name: 'Camping Cisano & San Vito',
+        city: 'Bardolino / Cisano',
+        lat: 45.5193,
+        lon: 10.7303,
+        desc: 'Położony tuż przy malowniczej promenadzie pieszo-rowerowej łączącej Lazise z Bardolino. Prywatna plaża trawiasto-piaskowa i baseny.',
+        unit: 'Mobile Home Mars / Comfort (2 sypialnie)',
+        tag: 'Plaża · promenada',
+        color: '#e67e22',
+        verdict: 'Super promenada i plaża · W Albatross klimatyzacja w cenie!',
+        minEur: 110,
+        maxEur: 145,
+        extras: 'Klimatyzacja: w cenie (Albatross); sprzątanie: 60 € doliczane przy rezerwacji; kaucja: 100 €',
+        linen: '<b>Opcjonalnie płatna:</b> wypożyczenie ok. 13–16 €/os. lub własne komplety z domu (0 zł).',
+        deposit: '<b>100 €</b> przy odbiorze kluczy.',
+        seasonCurve: [70, 100, 125, 195, 240, 85],
+        penalties: [
+          { type: 'penalty', text: 'Sprzątanie końcowe: 60 € doliczane przez operatora Albatross', pts: -14 },
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'bonus', text: 'Klimatyzacja wliczona w cenę domku (w ofercie Albatross)', pts: +14 },
+          { type: 'bonus', text: 'Wspaniała lokalizacja przy promenadzie Bardolino-Lazise', pts: +12 },
+          { type: 'bonus', text: 'Własna plaża trawiasto-piaskowa nad jeziorem', pts: +8 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/wlochy/jezioro-garda/camping-cisano-san-vito'
+      },
+      {
+        isEurocamp: true,
+        eurocampCode: 'IL022',
+        directVendor: 'Booking.com / Del Garda Village Direct',
+        directFactor: 1.10,
+        name: 'Campeggio del Garda',
+        city: 'Peschiera del Garda',
+        lat: 45.4443,
+        lon: 10.7040,
+        desc: 'Spokojniejsza alternatywa w Peschierze, bezpośrednio nad brzegiem jeziora. Nowoczesne domki z zadaszonymi tarasami.',
+        unit: 'Mobile Home Le Rose Deluxe',
+        tag: 'Komfort · jezioro',
+        color: '#27ae60',
+        verdict: '🚨 SPADEK W RANKINGU: Narzucona opłata 50 € za sprzątanie płatna ZAWSZE',
+        minEur: 105,
+        maxEur: 135,
+        extras: 'Sprzątanie: OBOWIĄZKOWE 50 €/domek (100 € za 2 domki!); pościel: 12 €/os.; kaucja: 100 €',
+        linen: '<b>Opcjonalnie płatna:</b> wypożyczenie pościeli ok. 12 €/os. lub własna z domu.',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [65, 95, 120, 180, 220, 80],
+        penalties: [
+          { type: 'penalty', text: 'BEZWZGLĘDNA OPŁATA ZA SPRZĄTANIE: 50 €/domek (100 € za 2 domki)', pts: -25 },
+          { type: 'penalty', text: 'Kaucja 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalnie płatna (własna = 0 zł)', pts: -2 },
+          { type: 'bonus', text: 'Bardzo atrakcyjna cena wyjściowa za nocleg', pts: +12 },
+          { type: 'bonus', text: 'Nowoczesny standard domków Le Rose Deluxe', pts: +8 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/wlochy/jezioro-garda/camping-del-garda'
+      },
+      {
+        isEurocamp: false,
+        eurocampCode: null,
+        directVendor: 'Booking.com / Strona resortu 5★',
+        directFactor: 1.0,
+        name: 'San Francesco Camping Village',
+        city: 'Desenzano del Garda',
+        lat: 45.4602,
+        lon: 10.5886,
+        desc: 'Obiekt 5-gwiazdkowy u nasady półwyspu Sirmione. Najwyższy standard wyposażenia, park wodny i bliskość zamku Scaligerich.',
+        unit: 'Garda Comfort / Superior 4+1',
+        tag: 'Standard 5★ · Sirmione',
+        color: '#8e44ad',
+        verdict: 'Standard 5★ i klimatyzacja w cenie · Brak opłat za sprzątanie (OK)',
+        minEur: 130,
+        maxEur: 180,
+        extras: 'Sprzątanie: w cenie (0 zł); klimatyzacja: w cenie; pościel: ~13 €/os.; kaucja: 100 €',
+        linen: 'Pakiety pościeli podwyższonego standardu (~13–15 €/os.) lub własne z domu.',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [95, 130, 155, 240, 295, 115],
+        penalties: [
+          { type: 'penalty', text: 'Najwyższa cena bazowa (130–180 €)', pts: -18 },
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalnie płatna', pts: -2 },
+          { type: 'bonus', text: 'Sprzątanie końcowe w cenie domku', pts: +6 },
+          { type: 'bonus', text: 'Klimatyzacja BEZPŁATNA i wliczona w stawkę', pts: +18 },
+          { type: 'bonus', text: 'Standard 5-gwiazdkowy i lokalizacja pod Sirmione', pts: +14 }
+        ],
+        url: 'https://www.campingsanfrancesco.com/en/mobile-homes-lake-garda'
+      },
+      {
+        isEurocamp: false,
+        eurocampCode: null,
+        directVendor: 'Baia Holiday Direct (baiaholiday.com)',
+        directFactor: 1.0,
+        name: 'Baia Holiday Garda See',
+        city: 'Moniga del Garda',
+        lat: 45.5316,
+        lon: 10.5387,
+        desc: 'Kameralny kemping po zachodniej stronie jeziora, położony w gaju oliwnym z łagodnym zejściem do wody. Cisza i relaks.',
+        unit: 'Baia Comfort / Sunêlia Classic',
+        tag: 'Spokój · gaj oliwny',
+        color: '#16a085',
+        verdict: 'Najtańszy pobyt bazowy · Sprzątanie własne (OK) · Kameralny klimat',
+        minEur: 100,
+        maxEur: 140,
+        extras: 'Sprzątanie: własne (0 zł) · opcjonalnie 45–50 €; kaucja: 100 €',
+        linen: 'Komplety pościeli opcjonalne (ok. 12–14 €/os.) lub własne z Polski.',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [60, 90, 120, 175, 215, 75],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalnie płatna', pts: -2 },
+          { type: 'bonus', text: 'Sprzątanie własne w cenie (0 zł)', pts: +6 },
+          { type: 'bonus', text: 'Najniższa cena bazowa (od 100 €)', pts: +16 },
+          { type: 'bonus', text: 'Kameralna atmosfera w gaju oliwnym', pts: +10 }
+        ],
+        url: 'https://www.baiaholiday.com/en/camping-village/baia-holiday-garda-see/'
+      }
+    ]
+  },
+  pisa: {
+    name: 'Piza & Wybrzeże Toskanii',
+    shortName: 'Piza / Toskania',
+    title: 'Piza & Wybrzeże Toskanii · Kempingi nad Morzem',
+    routeTarget: 'Piza & Wybrzeże Tyrreńskie (Marina di Pisa / Viareggio)',
+    distanceOneWay: 1480,
+    distanceRoundtrip: 2960,
+    mapCenter: [43.72, 10.35],
+    mapZoom: 10,
+    tollHeader: '🎟️ Winiety i opłaty drogowe (1 auto w obie strony)',
+    tollHtml: `
+      <ul style="margin:6px 0 0;padding-left:18px">
+        <li><b>Czechy:</b> e-winieta 10-dniowa ok. <b>270 CZK (~48 zł)</b>.</li>
+        <li><b>Austria:</b> e-winieta 10-dniowa ok. <b>11,50 € (~50 zł)</b>.</li>
+        <li><b>Włochy:</b> autostrada Tarvisio – Padwa – Bolonia – Florencja – Piza ok. <b>44 € w 1 stronę (~380 zł w 2 strony)</b>.</li>
+        <li><b>Razem opłaty drogowe:</b> ok. <b>470 – 490 zł / auto</b> w obie strony.</li>
+      </ul>`,
+    timelineHtml: `
+      <div class="route-step"><h4>1. Polska: Piastów → A2 → A1 Gorzyczki (granica CZ)</h4><p>~375 km · ok. 3.5h. Wyjazd A1 na południe. <b>Tankowanie do pełna:</b> MOP Mszana / Gorzyczki tuż przed granicą.</p></div>
+      <div class="route-step"><h4>2. Czechy: Ostrawa → Ołomuniec → Brno → Mikulov</h4><p>~215 km · ok. 2h 15 min. Czeska e-winieta (edalnice.cz). Płynny tranzyt bez tankowania przy autostradzie.</p></div>
+      <div class="route-step"><h4>3. Austria: Wiedeń (S1) → Graz (A2) → Villach → Tarvisio</h4><p>~425 km · ok. 4.5h. Austriacka e-winieta (asfinag.at). <b>Strategiczne tankowanie:</b> zjedź 1–2 km z A2 na stację miejską w Villach lub Arnoldstein (Jet / Hofer) – zaoszczędzisz 50–70 zł na baku przed wjazdem do Włoch!</p></div>
+      <div class="route-step"><h4>4. Włochy Północne: Tarvisio → Udine → Padwa → Bolonia (A13)</h4><p>~330 km · ok. 3.5h. Przejazd przez Nizinę Padańską autostradą A23/A4/A13 do węzła Bolonia.</p></div>
+      <div class="route-step last"><h4>5. Apeniny & Toskania: Bolonia → Florencja (A1) → Piza / Wybrzeże (A11)</h4><p>~135 km · ok. 1.5h. Nowoczesny tunel Variante di Valico przez Apeniny, zjazd A11 prosto na kempingi nad morzem (Viareggio / Marina di Pisa / Tirrenia).</p></div>`,
+    fuelTipsHtml: `
+      <ul style="margin:6px 0 0;padding-left:18px;line-height:1.55">
+        <li><b>⛽ Krok 1 – Polska (do pełna):</b> Ostatnie tankowanie po polskich stawkach na MOP Mszana / Gorzyczki (A1).</li>
+        <li><b>🇨🇿 Czy tankować w Czechach? NIE WARTO:</b> Odcinek czeski to zaledwie ~215 km. Czeskie stacje autostradowe są drogie – tankuj w Polsce do pełna i jedź bez zatrzymywania na stacjach aż do Karyntii.</li>
+        <li><b>🚫 Krok 2 – Austria (omijaj MOP-y przy A2):</b> Ceny przy autostradzie w Austrii są wyższe nawet o 0,35–0,45 €/l (~1,50–2,00 zł/l).</li>
+        <li><b>💡 Krok 3 – Zjazd w Karyntii (Villach / Arnoldstein):</b> Zjedź 1–2 km z autostrady A2 na stację <i>Jet</i> lub <i>Hofer Diskont</i> w Villach lub <i>Turmöl</i> w Arnoldstein. Zatankuj do pełna przed granicą włoską!</li>
+        <li><b>🇮🇹 Krok 4 – Włochy (Toskania):</b> Na autostradach A1/A11 paliwo przekracza 1.90 €/l. Zjedź na stacje podmiejskie (np. Conad, Eni Self) i tankuj wyłącznie na dystrybutorach <b>Self</b>.</li>
+      </ul>`,
+    sites: [
+      {
+        isEurocamp: false,
+        eurocampCode: null,
+        directVendor: 'Booking.com / Recepcja Paradiso',
+        directFactor: 1.0,
+        name: 'Camping Paradiso',
+        city: 'Torre del Lago / Viareggio',
+        lat: 43.8322,
+        lon: 10.2785,
+        desc: 'Położony w sercu parku krajobrazowego w cieniu lasu piniowego, 18 km na północ od Pizy. Darmowy bus dowozi na szeroką, bezpłatną piaszczystą plażę.',
+        unit: 'Mobile Home Comfort 4+1 (2 sypialnie)',
+        tag: 'Piaszczysta plaża · las piniowy',
+        color: '#096c88',
+        verdict: 'Wspaniała piaszczysta plaża · Basen z brodzikiem · 20 min autem do Krzywej Wieży',
+        minEur: 110,
+        maxEur: 150,
+        extras: 'Sprzątanie: własne (0 zł) · opcjonalnie 50 €; pościel: 12 €/os.; kaucja: 100 €; darmowy bus na plażę',
+        linen: '<b>Opcjonalnie:</b> 12 €/osoba lub bezpłatnie własne prześcieradła i poszewki z domu.',
+        deposit: '<b>100 €</b> kaucji zwrotnej przy zameldowaniu.',
+        seasonCurve: [70, 105, 130, 205, 255, 90],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalna (własna z domu = 0 zł)', pts: -2 },
+          { type: 'bonus', text: 'Szeroka, darmowa piaszczysta plaża z łagodnym wejściem', pts: +14 },
+          { type: 'bonus', text: 'Bezpłatny bus plażowy co 15 minut spod recepcji', pts: +8 },
+          { type: 'bonus', text: 'Tylko 18 km od Piazza dei Miracoli (Piza)', pts: +10 }
+        ],
+        url: 'https://www.campingparadiso.it/en/'
+      },
+      {
+        isEurocamp: false,
+        eurocampCode: null,
+        directVendor: 'Recepcja kempingu St. Michael',
+        directFactor: 1.0,
+        name: 'Camping Village St. Michael',
+        city: 'Marina di Pisa / Tirrenia',
+        lat: 43.6492,
+        lon: 10.3015,
+        desc: 'Kemping najbliżej Pizy (zaledwie 14 km!). Usytuowany w prywatnym lesie dębowo-sosnowym, oferuje prywatną plażę i spokój z dala od miejskiego gwaru.',
+        unit: 'Mobile Home Riviera (2 sypialnie)',
+        tag: 'Najbliżej Pizy (14 km) · prywatna plaża',
+        color: '#27ae60',
+        verdict: 'Lokalizacyjny hit: 15 minut do centrum Pizy i plaża na miejscu',
+        minEur: 105,
+        maxEur: 145,
+        extras: 'Klimatyzacja: w cenie; sprzątanie: 50 € lub własne; pościel: 12 €/os.; kaucja: 100 €',
+        linen: 'Komplety pościeli 12 €/os. lub przywieziona własna bielizna pościelowa.',
+        deposit: '<b>100 €</b> kaucji zwrotnej w gotówce.',
+        seasonCurve: [65, 100, 125, 195, 240, 85],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalna (własna = 0 zł)', pts: -2 },
+          { type: 'bonus', text: 'Błyskawiczny dojazd do Pizy (14 km / 18 min)', pts: +16 },
+          { type: 'bonus', text: 'Klimatyzacja wliczona w cenę domku', pts: +12 },
+          { type: 'bonus', text: 'Kameralna plaża i cień wiekowych sosen', pts: +8 }
+        ],
+        url: 'https://www.campingstmichael.it/'
+      },
+      {
+        isEurocamp: false,
+        eurocampCode: null,
+        directVendor: 'Booking.com / Calambrone Direct',
+        directFactor: 1.0,
+        name: 'Camping Mare e Sole',
+        city: 'Calambrone / Tirrenia',
+        lat: 43.6015,
+        lon: 10.3002,
+        desc: 'Położony bezpośrednio przy wydmach morskich w Calambrone. Z domków wychodzi się prosto na piaszczystą plażę bez przekraczania ruchliwej drogi.',
+        unit: 'Mobile Home Sole Classic (4 os.)',
+        tag: 'Bezpośrednio na plaży · basen',
+        color: '#e67e22',
+        verdict: 'Bezpieczne dojście na plażę dla dzieci · Bardzo dobra relacja ceny do standardu',
+        minEur: 95,
+        maxEur: 135,
+        extras: 'Sprzątanie: własne (0 zł) · opcjonalnie 45 €; pościel: 11 €/os.; kaucja: 100 €; parking w cenie',
+        linen: 'Możliwość wypożyczenia (11 €/os.) lub własna pościel.',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [60, 90, 115, 180, 225, 80],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalna', pts: -2 },
+          { type: 'bonus', text: 'Wyjście bezpośrednio na plażę bez przechodzenia przez ulicę', pts: +16 },
+          { type: 'bonus', text: 'Najniższa cena za nocleg w rejonie Pizy (od 95 €)', pts: +14 },
+          { type: 'bonus', text: 'Duży basen pływacki i brodzik dla dzieci', pts: +8 }
+        ],
+        url: 'https://www.campingmareesole.it/'
+      },
+      {
+        isEurocamp: false,
+        eurocampCode: null,
+        directVendor: 'Booking.com / Versilia Direct',
+        directFactor: 1.0,
+        name: 'Camping Village Internazionale Versilia',
+        city: 'Marina di Massa',
+        lat: 44.0221,
+        lon: 10.1085,
+        desc: 'Kemping na słynnej Riwierze Versilia, 35 km na północ od Pizy z widokiem na Alpy Apuańskie. Szeroka plaża z drobnym, jasnym piaskiem.',
+        unit: 'Mobile Home Deluxe Versilia 4 os.',
+        tag: 'Riwiera Versilia · płytkie morze',
+        color: '#8e44ad',
+        verdict: 'Wysoki standard domków · Piaszczysta plaża Versilia z łagodnym zejściem',
+        minEur: 115,
+        maxEur: 160,
+        extras: 'Klimatyzacja: w cenie; sprzątanie: 50 € lub własne; kaucja: 100 €',
+        linen: 'Opcja wypożyczenia pościeli (13 €/os.) lub zabrania własnej.',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [75, 110, 135, 215, 265, 95],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalna', pts: -2 },
+          { type: 'bonus', text: 'Klimatyzacja wliczona w cenę domku', pts: +12 },
+          { type: 'bonus', text: 'Znakomita, piaszczysta plaża z bardzo płytką wodą przy brzegu', pts: +12 },
+          { type: 'bonus', text: 'Elegancka promenada z kawiarniami i lodziarniami', pts: +8 }
+        ],
+        url: 'https://www.campingversilia.it/'
+      },
+      {
+        isEurocamp: true,
+        eurocampCode: 'IN022',
+        directVendor: 'Human Company Direct (huopenair.com)',
+        directFactor: 1.14,
+        name: 'Hu Park Albatros Village',
+        city: 'San Vincenzo (Wybrzeże Etruskie)',
+        lat: 43.0235,
+        lon: 10.5367,
+        desc: 'Najsłynniejszy megakemping Toskanii. Ogromny kompleks basenów laguna z miękkim dnem, park linowy, 80 km na południe od Pizy przy dziewiczych plażach Rimigliano.',
+        unit: 'Hu stay Easy / Smart L (2 sypialnie)',
+        tag: 'Mega Aquapark · TOP Toskania',
+        color: '#d35400',
+        verdict: 'Najlepsze baseny w Toskanii · Idealna baza na Pizę, Florencję i Elbę',
+        minEur: 135,
+        maxEur: 195,
+        extras: 'Sprzątanie: w cenie domku; klimatyzacja: w cenie; pościel: w cenie w wybranych pakietach; kaucja: 100 €',
+        linen: 'Pościel dostępna w pakietach operatora lub bezpłatnie własna.',
+        deposit: '<b>100 €</b> (blokada na karcie).',
+        seasonCurve: [90, 130, 160, 250, 310, 110],
+        penalties: [
+          { type: 'penalty', text: 'Wyższa stawka bazowa (od 135 €)', pts: -16 },
+          { type: 'penalty', text: 'Dystans do plaży (ok. 800m pieszo przez las lub ciuchcią)', pts: -6 },
+          { type: 'bonus', text: 'Bezkonkurencyjny kompleks basenów z lagunami dla dzieci', pts: +18 },
+          { type: 'bonus', text: 'Klimatyzacja i sprzątanie końcowe w cenie', pts: +14 },
+          { type: 'bonus', text: 'Dziewicza plaża Parku Naturalnego Rimigliano', pts: +10 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/wlochy/toskania/camping-hu-park-albatros-village'
+      }
+    ]
+  },
+  sardinia: {
+    name: 'Sardynia (prom z Livorno)',
+    shortName: 'Sardynia',
+    title: 'Sardynia · Rajskie Plaże i Prom (8 osób)',
+    routeTarget: 'Sardynia (dojazd przez port Livorno + prom)',
+    distanceOneWay: 1520,
+    distanceRoundtrip: 3040,
+    mapCenter: [40.50, 9.20],
+    mapZoom: 8,
+    tollHeader: '🎟️ Winiety, autostrady i prom na Sardynię (dla 1 auta)',
+    tollHtml: `
+      <ul style="margin:6px 0 0;padding-left:18px">
+        <li><b>Winiety CZ + AT:</b> ok. <b>100 zł</b> w obie strony.</li>
+        <li><b>Autostrada Włochy (Tarvisio → Livorno):</b> ok. <b>44 € w 1 stronę (~380 zł w 2 strony)</b>.</li>
+        <li><b>Prom nocny Livorno ⇄ Olbia / Golfo Aranci:</b> ok. <b>320 – 460 € w obie strony</b> za 1 auto + kabinę sypialną 4-osobową.</li>
+        <li><b>Łączny koszt dojazdu (opłaty + prom):</b> ok. <b>1 900 – 2 400 zł / auto</b> w obie strony.</li>
+      </ul>`,
+    timelineHtml: `
+      <div class="route-step"><h4>1. Polska → Austria → Włochy: Piastów → Tarvisio</h4><p>~1 015 km · ok. 10.5h. Przejazd do granicy włoskiej A1/A2.</p></div>
+      <div class="route-step"><h4>2. Włochy ląd: Tarvisio → Bolonia → Port Livorno</h4><p>~470 km · ok. 4.5h. Zjazd prosto do terminalu promowego w Livorno (Porto Mediceo).</p></div>
+      <div class="route-step"><h4>3. Nocny prom morski: Livorno → Olbia / Golfo Aranci</h4><p>Wypłynięcie ok. 21:30–22:30. Nocleg w klimatyzowanej 4-osobowej kabinie z prysznicem. Przypłynięcie rano ok. 06:30–07:00.</p></div>
+      <div class="route-step last"><h4>4. Sardynia: Olbia → Kemping</h4><p>~30 – 80 km · ok. 40–60 min malowniczą trasą na wybrzeże.</p></div>`,
+    sites: [
+      {
+        isEurocamp: true,
+        eurocampCode: 'SA011',
+        directVendor: 'Baia Holiday Direct (baiaholiday.com)',
+        directFactor: 1.10,
+        name: 'Camping Village Baia Blu La Tortuga',
+        city: 'Vignola Mare / Aglientu',
+        lat: 41.1305,
+        lon: 9.0602,
+        desc: 'Położony w stuletnim lesie piniowym tuż przy lazurowej zatoce z białym piaskiem. Nowy park wodny z basenem z falami i zjeżdżalniami.',
+        unit: 'Baia Comfort / Blu Romantic (2 sypialnie)',
+        tag: 'Północna Sardynia · biały piasek',
+        color: '#096c88',
+        verdict: 'Karaibski kolor wody · Nowy aquapark z falami · Bezpośrednio przy plaży',
+        minEur: 125,
+        maxEur: 175,
+        extras: 'Klimatyzacja: w cenie; sprzątanie: własne (0 zł) · opcjonalnie 50 €; pościel: 13 €/os.; kaucja: 100 €',
+        linen: 'Komplety pościeli opcjonalnie (13 €/os.) lub bezpłatnie własne z domu.',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [80, 115, 145, 230, 280, 100],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalna (własna = 0 zł)', pts: -2 },
+          { type: 'bonus', text: 'Klimatyzacja wliczona w cenę domku', pts: +14 },
+          { type: 'bonus', text: 'Znakomity park wodny z basenem z falami', pts: +14 },
+          { type: 'bonus', text: 'Bezpośrednie wyjście na lazurową plażę z białym piaskiem', pts: +12 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/wlochy/sardynia/camping-baia-blu-la-tortuga'
+      },
+      {
+        isEurocamp: false,
+        eurocampCode: null,
+        directVendor: 'Baia Holiday Direct (baiaholiday.com)',
+        directFactor: 1.0,
+        name: 'Centro Vacanze Isuledda',
+        city: 'Cannigione / Costa Smeralda',
+        lat: 41.1352,
+        lon: 9.4385,
+        desc: 'Usytuowany na prywatnym półwyspie w sercu Szmaragdowego Wybrzeża, otoczony krystalicznymi zatoczkami z widokiem na archipelag La Maddalena.',
+        unit: 'Mobile Home Baia Sardinia / Superior',
+        tag: 'Costa Smeralda · widok na wyspy',
+        color: '#2980b9',
+        verdict: 'Luksusowe otoczenie Costa Smeralda · Własna marina i plaże z 3 stron',
+        minEur: 140,
+        maxEur: 210,
+        extras: 'Klimatyzacja: w cenie; sprzątanie: w cenie lub własne; kaucja: 100 €; centrum SPA',
+        linen: 'Pakiety pościeli dostępne na miejscu lub własne komplety.',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [95, 135, 170, 260, 320, 120],
+        penalties: [
+          { type: 'penalty', text: 'Najwyższa cena bazowa na Sardynii (od 140 €)', pts: -18 },
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'bonus', text: 'Niezrównane położenie na prywatnym cyplu Costa Smeralda', pts: +16 },
+          { type: 'bonus', text: 'Klimatyzacja wliczona w cenę', pts: +12 },
+          { type: 'bonus', text: 'Kilka piaszczystych zatoczek wokół kempingu', pts: +12 }
+        ],
+        url: 'https://www.baiaholiday.com/en/camping-village/centro-vacanze-isuledda/'
+      },
+      {
+        isEurocamp: true,
+        eurocampCode: 'SA021',
+        directVendor: 'Baia Holiday Direct (baiaholiday.com)',
+        directFactor: 1.08,
+        name: 'Camping Village Laguna Blu',
+        city: 'Alghero / Fertilia',
+        lat: 40.5985,
+        lon: 8.2815,
+        desc: 'Położony naprzeciwko rezerwatu przyrody i plaży z białym piaskiem na Riwierze Koralowej. Park wodny ze strefą wellness i grami wodnymi.',
+        unit: 'Baia Relax / Comfort Plus (2 sypialnie)',
+        tag: 'Alghero · aquapark & wellness',
+        color: '#16a085',
+        verdict: 'Świetna baza wypadowa do zabytkowego Alghero i jaskiń Neptuna',
+        minEur: 115,
+        maxEur: 165,
+        extras: 'Sprzątanie: własne (0 zł) · opcjonalnie 50 €; klimatyzacja: w cenie; kaucja: 100 €',
+        linen: 'Wypożyczenie pościeli lub własne poszewki bez opłat.',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [75, 110, 138, 220, 270, 95],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalna', pts: -2 },
+          { type: 'bonus', text: 'Nowoczesny aquapark ze strefą hydromasaży', pts: +14 },
+          { type: 'bonus', text: 'Klimatyzacja wliczona w cenę', pts: +12 },
+          { type: 'bonus', text: 'Bliskość urokliwego miasteczka Alghero (kataloński klimat)', pts: +8 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/wlochy/sardynia/camping-laguna-blu'
+      },
+      {
+        isEurocamp: true,
+        eurocampCode: 'SA015',
+        directVendor: 'Booking.com Direct',
+        directFactor: 1.07,
+        name: 'Camping Bella Sardinia',
+        city: 'Torre del Pozzo / Oristano',
+        lat: 40.0982,
+        lon: 8.4985,
+        desc: 'Otoczony naturalnym lasem sosnowym nad długą piaszczystą plażą Is Arenas. Bardzo autentyczny, spokojny sardyński klimat z dala od tłumów.',
+        unit: 'Mobile Home Acqua / Natura 4 os.',
+        tag: 'Dzika przyroda · plaża Is Arenas',
+        color: '#27ae60',
+        verdict: 'Najtańszy pobyt na Sardynii · Dzika, niezatłoczona plaża i sosnowy cień',
+        minEur: 95,
+        maxEur: 140,
+        extras: 'Sprzątanie: własne (0 zł) · opcjonalnie 45 €; pościel: 11 €/os.; kaucja: 100 €',
+        linen: 'Komplety pościeli 11 €/os. lub własne z Polski.',
+        deposit: '<b>100 €</b> kaucji zwrotnej w gotówce.',
+        seasonCurve: [60, 90, 118, 185, 230, 80],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalna', pts: -2 },
+          { type: 'bonus', text: 'Najniższa cena za domek na Sardynii (od 95 €)', pts: +16 },
+          { type: 'bonus', text: 'Kilometry piaszczystej, dzikiej plaży Is Arenas', pts: +12 },
+          { type: 'bonus', text: 'Głęboki cień sosnowego lasu (idealne w upały)', pts: +8 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/wlochy/sardynia/camping-village-bella-sardinia'
+      },
+      {
+        isEurocamp: true,
+        eurocampCode: 'SA022',
+        directVendor: 'Recepcja 4 Mori Direct',
+        directFactor: 1.12,
+        name: '4 Mori Family Village',
+        city: 'Muravera / Costa Rei',
+        lat: 39.3685,
+        lon: 9.6102,
+        desc: 'Wioska rodzinna nad bajeczną plażą Costa Rei na południowym wschodzie. Krystaliczna, płytka woda i drobny piasek – absolutny raj dla dzieci.',
+        unit: 'Mobile Home Gabbiano / Ginepro 4 os.',
+        tag: 'Costa Rei · raj dla dzieci',
+        color: '#8e44ad',
+        verdict: 'Jedna z najpiękniejszych plaż Europy · Znakomite animacje i baseny',
+        minEur: 130,
+        maxEur: 190,
+        extras: 'Sprzątanie: w cenie; klimatyzacja: w cenie; pościel: w cenie w wybranych ofertach; kaucja: 100 €',
+        linen: 'Dostępne pakiety pościeli lub własna z domu.',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [85, 125, 155, 245, 305, 110],
+        penalties: [
+          { type: 'penalty', text: 'Wyższa cena wyjściowa (od 130 €)', pts: -14 },
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'bonus', text: 'Plaża Costa Rei z turkusową, płytką wodą (idealna dla dzieci)', pts: +18 },
+          { type: 'bonus', text: 'Klimatyzacja i sprzątanie końcowe w cenie', pts: +14 },
+          { type: 'bonus', text: 'Wzorowa infrastruktura rodzinna i basenowa', pts: +12 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/wlochy/sardynia/camping-4-mori-family-village'
+      }
+    ]
+  },
+  venice: {
+    name: 'Wenecja & Riwiera Adriatyku',
+    shortName: 'Wenecja',
+    title: 'Wenecja & Riwiera Adriatyku · Kempingi nad Morzem',
+    routeTarget: 'Riwiera Wenecka (Cavallino / Jesolo / Caorle)',
+    distanceOneWay: 1240,
+    distanceRoundtrip: 2480,
+    mapCenter: [45.50, 12.60],
+    mapZoom: 10,
+    tollHeader: '🎟️ Winiety i opłaty drogowe (1 auto w obie strony)',
+    tollHtml: `
+      <ul style="margin:6px 0 0;padding-left:18px">
+        <li><b>Czechy:</b> e-winieta 10-dniowa ok. <b>270 CZK (~48 zł)</b>.</li>
+        <li><b>Austria:</b> e-winieta 10-dniowa ok. <b>11,50 € (~50 zł)</b>.</li>
+        <li><b>Włochy:</b> autostrada A23/A4 granica Tarvisio – San Donà di Piave / Mestre ok. <b>18 € w 1 stronę (~155 zł w 2 strony)</b>.</li>
+        <li><b>Razem opłaty drogowe:</b> ok. <b>255 – 275 zł / auto</b> w obie strony (najtańszy dojazd ze wszystkich regionów!).</li>
+      </ul>`,
+    timelineHtml: `
+      <div class="route-step"><h4>1. Polska: Piastów → A2 → A1 Gorzyczki (granica CZ)</h4><p>~375 km · ok. 3.5h. Szybki przejazd autostradą A1. <b>Tankowanie:</b> MOP Gorzyczki przed granicą czeską.</p></div>
+      <div class="route-step"><h4>2. Czechy: Ostrawa → Ołomuniec → Brno → Mikulov</h4><p>~215 km · ok. 2h 15 min. E-winieta czeska (edalnice.cz). Płynny tranzyt bez tankowania na MOP-ach.</p></div>
+      <div class="route-step"><h4>3. Austria: Wiedeń (S1) → Graz (A2) → Villach → Tarvisio</h4><p>~425 km · ok. 4.5h. E-winieta austriacka (asfinag.at). <b>Główne tankowanie tranzytowe:</b> zjazd 1–2 km z A2 w Villach lub Arnoldstein (Jet / Hofer / Turmöl) tuż przed wjazdem do Włoch.</p></div>
+      <div class="route-step last"><h4>4. Włochy: Tarvisio → Udine → San Donà di Piave → Cavallino / Caorle</h4><p>~225 km · ok. 2h 15 min. Autostrada A23/A4 (bramki ~18 €). Zjazd San Donà/Noventa omija zatory Mestre i prowadzi prosto na półwysep Cavallino i do Caorle.</p></div>`,
+    fuelTipsHtml: `
+      <ul style="margin:6px 0 0;padding-left:18px;line-height:1.55">
+        <li><b>⛽ Krok 1 – Polska (do pełna):</b> Zatankuj do pełna na MOP Gorzyczki (A1) przed granicą z Czechami.</li>
+        <li><b>🇨🇿 Czy tankować w Czechach? NIE WARTO:</b> Od granicy PL do granicy AT jest tylko ~215 km. Na pełnym baku z Polski dojedziecie aż pod włoską granicę (Villach/Arnoldstein).</li>
+        <li><b>🚫 Krok 2 – Austria (nie tankuj na autostradzie):</b> Ceny przy A2 w Austrii mają narzut rzędu 0,35–0,45 €/l.</li>
+        <li><b>💡 Krok 3 – Tani zjazd w Villach / Arnoldstein:</b> Zjedź 1–2 km z A2 na stację miejską <i>Jet</i> lub <i>Hofer</i> w Villach lub <i>Turmöl</i> w Arnoldstein. Zatankowany bak wystarczy na dojazd nad Adriatyk i powrót!</li>
+        <li><b>🇮🇹 Krok 4 – Wybrzeże Weneckie:</b> Na miejscu w Cavallino, Jesolo i Caorle tankuj na lokalnych stacjach samoobsługowych (<b>Self</b>), np. Eni, Beyfin.</li>
+      </ul>`,
+    sites: [
+      {
+        isEurocamp: true,
+        eurocampCode: 'IA022',
+        directVendor: 'Marina di Venezia Direct',
+        directFactor: 1.15,
+        name: 'Camping Marina di Venezia',
+        city: 'Punta Sabbioni / Cavallino-Treporti',
+        lat: 45.4328,
+        lon: 12.4332,
+        desc: 'Jeden z najbardziej luksusowych 5★ kempingów w Europie. Położony przy szerokiej piaszczystej plaży z kompleksem AquaMarina Park. Zaledwie 2 km od przystani Punta Sabbioni, skąd tramwaj wodny (vaporetto) płynie 35 min prosto pod Plac św. Marka w Wenecji!',
+        unit: 'Mobile Home Azure Lounge / Comfort (2-3 sypialnie)',
+        tag: '5★ Aquapark · 35 min do Wenecji',
+        color: '#096c88',
+        verdict: 'TOP 1 w Europie · Własna promenada handlowa · Bezstresowy rejs do Wenecji',
+        minEur: 125,
+        maxEur: 180,
+        extras: 'Sprzątanie: własne (0 zł) · opcjonalnie 50 €; klimatyzacja: w cenie; kaucja: 100 €; wstęp do aquaparku w cenie',
+        linen: '<b>Opcjonalnie:</b> wypożyczenie pościeli (ok. 13–16 €/os.) lub własne komplety z domu.',
+        deposit: '<b>100 €</b> kaucji zwrotnej przy zameldowaniu.',
+        seasonCurve: [80, 115, 145, 235, 290, 100],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalna (własna = 0 zł)', pts: -2 },
+          { type: 'bonus', text: 'Olbrzymi aquapark z podgrzewanymi basenami i falami', pts: +18 },
+          { type: 'bonus', text: 'Błyskawiczny rejs do Wenecji (Punta Sabbioni 2 km)', pts: +16 },
+          { type: 'bonus', text: 'Klimatyzacja wliczona w cenę domku', pts: +14 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/wlochy/adriatyk/camping-marina-di-venezia'
+      },
+      {
+        isEurocamp: true,
+        eurocampCode: 'IA015',
+        directVendor: 'Booking.com / Ca Savio Direct',
+        directFactor: 1.08,
+        name: 'Camping Ca Savio',
+        city: 'Cavallino-Treporti',
+        lat: 45.4520,
+        lon: 12.4645,
+        desc: 'Klasyczny, zielony kemping w naturalnym lesie piniowym tuż przy szerokiej, piaszczystej plaży z łagodnym zejściem do Adriatyku. Spokojna atmosfera, 2 kompleksy basenowe i tylko 4 km do Punta Sabbioni.',
+        unit: 'Mobile Home Azure / Classic (2 sypialnie)',
+        tag: 'Piaszczysta plaża · naturalny cień',
+        color: '#27ae60',
+        verdict: 'Super relacja ceny do jakości · Cień sosen · Świetna baza na Wenecję',
+        minEur: 100,
+        maxEur: 140,
+        extras: 'Klimatyzacja: w cenie; sprzątanie: własne (0 zł) lub 45 €; pościel: 12 €/os.; kaucja: 100 €',
+        linen: 'Możliwość wypożyczenia pościeli (12 €/os.) lub zabrania własnej.',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [65, 95, 120, 185, 230, 80],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalna (własna = 0 zł)', pts: -2 },
+          { type: 'bonus', text: 'Bardzo atrakcyjna cena wyjściowa za domek', pts: +14 },
+          { type: 'bonus', text: 'Bezpośrednie wyjście na szeroką plażę bez ulicy', pts: +14 },
+          { type: 'bonus', text: 'Klimatyzacja wliczona w cenę', pts: +12 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/wlochy/adriatyk/camping-ca-savio'
+      },
+      {
+        isEurocamp: true,
+        eurocampCode: 'IA012',
+        directVendor: 'Pra delle Torri Direct',
+        directFactor: 1.14,
+        name: 'Centro Vacanze Pra delle Torri',
+        city: 'Caorle / Duna Verde (~50 km od Wenecji)',
+        lat: 45.5786,
+        lon: 12.8122,
+        desc: 'Legendarny mega-resort rodzinny nad samym morzem. Imponujący park wodny 34 000 m² z wyspą piratów i zjeżdżalniami, Activity Park dla młodzieży, pole golfowe i piaszczysta plaża.',
+        unit: 'Mobile Home Azure Plus / Premium (3 sypialnie)',
+        tag: 'Mega Aquapark 34 000 m² · TOP Caorle',
+        color: '#d35400',
+        verdict: 'Najlepszy park wodny na północnym Adriatyku · Niezrównana infrastruktura sportowa',
+        minEur: 135,
+        maxEur: 195,
+        extras: 'Sprzątanie: w cenie domku; klimatyzacja: w cenie; kaucja: 100 €; wstęp do parku wodnego w cenie',
+        linen: 'Pościel dostępna w pakietach operatora lub własna z domu.',
+        deposit: '<b>100 €</b> (blokada na karcie).',
+        seasonCurve: [90, 130, 160, 250, 310, 110],
+        penalties: [
+          { type: 'penalty', text: 'Wyższa cena bazowa (od 135 €)', pts: -16 },
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'bonus', text: 'Bezkonkurencyjny park wodny 34 000 m² w cenie', pts: +18 },
+          { type: 'bonus', text: 'Klimatyzacja i sprzątanie końcowe w cenie', pts: +14 },
+          { type: 'bonus', text: 'Wzorowa strefa plażowa i sportowa', pts: +12 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/wlochy/adriatyk/camping-pra-delle-torri'
+      },
+      {
+        isEurocamp: true,
+        eurocampCode: 'IA038',
+        directVendor: 'Booking.com / San Francesco Caorle',
+        directFactor: 1.10,
+        name: 'Camping Village San Francesco',
+        city: 'Caorle (~55 km od Wenecji)',
+        lat: 45.5842,
+        lon: 12.8365,
+        desc: 'Pięciogwiazdkowy ośrodek wypoczynkowy w Caorle. Posiada aż 9 basenów, park wodny ze zjeżdżalniami, bogaty program animacji i bezpośrednie zejście na zadbaną plażę. Tylko 10 minut do historycznego centrum Caorle.',
+        unit: 'Mobile Home Comfort Plus / Azure (2 sypialnie)',
+        tag: 'Standard 5★ · 9 basenów',
+        color: '#8e44ad',
+        verdict: 'Wysoki standard 5★ · Dużo basenów · Blisko malowniczego miasteczka Caorle',
+        minEur: 120,
+        maxEur: 170,
+        extras: 'Klimatyzacja: w cenie; sprzątanie: w cenie; pościel: 13 €/os.; kaucja: 100 €',
+        linen: 'Komplety pościeli na recepcji lub bezpłatnie własne prześcieradła.',
+        deposit: '<b>100 €</b> kaucji zwrotnej.',
+        seasonCurve: [75, 110, 135, 220, 270, 95],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalna (własna = 0 zł)', pts: -2 },
+          { type: 'bonus', text: 'Standard 5★ i aż 9 basenów w cenie', pts: +14 },
+          { type: 'bonus', text: 'Klimatyzacja wliczona w stawkę domku', pts: +12 },
+          { type: 'bonus', text: 'Piękne, zabytkowe miasteczko Caorle tuż obok', pts: +10 }
+        ],
+        url: 'https://www.eurocamp.pl/nasze-campingi/wlochy/adriatyk/camping-villaggio-san-francesco'
+      },
+      {
+        isEurocamp: false,
+        eurocampCode: null,
+        directVendor: 'Booking.com / Isaholidays Direct',
+        directFactor: 1.0,
+        name: 'Isamar Holiday Village',
+        city: 'Isolaverde di Chioggia (~55 km od Wenecji)',
+        lat: 45.1762,
+        lon: 12.3218,
+        desc: 'Rozległa wioska wakacyjna położona na południowym skraju Laguny Weneckiej. Prywatna szeroka plaża, aquapark z 8 basenami, centrum jeździeckie i bliskość zabytkowej Chioggii, skąd odpływają bezpośrednie statki do Wenecji.',
+        unit: 'Mobile Home Giove / Comfort 4 os.',
+        tag: 'Prywatna plaża · Chioggia',
+        color: '#16a085',
+        verdict: 'Świetna baza na południe laguny · Spokojniejsza okolica · Blisko Małej Wenecji (Chioggia)',
+        minEur: 105,
+        maxEur: 150,
+        extras: 'Klimatyzacja: w cenie; sprzątanie: 50 € lub własne; pościel: 12 €/os.; kaucja: 100 €; parking w cenie',
+        linen: 'Możliwość wypożyczenia pościeli (12 €/os.) lub własna pościel.',
+        deposit: '<b>100 €</b> kaucji zwrotnej w gotówce.',
+        seasonCurve: [65, 100, 125, 195, 245, 85],
+        penalties: [
+          { type: 'penalty', text: 'Kaucja zwrotna 100 €', pts: -10 },
+          { type: 'penalty', text: 'Pościel opcjonalna', pts: -2 },
+          { type: 'bonus', text: 'Szeroka prywatna plaża ze strefami sportowymi', pts: +14 },
+          { type: 'bonus', text: 'Atrakcyjna cena za domek w szczycie czerwca', pts: +12 },
+          { type: 'bonus', text: 'Urokliwy klimat portowego miasteczka Chioggia', pts: +8 }
+        ],
+        url: 'https://www.villaggioisamar.com/en/'
+      }
+    ]
+  },
+};
