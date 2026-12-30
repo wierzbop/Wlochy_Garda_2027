@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+  <title>Dokumentacja Techniczna i Architektoniczna | Włochy 2027</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    :root {
+      --doc-ink: #123055;
+      --doc-muted: #557082;
+      --doc-brand: #096c88;
+      --doc-border: #dce7ed;
+      --doc-bg-card: #ffffff;
+      --doc-code-bg: #0f2438;
+    }
+    .doc-layout {
+      max-width: 1240px;
+      margin: 28px auto 70px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+    .doc-sidebar {
+      position: sticky;
+      top: 20px;
+      background: var(--doc-bg-card);
+      border: 1px solid var(--doc-border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(18, 48, 85, 0.05);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .doc-sidebar h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--doc-brand);
+    }
+    .doc-sidebar ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .doc-sidebar li {
+      margin-bottom: 6px;
+    }
+    .doc-sidebar a {
+      display: block;
+      color: #355269;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+    .doc-sidebar a:hover {
+      background: #eef6f9;
+      color: var(--doc-brand);
+    }
+    .doc-content {
+      min-width: 0;
+    }
+    .doc-section {
+      background: var(--doc-bg-card);
+      border: 1px solid var(--doc-border);
+      border-radius: 16px;
+      padding: 30px 34px;
+      margin-bottom: 24px;
+      box-shadow: 0 3px 12px rgba(18, 48, 85, 0.04);
+      line-height: 1.65;
+    }
+    .doc-section h2 {
+      margin: 0 0 16px;
+      font-size: 21px;
+      color: var(--doc-ink);
+      border-bottom: 2px solid #eef5f8;
+      padding-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .doc-section h3 {
+      margin: 22px 0 8px;
+      font-size: 16.5px;
+      color: var(--doc-brand);
+    }
+    .doc-section p, .doc-section li {
+      font-size: 14px;
+      color: #243e53;
+    }
+    .doc-code-block {
+      background: var(--doc-code-bg);
+      color: #e2f1fa;
+      padding: 16px 20px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: Consolas, 'Cascadia Code', monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      margin: 14px 0;
+    }
+    .doc-formula-box {
+      background: #f1faf5;
+      border-left: 4px solid #27ae60;
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: #0f3d23;
+      margin: 14px 0;
+    }
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin: 14px 0;
+    }
+    .doc-table th, .doc-table td {
+      padding: 10px 12px;
+      border: 1px solid var(--doc-border);
+      text-align: left;
+    }
+    .doc-table th {
+      background: #18425d;
+      color: #fff;
+      font-weight: 700;
+    }
+    .doc-table tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    .badge-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    @media (max-width: 960px) {
+      .doc-layout {
+        grid-template-columns: 1fr;
+      }
+      .doc-sidebar {
+        position: static;
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📚 Dokumentacja Architektoniczna i Techniczna</h1>
+    <p>Projekt: Włochy 2027 · Planer Wyjazdu, Porównywarka Ofert i Menedżer Rezerwacji</p>
+  </header>
+
+  <div class="region-nav">
+    <span class="region-label">🧭 Nawigacja po aplikacji:</span>
+    <a href="garda_kempingi_2027_1.html" class="region-link">🏞️ Jezioro Garda</a>
+    <a href="pisa.html" class="region-link">🏖️ Piza & Toskania (morze)</a>
+    <a href="venice.html" class="region-link">🎭 Wenecja & Riwiera (morze)</a>
+    <a href="rezerwacje.html" class="region-link" style="background:#1b6340;border-color:#2e9160">📋 Moje Rezerwacje</a>
+    <a href="metodologia_cen.html" class="region-link">ℹ️ Metodologia Cen</a>
+    <a href="dokumentacja.html" class="region-link active" style="margin-left:auto">📖 Dokumentacja</a>
+  </div>
+
+  <div class="doc-layout">
+    <!-- PŁYWAJĄCY SPIS TREŚCI -->
+    <aside class="doc-sidebar">
+      <h3>📑 Spis Rozdziałów</h3>
+      <ul>
+        <li><a href="#sec-overview">1. Założenia i profil wyjazdu</a></li>
+        <li><a href="#sec-arch">2. Architektura systemu i pliki</a></li>
+        <li><a href="#sec-pricing">3. Silnik wyceny i sezonowości</a></li>
+        <li><a href="#sec-scoring">4. Algorytm scoringu kempingów</a></li>
+        <li><a href="#sec-route">5. Logistyka trasy i Asystent ETA</a></li>
+        <li><a href="#sec-bookings">6. Menedżer rezerwacji</a></li>
+        <li><a href="#sec-isolation">7. Izolacja danych (localStorage)</a></li>
+        <li><a href="#sec-testing">8. Procedura testowania linków</a></li>
+        <li><a href="#sec-cicd">9. CI/CD i monitoring NBP</a></li>
+        <li><a href="#sec-deploy">10. Hosting i wdrożenie SWA</a></li>
+      </ul>
+    </aside>
+
+    <!-- GŁÓWNA TREŚĆ DOKUMENTACJI -->
+    <main class="doc-content">
+      
+      <!-- 1. ZAŁOŻENIA I PROFIL WYJAZDU -->
+      <section class="doc-section" id="sec-overview">
+        <h2>1. Założenia Biznesowe i Profil Wyjazdu</h2>
+        <p>Aplikacja służy jako kompleksowe narzędzie analityczne, decyzyjne i operacyjne dla wyjazdu wakacyjnego do Włoch w terminie <b>18.06 – 04.07.2027 r.</b></p>
+        <table class="doc-table">
+          <tr>
+            <th style="width:30%">Parametr</th>
+            <th>Wartość docelowa</th>
+          </tr>
+          <tr>
+            <td><b>Uczestnicy</b></td>
+            <td>2 zaprzyjaźnione rodziny, łącznie 8 osób (4 dorosłych + 4 dzieci).</td>
+          </tr>
+          <tr>
+            <td><b>Pojazdy</b></td>
+            <td>2 samochody osobowe (trasa z Piastowa / Pruszkowa, węzeł A2/S2/A1).</td>
+          </tr>
+          <tr>
+            <td><b>Zakwaterowanie</b></td>
+            <td>2 niezależne domki holenderskie (mobile home) 2- lub 3-sypialniowe z klimatyzacją i tarasem.</td>
+          </tr>
+          <tr>
+            <td><b>Warianty trasy</b></td>
+            <td>
+              <b>Trasa A (2 etapy):</b> Garda (6 nocy) ➔ przełęcz Cisa / A15 (~275 km) ➔ Piza & Toskania (8 nocy).<br>
+              <b>Trasa B (2 etapy):</b> Wenecja / Cavallino (6 nocy) ➔ A13/A1 (~320 km) ➔ Piza & Toskania (8 nocy).<br>
+              <b>Pobyt 1-etapowy:</b> Pełne 10–14 nocy stacjonarnie na jednym kempingu.
+            </td>
+          </tr>
+          <tr>
+            <td><b>Harmonogram tranzytu</b></td>
+            <td>
+              Start: Piątek 18.06.2027 o 21:30 z Piastowa.<br>
+              Przyjazd do Włoch: Sobota 19.06.2027 w oknie 12:00–14:00 (omijanie porannych korków, rejestracja na recepcji, obiad, wejście do domku o 15:00).<br>
+              Powrót: Wyjazd z Pizy w sobotę wieczorem (18:30–19:30), przyjazd do Polski w niedzielę 04.07 przed południem.
+            </td>
+          </tr>
+        </table>
+      </section>
+
+      <!-- 2. ARCHITEKTURA SYSTEMU -->
+      <section class="doc-section" id="sec-arch">
+        <h2>2. Architektura Systemu i Struktura Plików</h2>
+        <p>Aplikacja zrealizowana jest w architekturze <b>Jamstack / Multi-Page Application (MPA)</b> przy użyciu czystych technologii Vanilla JavaScript (ES6+), HTML5 i nowoczesnego CSS3 bez narzutu frameworków czy bundlerów.</p>
+        <div class="doc-code-block">├── index.html                   # Entry point z natychmiastowym przekierowaniem
+├── garda_kempingi_2027_1.html   # Widok regionu: Jezioro Garda
+├── pisa.html                    # Widok regionu: Piza & Wybrzeże Toskanii
+├── venice.html                  # Widok regionu: Wenecja & Riwiera Adriatyku
+├── sardynia.html                # Widok regionu: Sardynia (opcja zawieszona)
+├── rezerwacje.html              # Menedżer rzeczywistych rezerwacji i kosztów
+├── metodologia_cen.html         # Raport metodologiczny, benchmarki i status NBP
+├── dokumentacja.html            # Niniejsza pełna dokumentacja techniczna
+├── staticwebapp.config.json     # Nagłówki bezpieczeństwa i routing Azure SWA
+├── css/
+│   └── style.css                # Wspólny arkusz stylów, komponenty i responsywność
+├── js/
+│   ├── data.js                  # Model danych kempingów, parametrów tras i opłat
+│   ├── app.js                   # Główny silnik aplikacji, filtry, Leaflet, modal wizard
+│   └── bookings.js              # Silnik formularza i kalkulatora rezerwacji
+├── data/
+│   ├── live_prices.json         # Dzienny snapshot cenowy i kursu EUR/PLN
+│   └── prices_history.json      # Bezterminowe archiwum notowań kursów
+├── scripts/
+│   ├── fetch_prices.js          # Skrypt Node.js odpytujący API NBP
+│   ├── test_links.py            # Tester linków w Pythonie (SSPI, Soft-404, UTF-8)
+│   ├── test_links.sh            # Tester linków w Bashu (cURL, trap Ctrl+C)
+│   └── test_links.ps1           # Tester linków w PowerShell (-UseDefaultCredentials)
+└── .github/workflows/
+    ├── update_prices.yml        # Aktualizacja kursów NBP w dni robocze (11:30 UTC / po publikacji)
+    └── link_health_check.yml    # Cotygodniowy health-check linków kempingów (poniedziałki 06:00 UTC)</div>
+      </section>
+
+      <!-- 3. SILNIK WYCENY -->
+      <section class="doc-section" id="sec-pricing">
+        <h2>3. Silnik Wyceny, Standardy Eurocamp i Model Sezonowości</h2>
+        <p>Wszystkie koszty w aplikacji wyliczane są dynamicznie w funkcji <code>calcPrices()</code> w czasie rzeczywistym:</p>
+        <div class="doc-formula-box">Cena 1 doby (€) = Stawka bazowa (€) × Mnożnik standardu × Średni ważony mnożnik sezonu
+Koszt pobytu (€) = Cena 1 doby (€) × Liczba nocy
+Koszt pobytu (zł) = Koszt pobytu (€) × Oficjalny kurs średni EUR/PLN (NBP)</div>
+
+        <h3>Standardy domków Eurocamp (Tiering):</h3>
+        <ul>
+          <li><b>Classic (0.88x / -12%):</b> wariant ekonomiczny, kompaktowe wnętrze, łóżka 140×190 cm.</li>
+          <li><b>Comfort ⭐ (0.94x / -6% – Rekomendowany wybór):</b> 2 sypialnie, klimatyzacja w cenie, pełnowymiarowa lodówka z zamrażarką, zadaszony drewniany taras (optymalna relacja ceny do wygody).</li>
+          <li><b>Azure Lounge (1.00x – Benchmark):</b> nowoczesne przeszklenia, łóżko 160×200 cm, duży taras Lounge z sofą narożną.</li>
+          <li><b>Premium (1.25x / +25%):</b> zmywarka do naczyń, ekspres Nespresso, grill, strefa wypoczynkowa premium.</li>
+        </ul>
+
+        <h3>Krzywa sezonowości turnusów (getStageDatesAndSeason):</h3>
+        <ul>
+          <li>Doby <b>do 25 czerwca:</b> mnożnik <code>1.00</code> (niski/średni sezon).</li>
+          <li>Doby <b>26–30 czerwca:</b> mnożnik <code>1.18</code> (+18% – start wakacji szkolnych w Niemczech i Holandii).</li>
+          <li>Doby <b>lipcowe:</b> mnożnik <code>1.45</code> (+45% – pełny szczyt sezonu letniego nad morzem).</li>
+        </ul>
+        <p>Aplikacja wylicza średnią ważoną z każdej doby pobytu (funkcja <code>getStageDatesAndSeason</code>), dzięki czemu w Etapie 2 (Piza) koszty precyzyjnie uwzględniają przesunięcie kalendarzowe.</p>
+
+        <h3>Dlaczego Eurocamp jest tańszy o 8–15% od Booking.com?</h3>
+        <p>Eurocamp dzierżawi wieloletnie sektory parceli (allotment) bezpośrednio od właścicieli kurortów i stawia własną flotę domków, eliminując prowizje pośredników OTA (15–20%). Oficjalna przedsprzedaż na sezon 2027 rusza <b>jesienią 2026 roku</b> z rabatami Early Booking do 25%.</p>
+      </section>
+
+      <!-- 4. ALGORYTM SCORINGU -->
+      <section class="doc-section" id="sec-scoring">
+        <h2>4. Algorytm Scoringu Opłacalności Kempingów</h2>
+        <p>Każdy kemping w zakładce <i>Ranking opłacalności</i> startuje z pulą <b>100 punktów</b>. Algorytm nagradza brak ukrytych kosztów i infrastrukturę, a karze dopłaty obligowane:</p>
+        <table class="doc-table">
+          <tr>
+            <th>Kategoria</th>
+            <th>Punkty</th>
+            <th>Uzasadnienie</th>
+          </tr>
+          <tr>
+            <td><b>Narzucane sprzątanie końcowe</b></td>
+            <td><span class="badge-pill" style="background:#fee2e2;color:#991b1b">-25 pkt</span></td>
+            <td>Bezwzględny koszt 50–60 € / domek (np. 100 € za 2 domki na kempingu Campeggio del Garda).</td>
+          </tr>
+          <tr>
+            <td><b>Kaucja zwrotna</b></td>
+            <td><span class="badge-pill" style="background:#fee2e2;color:#991b1b">-10 pkt</span></td>
+            <td>Zamrożenie 100–150 € w gotówce na czas wyjazdu.</td>
+          </tr>
+          <tr>
+            <td><b>Płatna pościel</b></td>
+            <td><span class="badge-pill" style="background:#fee2e2;color:#991b1b">-2 pkt</span></td>
+            <td>Niewielka waga kary – rodziny zabierają własne poszewki i prześcieradła z domu (0 zł).</td>
+          </tr>
+          <tr>
+            <td><b>Klimatyzacja w cenie</b></td>
+            <td><span class="badge-pill" style="background:#dcfce7;color:#166534">+12 do +18 pkt</span></td>
+            <td>Kluczowy komfort w upałach bez konieczności dokupowania kart z godzinami chłodzenia.</td>
+          </tr>
+          <tr>
+            <td><b>Kompleks basenów / aquapark</b></td>
+            <td><span class="badge-pill" style="background:#dcfce7;color:#166534">+14 do +18 pkt</span></td>
+            <td>Własne laguny z miękkim dnem dla dzieci w cenie pobytu (np. Hu Park Albatros, Pra delle Torri).</td>
+          </tr>
+          <tr>
+            <td><b>Dostęp do plaży / promenady</b></td>
+            <td><span class="badge-pill" style="background:#dcfce7;color:#166534">+8 do +16 pkt</span></td>
+            <td>Bezpośrednie wyjście nad morze lub jezioro bez przekraczania ruchliwej drogi.</td>
+          </tr>
+        </table>
+      </section>
+
+      <!-- 5. LOGISTYKA TRASY I ASYSTENT ETA -->
+      <section class="doc-section" id="sec-route">
+        <h2>5. Logistyka Trasy, Asystent ETA i Poradnik Paliwowy</h2>
+        <p>Moduł kalkulatora trasy analizuje czas przejazdu i koszty podróży dla całej 2-etapowej pętli (~3 070 – 3 115 km):</p>
+        <ul>
+          <li><b>Asystent ETA:</b> klasyfikuje godzinę przyjazdu do Włoch (rekomendowane okno 12:00–14:00, szczyt wymiany turnusów 10:00–14:00 na autostradzie, cisza nocna od 23:00 z zamykaniem szlabanów dla pojazdów).</li>
+          <li><b>Opłaty drogowe:</b> czeska e-winieta (270 CZK / ~48 zł), austriacka e-winieta (11,50 € / ~50 zł), bramki we Włoszech A23/A4/A15/A11 (~480–520 zł w obie strony na auto).</li>
+          <li><b>Zasady taniego tankowania:</b>
+            <ol>
+              <li>Tankowanie do pełna na A1 MOP Mszana / Gorzyczki przed samą granicą polsko-czeską.</li>
+              <li>Bezwzględny brak tankowania w Czechach (odcinek tranzytowy to tylko 215 km).</li>
+              <li>Omijanie stacji autostradowych przy A2 w Austrii (narzut 0,35–0,45 €/l). Zjazd 1–2 km z autostrady w Villach lub Arnoldstein na stacje miejskie (Jet, Hofer, Turmöl).</li>
+              <li>We Włoszech tankowanie wyłącznie na stanowiskach <b>Self</b> (dystrybutory <i>Servito</i> z obsługą doliczają do +0,30 € na litrze).</li>
+            </ol>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 6. MODUŁ REZERWACJI -->
+      <section class="doc-section" id="sec-bookings">
+        <h2>6. Menedżer Rzeczywistych Rezerwacji (`rezerwacje.html`)</h2>
+        <p>Dedykowany moduł pozwalający zarządzać potwierdzonymi rezerwacjami dla 2 rodzin i 8 osób:</p>
+        <ul>
+          <li><b>Elastyczność walutowa:</b> Wprowadzanie cen w EUR lub PLN z natychmiastowym przeliczaniem po kursie NBP.</li>
+          <li><b>Dwukierunkowa synchronizacja dat:</b> Zmiana dat check-in / check-out wylicza liczbę nocy i odwrotnie (funkcje <code>syncNightsFromDates</code>, <code>syncDatesFromNights</code>).</li>
+          <li><b>Adaptacyjny licznik dopłat (<code>#due-countdown-box</code>):</b> Bada różnicę dni do uregulowania reszty kwoty:
+            <span class="badge-pill" style="background:#fee2e2;color:#991b1b">≤ 7 dni lub po terminie</span>,
+            <span class="badge-pill" style="background:#fefce8;color:#854d0e">≤ 30 dni (ostrzeżenie)</span>,
+            <span class="badge-pill" style="background:#dcfce7;color:#166534">100% opłacone</span>.
+          </li>
+          <li><b>Priorytet 1 rodziny:</b> Główny kafelek finansowy prezentuje koszt przypadający dokładnie na 1 rodzinę (1 domek + 1 auto) oraz stawkę per capita.</li>
+          <li><b>Generator raportu na WhatsApp:</b> Kopiuje gotowe podsumowanie ze statusem zaliczek i terminami dopłat do schowka systemowego.</li>
+        </ul>
+      </section>
+
+      <!-- 7. IZOLACJA DANYCH I LOCALSTORAGE -->
+      <section class="doc-section" id="sec-isolation">
+        <h2>7. Izolacja Danych i Model Wielodostępności (`localStorage`)</h2>
+        <p>Aplikacja działa w modelu <b>Local-First / Zero-Backend</b>, co zapewnia pełną autonomię każdemu uczestnikowi wyjazdu bez konieczności zakładania kont:</p>
+        <ul>
+          <li><b>Dlaczego Jan nie widzi danych Tomka ani Pawła?</b> Każda przeglądarka tworzy odizolowaną piaskownicę pamięci <code>localStorage</code> powiązaną z danym urządzeniem zgodnie z zasadą <i>Same-Origin Policy</i>. Parametry zapisują się wyłącznie na telefonie lub laptopie konkretnej osoby.</li>
+          <li><b>Brak centralnej bazy danych:</b> Serwer serwuje statyczne pliki i nie ma dostępu do danych wpisywanych w formularzach.</li>
+          <li><b>Scenariusze współdzielenia:</b> Dane mogą się nałożyć jedynie, gdy dwie osoby korzystają z tej samej przeglądarki na tym samym profilu fizycznego komputera.</li>
+          <li><b>Tryb incognito:</b> Zamknięcie okna prywatnego kasuje pamięć podręczną, dlatego zaleca się pracę w standardowym oknie.</li>
+        </ul>
+        <table class="doc-table">
+          <tr>
+            <th>Klucz localStorage</th>
+            <th>Typ</th>
+            <th>Przeznaczenie</th>
+          </tr>
+          <tr>
+            <td><code>trip_actual_bookings_data</code></td>
+            <td>JSON</td>
+            <td>Potwierdzone dane rezerwacji: kempingi, daty, vouchery, koszty, zaliczki i dopłaty.</td>
+          </tr>
+          <tr>
+            <td><code>trip_wizard_completed</code></td>
+            <td>boolean</td>
+            <td>Oznacza, czy użytkownik ukończył wstępny kreator wyjazdu (Onboarding Wizard).</td>
+          </tr>
+          <tr>
+            <td><code>trip_multi_stage_enabled</code></td>
+            <td>boolean</td>
+            <td><code>true</code> = wyjazd 2-etapowy, <code>false</code> = pobyt stacjonarny.</td>
+          </tr>
+          <tr>
+            <td><code>trip_total_vacation_nights</code></td>
+            <td>number</td>
+            <td>Łączny czas trwania urlopu we Włoszech (10–14 nocy).</td>
+          </tr>
+          <tr>
+            <td><code>trip_route_plan</code></td>
+            <td>string</td>
+            <td>Wybrana pętla objazdowa: <code>'garda_pisa'</code> lub <code>'venice_pisa'</code>.</td>
+          </tr>
+          <tr>
+            <td><code>trip_stage1_nights</code> / <code>stage2_nights</code></td>
+            <td>number</td>
+            <td>Podział nocy między pierwszym a drugim etapem podróży.</td>
+          </tr>
+          <tr>
+            <td><code>eurocamp_tier</code></td>
+            <td>string</td>
+            <td>Wybrany standard domku: <code>'classic'</code>, <code>'comfort'</code>, <code>'azure'</code>, <code>'premium'</code>.</td>
+          </tr>
+          <tr>
+            <td><code>nbp_eur_rate</code></td>
+            <td>number</td>
+            <td>Ostatnio pobrany kurs średni EUR/PLN z API NBP (Single Source of Truth).</td>
+          </tr>
+        </table>
+      </section>
+
+      <!-- 8. PROCEDURA TESTOWANIA LINKÓW -->
+      <section class="doc-section" id="sec-testing">
+        <h2>8. Procedura Testowania i Walidacji Linków Rezerwacyjnych</h2>
+        <p>W folderze <code>scripts/</code> zaimplementowano zestaw testerów sprawdzających dostępność 15 aktywnych kempingów (Garda, Toskania, Wenecja):</p>
+        <ul>
+          <li><b>`test_links.py` (Python 3):</b>
+            <ul>
+              <li>Wykrywa firmowe proxy <code>http://proxysg.corp.plusnet:80</code> i przekazuje zapytania do systemowego <code>curl</code> z flagami <code>--proxy-anyauth -U :</code> (Windows SSPI / Kerberos / NTLM konta domenowego bez pytania o hasło).</li>
+              <li>Stosuje bezpieczne dekodowanie bajtów w UTF-8 (<code>errors='replace'</code>), eliminując błąd <code>UnicodeDecodeError (CP-1250)</code> na Windowsie.</li>
+              <li>Bada tag <code>&lt;title&gt;</code> oraz bazę fraz błędu w 3 językach (PL, EN, IT), wykrywając tzw. <i>Soft-404</i>.</li>
+              <li>Czysto przechwytuje przerwanie <code>Ctrl+C</code> (kod wyjścia 130).</li>
+            </ul>
+          </li>
+          <li><b>`test_links.sh` (Bash / cURL):</b> Lekki skrypt dla powłoki Git Bash z obsługą <code>trap INT</code>.</li>
+          <li><b>`test_links.ps1` (PowerShell):</b> Natywne zapytania z flagą <code>-UseDefaultCredentials</code>.</li>
+        </ul>
+      </section>
+
+      <!-- 9. CI/CD I NBP -->
+      <section class="doc-section" id="sec-cicd">
+        <h2>9. Architektura CI/CD i Monitoring Kursów NBP</h2>
+        <p>Automatyzacja procesów w chmurze oparta jest na dwóch procesach GitHub Actions:</p>
+        <ul>
+          <li><b>`update_prices.yml` (pon–pt, 11:30 UTC):</b>
+            Uruchamia się tuż po publikacji nowej Tabeli A przez Narodowy Bank Polski (11:45–12:15 czasu polskiego). Środowisko działa na <b>Node.js 24</b>. Skrypt <code>scripts/fetch_prices.js</code> pobiera aktualny kurs EUR/PLN, wylicza delty i wykonuje commit do repozytorium.
+          </li>
+          <li><b>`link_health_check.yml` (poniedziałki, 06:00 UTC):</b>
+            Automatycznie uruchamia <code>scripts/test_links.py</code> w celu sprawdzenia, czy żaden touroperator ani kemping nie zmienił struktury adresów URL.
+          </li>
+        </ul>
+
+        <h3>Zarządzanie przez GitHub CLI (`gh`):</h3>
+        <div class="doc-code-block"># Ręczne wywołanie aktualizacji NBP:
+gh workflow run update_prices.yml --ref main
+
+# Ręczne wywołanie testu linków:
+gh workflow run link_health_check.yml --ref main
+
+# Podgląd ostatnich uruchomień:
+gh run list --workflow=update_prices.yml
+
+# Szczegóły zadania i logi na żywo:
+gh run view &lt;RUN_ID&gt; --log</div>
+      </section>
+
+      <!-- 10. WDROŻENIE SWA -->
+      <section class="doc-section" id="sec-deploy">
+        <h2>10. Hosting i Wdrożenie Produkcyjne (Azure Static Web Apps)</h2>
+        <p>Aplikacja w 100% kwalifikuje się do bezpłatnego planu <b>Azure Static Web Apps (Free Tier)</b> oraz GitHub Pages:</p>
+        <ul>
+          <li><b>Plik konfiguracji:</b> <code>staticwebapp.config.json</code> definiuje nagłówki bezpieczeństwa (<code>nosniff</code>, <code>SAMEORIGIN</code>, <code>HSTS</code>) oraz regułę routingu fallback do <code>index.html</code>.</li>
+          <li><b>Uprawnienia bota GitHuba:</b> Aby bot NBP mógł zapisywać aktualizacje w repozytorium, w zakładce <i>Settings ➔ Actions ➔ General ➔ Workflow permissions</i> należy wybrać <b>Read and write permissions</b>.</li>
+        </ul>
+      </section>
+
+    </main>
+  </div>
+</body>
+</html>
