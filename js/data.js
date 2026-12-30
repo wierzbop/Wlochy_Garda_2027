@@ -170,7 +170,7 @@ const REGIONS_DATA = {
           { type: 'bonus', text: 'Klimatyzacja BEZPŁATNA i wliczona w stawkę', pts: +18 },
           { type: 'bonus', text: 'Standard 5-gwiazdkowy i lokalizacja pod Sirmione', pts: +14 }
         ],
-        url: 'https://www.campingsanfrancesco.com/en/mobile-homes-lake-garda'
+        url: 'https://www.campingsanfrancesco.com/en/'
       },
       {
         isEurocamp: false,
@@ -262,7 +262,7 @@ const REGIONS_DATA = {
           { type: 'bonus', text: 'Bezpłatny bus plażowy co 15 minut spod recepcji', pts: +8 },
           { type: 'bonus', text: 'Tylko 18 km od Piazza dei Miracoli (Piza)', pts: +10 }
         ],
-        url: 'https://www.campingparadiso.it/en/'
+        url: 'https://campeggioparadisoviareggio.com/'
       },
       {
         isEurocamp: false,
@@ -291,7 +291,7 @@ const REGIONS_DATA = {
           { type: 'bonus', text: 'Klimatyzacja wliczona w cenę domku', pts: +12 },
           { type: 'bonus', text: 'Kameralna plaża i cień wiekowych sosen', pts: +8 }
         ],
-        url: 'https://www.campingstmichael.it/'
+        url: 'https://www.campingstmichael.eu/'
       },
       {
         isEurocamp: false,
@@ -349,7 +349,7 @@ const REGIONS_DATA = {
           { type: 'bonus', text: 'Znakomita, piaszczysta plaża z bardzo płytką wodą przy brzegu', pts: +12 },
           { type: 'bonus', text: 'Elegancka promenada z kawiarniami i lodziarniami', pts: +8 }
         ],
-        url: 'https://www.campingversilia.it/'
+        url: 'https://www.campingversiliamare.it/'
       },
       {
         isEurocamp: true,
@@ -378,7 +378,7 @@ const REGIONS_DATA = {
           { type: 'bonus', text: 'Klimatyzacja i sprzątanie końcowe w cenie', pts: +14 },
           { type: 'bonus', text: 'Dziewicza plaża Parku Naturalnego Rimigliano', pts: +10 }
         ],
-        url: 'https://www.eurocamp.pl/nasze-campingi/wlochy/toskania/camping-hu-park-albatros-village'
+        url: 'https://www.eurocamp.pl/nasze-campingi/wlochy/toskania-i-elba/camping-hu-park-albatros-village'
       }
     ]
   },
@@ -461,7 +461,7 @@ const REGIONS_DATA = {
           { type: 'bonus', text: 'Klimatyzacja wliczona w cenę', pts: +12 },
           { type: 'bonus', text: 'Kilka piaszczystych zatoczek wokół kempingu', pts: +12 }
         ],
-        url: 'https://www.baiaholiday.com/en/camping-village/centro-vacanze-isuledda/'
+        url: 'https://www.baiaholiday.com/en/destinations/lake-garda/concept-village-piccola-gardiola/'
       },
       {
         isEurocamp: true,

@@ -91,7 +91,7 @@ Aplikacja wylicza średni ważony mnożnik i odpowiednio koryguje stawki, inform
 Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor` (zazwyczaj +8% do +15%) i w czasie rzeczywistym kalkuluje:
 - Rynkowy koszt rezerwacji bezpośredniej przez Booking.com lub recepcję resortu.
 - Szacowaną kwotę oszczędności przy wczesnej rezerwacji u touroperatora na 1 domek oraz łącznie na 2 domki (8 osób).
-- **Dynamiczne Linki Rezerwacyjne:** Funkcja `getDynamicBookingUrl(s, nights)` w czasie rzeczywistym dokleja do oficjalnych adresów Eurocamp.pl (ze zweryfikowanym prefiksem ścieżki `/nasze-campingi/`) parametry `arrivalDate=YYYY-MM-DD`, `departureDate=YYYY-MM-DD` oraz `duration=N` wyliczone dla danego etapu trasy (oraz `checkin`/`checkout` dla obiektów z Booking.com).
+- **Stabilne Linki Rezerwacyjne:** Funkcja `getDynamicBookingUrl(s, nights)` kieruje bezpośrednio na zweryfikowane adresy Eurocamp.pl z poprawnymi prefiksami regionalnymi (np. `/toskania-i-elba/`), zabezpieczając użytkownika przed błędem 404 powodowanym przez zapytania o nieotwarty jeszcze sezon 2027.
 - **Higiena Interfejsu Zakładek:** Pasek kontrolny `.control-bar` (wybór nocy, standardu i kurs waluty) jest aktywny wyłącznie w widoku `tab-map` – przy przełączaniu na tabelę, ranking, trendy czy trasę jest ukrywany, zapewniając czytelny widok.
 
 ### F. Interaktywna Mapa (Leaflet.js)
@@ -136,6 +136,20 @@ Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor
 - **Eksport i komunikacja:** Przycisk *„📲 Kopiuj podsumowanie na WhatsApp”* generujący sformatowaną wiadomość tekstową ze szczegółami obu etapów i kosztami do wysłania drugiej rodzinie.
 - **Autozapis stanu:** Pełna serializacja formularza w `localStorage.getItem('trip_actual_bookings_data')`.
 - **Odporność UI:** Pola cenowe zdefiniowane w klasie `.price-input-group` z `min-width: 0` eliminują ryzyko nakładania się selektora walut na sąsiednie kolumny siatki; linki nawigacyjne i pigułki etapów mają jawnie zdefiniowane style `:link` i `:visited`, co zapobiega zlewaniu się tekstu z ciemnym tłem paska nawigacji.
+
+### K. Architektura i Procedura Testowania Linków Rezerwacyjnych
+W katalogu `scripts/` znajdują się skrypty automatycznej walidacji linków z `js/data.js`:
+1. **`test_links.py` (Python 3):**
+   - **Technologia:** Python 3 (urllib + cURL SSPI fallback).
+   - **Autoryzacja korporacyjna:** Wykrywa firmowe ProxySG (`http://proxysg.corp.plusnet:80`) i automatycznie deleguje zapytania do systemowego cURL z flagami `--proxy-anyauth -U :` (Windows SSPI / Kerberos / NTLM zalogowanego użytkownika domenowego bez podawania hasła).
+   - **Kodowanie:** Bezpieczny odczyt UTF-8 z `errors='replace'`, eliminujący wyjątek `UnicodeDecodeError (CP-1250)`.
+   - **Detekcja Soft-404:** Nie ogranicza się do statusów HTTP 200–399. Bada tag `<title>` oraz obecność fraz błędu w 3 językach (*„Strona nie istnieje”*, *„Page not found”*, *„Pagina non trovata”*, *„Błąd 404”*).
+   - **Czyste przerwanie (Ctrl+C):** Przechwytuje `KeyboardInterrupt`, wypisuje podsumowanie i natychmiast zwalnia konsolę.
+   - **Zakres:** Testuje 15 aktywnych kempingów (Garda, Piza, Wenecja) z pominięciem zawieszonego regionu Sardynii.
+2. **`test_links.sh` (Bash / cURL):**
+   - Używa natywnego cURL z Git Bash z flagą `trap ... INT` dla natychmiastowego przerwania pętli klawiszem Ctrl+C oraz ekstrakcją tytułu strony.
+3. **`test_links.ps1` (PowerShell):**
+   - Używa `Invoke-WebRequest -UseDefaultCredentials -Proxy $proxyUrl`.
 
 ---
 

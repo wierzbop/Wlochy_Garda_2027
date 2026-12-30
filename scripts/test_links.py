@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""
+Skrypt do automatycznej walidacji linków kempingów z js/data.js.
+Sprawdza kody odpowiedzi HTTP oraz szuka fraz błędów (np. 404, 'Strona nie istnieje').
+Działa na czystym Pythonie 3 bez instalowania zewnętrznych bibliotek.
+"""
+
+import os
+import re
+import sys
+import urllib.request
+import urllib.error
+import subprocess
+import shutil
+import ssl
+
+DATA_FILE = os.path.join(os.path.dirname(__file__), '..', 'js', 'data.js')
+USER_AGENT = (
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+    'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+)
+ERROR_PHRASES = (
+    'strona nie istnieje',
+    'nie znaleziono strony',
+    'przepraszamy, nie znaleziono',
+    'brak oferty',
+    'błąd 404',
+    'page not found',
+    '404 not found',
+    'pagina non trovata',
+    'errore 404',
+    'nothing found',
+    'oops! that page can’t be found'
+)
+CORP_PROXY = 'http://proxysg.corp.plusnet:80'
+
+def get_configured_opener():
+    """Konfiguruje urllib z obsługą proxy (z env lub firmowego ProxySG) oraz certyfikatów."""
+    proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy') or \
+            os.environ.get('HTTP_PROXY') or os.environ.get('http_proxy')
+    
+    # Jeśli brak w zmiennych środowiskowych, a jesteśmy na maszynie firmowej
+    if not proxy and ('corp.plusnet' in os.environ.get('USERDNSDOMAIN', '').lower() or
+                      os.path.exists('d:/OneDrive - Grupa Polsat Plus')):
+        proxy = CORP_PROXY
+
+    handlers = []
+    if proxy:
+        handlers.append(urllib.request.ProxyHandler({'http': proxy, 'https': proxy}))
+
+    # Kontekst SSL odporny na inspekcję SSL bramy proxy
+    ctx = ssl.create_default_context()
+    try:
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        handlers.append(urllib.request.HTTPSHandler(context=ctx))
+    except Exception:
+        pass
+
+    return urllib.request.build_opener(*handlers), proxy
+
+OPENER, ACTIVE_PROXY = get_configured_opener()
+
+def extract_sites(file_path):
+    with open(file_path, 'r', encoding='utf-8') as f:
+        lines = f.readlines()
+
+    sites = []
+    current_name = None
+    current_is_eurocamp = False
+    current_region = None
+
+    for line in lines:
+        line_clean = line.strip()
+        m_reg = re.match(r"^\s*([a-zA-Z0-9_]+):\s*\{", line)
+        if m_reg:
+            current_region = m_reg.group(1)
+
+        # Pomijamy zawieszony region Sardynii
+        if current_region == 'sardinia':
+            continue
+
+        m_euro = re.search(r"isEurocamp:\s*(true|false)", line_clean)
+        if m_euro:
+            current_is_eurocamp = (m_euro.group(1) == 'true')
+
+        m_name = re.search(r"name:\s*'([^']+)'", line_clean)
+        if m_name and not line_clean.startswith('//'):
+            name = m_name.group(1)
+            if not name.startswith('Transfer') and not name.startswith('Powrót'):
+                current_name = name
+
+        m_url = re.search(r"url:\s*'([^']+)'", line_clean)
+        if m_url and current_name:
+            if '/sardynia/' not in m_url.group(1):
+                sites.append({
+                'name': current_name,
+                'is_eurocamp': current_is_eurocamp,
+                'url': m_url.group(1)
+            })
+            current_name = None
+            current_is_eurocamp = False
+
+    return sites
+
+def check_url_sspi(url, proxy_url):
+    """Wykonuje zapytanie przez systemowy curl z Windows SSPI, bezpiecznym UTF-8 i detekcją Soft-404."""
+    curl_bin = shutil.which('curl') or 'curl'
+    cmd = [
+        curl_bin, '-k', '-s', '-L', '-m', '15',
+        '--proxy-anyauth', '-U', ':',
+        '-x', proxy_url,
+        '-A', USER_AGENT,
+        '-w', '\n%{http_code}',
+        url
+    ]
+    try:
+        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=18)
+        raw_output = res.stdout.decode('utf-8', errors='replace').strip()
+        if not raw_output:
+            return False, 0, 'Brak odpowiedzi (pusty bufor sieciowy)', ''
+
+        lines = raw_output.split('\n')
+        http_code = int(lines[-1]) if lines and lines[-1].isdigit() else 0
+        body = '\n'.join(lines[:-1])
+        body_lower = body.lower()
+
+        # Ekstrakcja tytułu strony <title>
+        title_match = re.search(r'<title[^>]*>(.*?)</title>', body, re.IGNORECASE | re.DOTALL)
+        page_title = title_match.group(1).strip() if title_match else ''
+        page_title = re.sub(r'\s+', ' ', page_title)[:60]
+
+        # Detekcja błędu Soft-404 w treści lub w tytule
+        title_lower = page_title.lower()
+        for phrase in ERROR_PHRASES:
+            if phrase in title_lower or phrase in body_lower:
+                return False, http_code, f'Soft 404 (wykryto frazę: "{phrase}")', page_title
+
+        if http_code >= 200 and http_code < 400:
+            return True, http_code, 'OK (treść i nagłówek poprawne)', page_title
+        return False, http_code, f'Błąd serwera HTTP {http_code}', page_title
+
+    except subprocess.TimeoutExpired:
+        return False, 0, 'Timeout (serwer nie odpowiedział w 15s)', ''
+    except KeyboardInterrupt:
+        raise
+    except Exception as err:
+        return False, 0, f'Błąd cURL SSPI: {err}', ''
+
+def check_url(url):
+    req = urllib.request.Request(
+        url,
+        headers={
+            'User-Agent': USER_AGENT,
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'pl-PL,pl;q=0.9,en-US;q=0.8,en;q=0.7',
+        }
+    )
+    # Jeśli mamy aktywne firmowe proxy ProxySG, używamy od razu autoryzacji domenowej Windows SSPI
+    if ACTIVE_PROXY and 'proxysg' in ACTIVE_PROXY:
+        return check_url_sspi(url, ACTIVE_PROXY)
+
+    try:
+        with OPENER.open(req, timeout=14) as response:
+            code = response.getcode()
+            content_sample = response.read(60000).decode('utf-8', errors='ignore').lower()
+            for phrase in ERROR_PHRASES:
+                if phrase in content_sample:
+                    return False, code, f'Soft 404 ("{phrase}")', ''
+            return True, code, 'OK', ''
+    except urllib.error.HTTPError as e:
+        if e.code == 407 and ACTIVE_PROXY:
+            return check_url_sspi(url, ACTIVE_PROXY)
+        return False, e.code, f'HTTP {e.code}: {e.reason}', ''
+    except urllib.error.URLError as e:
+        return False, 0, f'Błąd sieci: {e.reason}', ''
+    except Exception as e:
+        return False, 0, f'Błąd: {str(e)}', ''
+
+def main():
+    sites = extract_sites(DATA_FILE)
+    if ACTIVE_PROXY:
+        print(f"🌐 Używane proxy: {ACTIVE_PROXY}")
+    
+    print(f"\n🔍 Pełna weryfikacja {len(sites)} linków rezerwacji (Ctrl+C = przerwij)...\n" + "=" * 80)
+    
+    failures = 0
+    checked = 0
+    try:
+        for idx, s in enumerate(sites, 1):
+            tag = "[Eurocamp]" if s['is_eurocamp'] else "[Direct]  "
+            print(f"{idx:2d}. {tag} {s['name']:<33} ... ", end="", flush=True)
+            ok, code, msg, title = check_url(s['url'])
+            checked += 1
+            title_str = f" [Title: {title}]" if title else ""
+            if ok:
+                print(f"✅ {code} {msg}{title_str}")
+            else:
+                print(f"❌ {code} {msg}{title_str}\n    🔗 {s['url']}")
+                failures += 1
+    except KeyboardInterrupt:
+        print("\n\n⚠️ Przerwano testowanie przez użytkownika (Ctrl+C).")
+        print(f"Przetestowano {checked}/{len(sites)} linków przed zatrzymaniem.")
+        sys.exit(130)
+
+    print("=" * 80)
+    print(f"🏁 Wynik końcowy: {len(sites) - failures}/{len(sites)} linków działa bezbłędnie.")
+    sys.exit(1 if failures > 0 else 0)
+
+if __name__ == '__main__':
+    main()
