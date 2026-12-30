@@ -164,6 +164,7 @@
     <a href="garda_kempingi_2027_1.html" class="region-link">🏞️ Jezioro Garda</a>
     <a href="pisa.html" class="region-link">🏖️ Piza & Toskania (morze)</a>
     <a href="venice.html" class="region-link">🎭 Wenecja & Riwiera (morze)</a>
+    <a href="istria.html" class="region-link">🇭🇷 Istria (Chorwacja)</a>
     <a href="rezerwacje.html" class="region-link" style="background:#1b6340;border-color:#2e9160">📋 Moje Rezerwacje</a>
     <a href="metodologia_cen.html" class="region-link">ℹ️ Metodologia Cen</a>
     <a href="dokumentacja.html" class="region-link active" style="margin-left:auto">📖 Dokumentacja</a>
@@ -214,9 +215,10 @@
           <tr>
             <td><b>Warianty trasy</b></td>
             <td>
-              <b>Trasa A (2 etapy):</b> Garda (6 nocy) ➔ przełęcz Cisa / A15 (~275 km) ➔ Piza & Toskania (8 nocy).<br>
-              <b>Trasa B (2 etapy):</b> Wenecja / Cavallino (6 nocy) ➔ A13/A1 (~320 km) ➔ Piza & Toskania (8 nocy).<br>
-              <b>Pobyt 1-etapowy:</b> Pełne 10–14 nocy stacjonarnie na jednym kempingu.
+              <b>Trasa A (2 etapy):</b> Garda (6 nocy) ➔ przełęcz Cisa / A15 (~275 km) ➔ Piza & Toskania (8 nocy) ➔ powrót z Pizy (~1 480 km).<br>
+              <b>Trasa B (2 etapy):</b> Garda (6 nocy) ➔ autostrada A4 (~160 km) ➔ Wenecja / Cavallino (8 nocy) ➔ powrót z Wenecji (~1 240 km).<br>
+              <b>Trasa C (2 etapy):</b> Garda (6 nocy) ➔ Triest/Słowenia (~350 km) ➔ Istria (Chorwacja, 8 nocy) ➔ powrót z Istrii (~1 240 km).<br>
+              <b>Pobyt 1-etapowy:</b> Pełne 10–14 nocy stacjonarnie nad Jeziorem Garda (dojazd i powrót: 2 × ~1 315 km).
             </td>
           </tr>
           <tr>
@@ -238,6 +240,7 @@
 ├── garda_kempingi_2027_1.html   # Widok regionu: Jezioro Garda
 ├── pisa.html                    # Widok regionu: Piza & Wybrzeże Toskanii
 ├── venice.html                  # Widok regionu: Wenecja & Riwiera Adriatyku
+├── istria.html                  # Widok regionu: Chorwacja (Półwysep Istria)
 ├── sardynia.html                # Widok regionu: Sardynia (opcja zawieszona)
 ├── rezerwacje.html              # Menedżer rzeczywistych rezerwacji i kosztów
 ├── metodologia_cen.html         # Raport metodologiczny, benchmarki i status NBP
@@ -363,7 +366,10 @@ Koszt pobytu (zł) = Koszt pobytu (€) × Oficjalny kurs średni EUR/PLN (NBP)<
             <span class="badge-pill" style="background:#fefce8;color:#854d0e">≤ 30 dni (ostrzeżenie)</span>,
             <span class="badge-pill" style="background:#dcfce7;color:#166534">100% opłacone</span>.
           </li>
-          <li><b>Priorytet 1 rodziny:</b> Główny kafelek finansowy prezentuje koszt przypadający dokładnie na 1 rodzinę (1 domek + 1 auto) oraz stawkę per capita.</li>
+          <li><b>Automatyczna estymacja vs rezerwacja:</b> Przy braku numeru rezerwacji kempingu aplikacja automatycznie podpowiada cenę wyliczoną z modelu metodologii (baza noclegowa + sezonowość + standard). Po wpisaniu numeru rezerwacji/vouchera status zmienia się na <i>🟢 Potwierdzona rezerwacja</i>.</li>
+          <li><b>Priorytet 1 rodziny (1 domek + 1 auto + polisa):</b> Główny kafelek finansowy prezentuje wydatek przypadający na pojedynczą rodzinę (noclegi, winiety, paliwo oraz ubezpieczenie turystyczne), a nie sumę całego wyjazdu.</li>
+          <li><b>Kalkulacja per capita (rodzina 3 vs 4 osoby):</b> Rozbicie kosztu na 1 osobę na: <i>Tylko noclegi (domek)</i> oraz <i>Łącznie (noclegi + transport + polisa)</i>, wraz z natychmiastowym porównaniem stawek dla rodziny 3- i 4-osobowej.</li>
+          <li><b>Kopia zapasowa (Backup JSON):</b> Przyciski <i>💾 Eksportuj (JSON)</i> i <i>📂 Wczytaj kopię</i> pozwalają pobrać plik z konfiguracją na dysk lub wczytać go na nowym urządzeniu / innej przeglądarce bez utraty danych.</li>
           <li><b>Generator raportu na WhatsApp:</b> Kopiuje gotowe podsumowanie ze statusem zaliczek i terminami dopłat do schowka systemowego.</li>
         </ul>
       </section>
@@ -430,7 +436,7 @@ Koszt pobytu (zł) = Koszt pobytu (€) × Oficjalny kurs średni EUR/PLN (NBP)<
       <!-- 8. PROCEDURA TESTOWANIA LINKÓW -->
       <section class="doc-section" id="sec-testing">
         <h2>8. Procedura Testowania i Walidacji Linków Rezerwacyjnych</h2>
-        <p>W folderze <code>scripts/</code> zaimplementowano zestaw testerów sprawdzających dostępność 15 aktywnych kempingów (Garda, Toskania, Wenecja):</p>
+        <p>W folderze <code>scripts/</code> zaimplementowano zestaw testerów sprawdzających dostępność 20 aktywnych kempingów (Garda, Toskania, Wenecja, Istria):</p>
         <ul>
           <li><b>`test_links.py` (Python 3):</b>
             <ul>

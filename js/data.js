@@ -7,12 +7,33 @@ const REGIONS_DATA = {
       tollEur: 23,
       routeDesc: 'Peschiera del Garda ➔ A22 Werona/Mantua ➔ A1 Modena ➔ A15 La Spezia (Cisa) ➔ A12 Viareggio / Piza. Malowniczy przejazd przez przełęcz Cisa z wjazdem na Wybrzeże Tyrreńskie.'
     },
-    venice_to_pisa: {
-      name: 'Transfer Etap 1 ➔ Etap 2: Wenecja (Cavallino) ➔ Piza',
-      distanceKm: 320,
-      durationHours: '3h 45 min',
+    garda_to_venice: {
+      name: 'Transfer Etap 1 ➔ Etap 2: Garda ➔ Wenecja (Cavallino)',
+      distanceKm: 160,
+      durationHours: '1h 50 min',
+      tollEur: 13,
+      routeDesc: 'Peschiera del Garda ➔ autostrada A4 w kierunku wschodnim (Werona ➔ Vicenza ➔ Padwa ➔ zjazd San Donà di Piave) ➔ Cavallino-Treporti. Błyskawiczny, prosty i tani transfer z jeziora nad morze.'
+    },
+    garda_to_istria: {
+      name: 'Transfer Etap 1 ➔ Etap 2: Garda ➔ Chorwacja (Istria)',
+      distanceKm: 350,
+      durationHours: '3h 50 min',
+      tollEur: 38,
+      routeDesc: 'Peschiera del Garda ➔ A4 Wenecja ➔ Triest (Włochy, bramki ~21 €) ➔ Słowenia (Koper/Dragonja, e-winieta) ➔ Chorwacja Ypsilon Istriano (Bina Istra ~4–6 €) ➔ Umag / Poreč / Rovinj. Płynny przejazd z pięknym widokiem na Zatokę Triesteńską.'
+    },
+    garda_to_poland: {
+      name: 'Powrót do Polski: Garda ➔ Piastów',
+      distanceKm: 1315,
+      durationHours: '13h 45 min',
       tollEur: 28,
-      routeDesc: 'Cavallino/Mestre ➔ A13 Padwa ➔ Bolonia ➔ A1 Variante di Valico (Apeniny) ➔ Florencja ➔ A11 Piza. Przejazd przez serce Toskanii z możliwością obiadu pod Bolonią lub Florencją.'
+      routeDesc: 'Peschiera del Garda ➔ A4 Werona/Wenecja ➔ A23 Udine/Tarvisio (Włochy bramki ~28 €) ➔ Austria A2 (Villach ➔ Graz ➔ Wiedeń) ➔ Czechy (Brno ➔ Ostrawa D1) ➔ Polska A1 Gorzyczki ➔ A2 Piastów.'
+    },
+    istria_to_poland: {
+      name: 'Powrót do Polski: Istria ➔ Piastów',
+      distanceKm: 1240,
+      durationHours: '13h 15 min',
+      tollEur: 36,
+      routeDesc: 'Poreč/Umag ➔ Słowenia (Koper lub Maribor A1) ➔ Austria (Graz A2 ➔ Wiedeń S1) ➔ Czechy (Brno ➔ Ostrawa D1) ➔ Polska A1 Gorzyczki ➔ A2 Piastów. Trasa o ~240 km krótsza i o 2 godziny szybsza niż powrót z Toskanii!'
     },
     pisa_to_poland: {
       name: 'Powrót do Polski: Piza ➔ Piastów',
@@ -20,6 +41,13 @@ const REGIONS_DATA = {
       durationHours: '15h 30 min',
       tollEur: 44,
       routeDesc: 'Piza ➔ A11 Florencja ➔ A1 Bolonia ➔ A13 Padwa ➔ Tarvisio ➔ Austria (A2 Villach/Graz/Wiedeń) ➔ Czechy (Brno/Ostrawa) ➔ A1 Gorzyczki ➔ A2 Piastów. Wyjazd w sobotę wieczorem (ok. 18:30–19:30) pozwala dotrzeć do Piastowa w niedzielę przed południem (ok. 10:00–11:30).'
+    },
+    venice_to_poland: {
+      name: 'Powrót do Polski: Wenecja (Cavallino) ➔ Piastów',
+      distanceKm: 1240,
+      durationHours: '12h 45 min',
+      tollEur: 18,
+      routeDesc: 'Cavallino ➔ zjazd San Donà di Piave ➔ A4/A23 Udine ➔ Tarvisio (Włochy bramki ~18 €) ➔ Austria A2 (Villach ➔ Graz ➔ Wiedeń) ➔ Czechy (Brno ➔ Ostrawa) ➔ Polska A1 Gorzyczki ➔ A2 Piastów. Najszybszy i najkrótszy powrót z Włoch!'
     }
   },
   garda: {
@@ -746,20 +774,20 @@ const REGIONS_DATA = {
         <li><b>Austria:</b> e-winieta 10-dniowa ok. <b>11,50 € (~50 zł)</b>.</li>
         <li><b>Słowenia:</b> e-winieta tygodniowa <b>16 €</b> lub miesięczna <b>32 € (~140 zł)</b>.</li>
         <li><b>Chorwacja (Ipsilon Istriano):</b> autostrada A9 Bina Istra ok. <b>4 – 7 € w 1 stronę (~45 zł w 2 strony)</b>.</li>
-        <li><b>Razem opłaty drogowe:</b> ok. <b>280 – 320 zł / auto</b> w obie strony (bezpłatna strefa Schengen od 2023 r. – brak kontroli na granicy ze Słowenią!).</li>
+        <li><b>Razem opłaty drogowe:</b> ok. <b>280 – 320 zł / auto</b> w obie strony (strefa Schengen – brak kontroli granicznych).</li>
       </ul>`,
     timelineHtml: `
       <div class="route-step"><h4>1. Polska: Piastów → A2 → A1 Gorzyczki (granica CZ)</h4><p>~375 km · ok. 3.5h. <b>Tankowanie do pełna:</b> MOP Mszana / Gorzyczki tuż przed granicą.</p></div>
       <div class="route-step"><h4>2. Czechy: Ostrawa → Ołomuniec → Brno → Mikulov</h4><p>~215 km · ok. 2h 15 min. Czeska e-winieta (edalnice.cz). Płynny tranzyt bez tankowania przy autostradzie.</p></div>
       <div class="route-step"><h4>3. Austria: Wiedeń (S1) → Graz (A2) → Spielfeld (granica SLO)</h4><p>~310 km · ok. 3h 15 min. Austriacka e-winieta (asfinag.at). Tani zjazd na tankowanie miejskie w Graz/Leibnitz.</p></div>
       <div class="route-step"><h4>4. Słowenia: Maribor → Lublana → Koper (A1)</h4><p>~220 km · ok. 2.5h. Słoweńska e-winieta (evinjeta.dars.si). Nowoczesna autostrada przez Alpy Julijskie.</p></div>
-      <div class="route-step last"><h4>5. Chorwacja (Istria): Dragonja → Umag / Poreč / Vrsar (A9)</h4><p>~40–70 km · ok. 45 min. Autostrada Ipsilon Istriano prosto do resortów nad Adriatykiem. Brak kontroli granicznej (Schengen)!</p></div>`,
+      <div class="route-step last"><h4>5. Chorwacja (Istria): Dragonja → Umag / Poreč / Vrsar (A9)</h4><p>~40–70 km · ok. 45 min. Autostrada Ipsilon Istriano prosto do resortów nad Adriatykiem.</p></div>`,
     fuelTipsHtml: `
       <ul style="margin:6px 0 0;padding-left:18px;line-height:1.55">
         <li><b>⛽ Krok 1 – Polska (do pełna):</b> MOP Gorzyczki na A1.</li>
         <li><b>🇨🇿 Czechy:</b> Przejazd tranzytowy ~215 km bez tankowania na drogich stacjach D1.</li>
         <li><b>🇦🇹 Austria:</b> Zjazd 1 km z autostrady przed granicą w Leibnitz (stacje Hofer / Jet) pozwala zaoszczędzić ok. 1,50 zł na litrze.</li>
-        <li><b>🇭🇷 Chorwacja:</b> Ceny paliw w Chorwacji są regulowane urzędowo co 2 tygodnie przez rząd (często tańsze niż we Włoszech, ok. 1.45–1.52 €/l na stacjach INA / Petrol).</li>
+        <li><b>🇭🇷 Chorwacja:</b> Ceny paliw w Chorwacji są regulowane urzędowo co 2 tygodnie (ok. 1.45–1.52 €/l na stacjach INA / Petrol).</li>
       </ul>`,
     sites: [
       {

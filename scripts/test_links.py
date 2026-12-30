@@ -33,6 +33,12 @@ ERROR_PHRASES = (
     'oops! that page can’t be found'
 )
 CORP_PROXY = 'http://proxysg.corp.plusnet:80'
+REGION_NAMES = {
+    'garda': 'Garda',
+    'pisa': 'Piza',
+    'venice': 'Wenecja',
+    'istria': 'Istria'
+}
 
 def get_configured_opener():
     """Konfiguruje urllib z obsługą proxy (z env lub firmowego ProxySG) oraz certyfikatów."""
@@ -96,7 +102,8 @@ def extract_sites(file_path):
                 sites.append({
                 'name': current_name,
                 'is_eurocamp': current_is_eurocamp,
-                'url': m_url.group(1)
+                    'url': m_url.group(1),
+                    'region': REGION_NAMES.get(current_region, current_region)
             })
             current_name = None
             current_is_eurocamp = False
@@ -110,6 +117,12 @@ def check_url_curl(url, proxy_url=None):
     if proxy_url:
         cmd.extend(['--proxy-anyauth', '-U', ':', '-x', proxy_url])
     cmd.extend([
+        '-H', 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+        '-H', 'Accept-Language: pl-PL,pl;q=0.9,en-US;q=0.8,en;q=0.7',
+        '-H', 'Sec-Ch-Ua: "Not A(Brand";v="99", "Google Chrome";v="124", "Chromium";v="124"',
+        '-H', 'Sec-Ch-Ua-Mobile: ?0',
+        '-H', 'Sec-Ch-Ua-Platform: "Windows"',
+        '-H', 'Upgrade-Insecure-Requests: 1',
         '-A', USER_AGENT,
         '-w', '\n%{http_code}',
         url
@@ -198,11 +211,12 @@ def main():
             print(f"{idx:2d}. {tag} {s['name']:<33} ... ", end="", flush=True)
             ok, code, msg, title = check_url(s['url'])
             checked += 1
+            region_str = f" [Region: {s['region']}]" if s.get('region') else ""
             title_str = f" [Title: {title}]" if title else ""
             if ok:
-                print(f"✅ {code} {msg}{title_str}")
+                print(f"✅ {code} {msg}{region_str}{title_str}")
             else:
-                print(f"❌ {code} {msg}{title_str}\n    🔗 {s['url']}")
+                print(f"❌ {code} {msg}{region_str}{title_str}\n    🔗 {s['url']}")
                 failures += 1
     except KeyboardInterrupt:
         print("\n\n⚠️ Przerwano testowanie przez użytkownika (Ctrl+C).")

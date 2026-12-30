@@ -14,6 +14,7 @@ $inSardinia = $false
 foreach ($line in $lines) {
     if ($line -match "^\s*sardinia:\s*\{") { $inSardinia = $true }
     if ($line -match "^\s*venice:\s*\{") { $inSardinia = $false }
+    if ($line -match "^\s*istria:\s*\{") { $inSardinia = $false }
     if ($inSardinia) { continue }
     if ($line -match "url:\s*'([^']+)'") {
         $u = $matches[1]

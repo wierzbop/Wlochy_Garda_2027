@@ -1,6 +1,6 @@
-# 🇮🇹 Włochy 2027 – Planer Wyjazdu, Porównywarka Kempingów i Menedżer Rezerwacji
+# 🇮🇹 Włochy & Chorwacja 2027 – Planer Wyjazdu, Porównywarka Kempingów i Menedżer Rezerwacji
 
-Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizację kosztową oraz bieżące zarządzanie rezerwacjami i budżetem wakacyjnego wyjazdu do Włoch (Jezioro Garda, Wenecja/Adriatyk, Piza/Toskania) w terminie **18.06 – 04.07.2027**.
+Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizację kosztową oraz bieżące zarządzanie rezerwacjami i budżetem wakacyjnego wyjazdu do Włoch i Chorwacji (Jezioro Garda, Wenecja/Adriatyk, Piza/Toskania, Istria) w terminie **18.06 – 04.07.2027**.
 
 🌐 **Wersja live (GitHub Pages):** [https://wierzbop.github.io/Wlochy_Garda_2027/](https://wierzbop.github.io/Wlochy_Garda_2027/)
 
@@ -14,10 +14,11 @@ Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizac
 - **Zakwaterowanie:** 2 niezależne, w pełni wyposażone domki holenderskie (mobile home) 2- lub 3-sypialniowe z klimatyzacją, aneksem kuchennym i zadaszonym tarasem.
 - **Formuły podróży:**
   - **Trasa 2-etapowa (Objazdowa):**
-    - **Wariant A:** Jezioro Garda (6 nocy) ➔ przełęcz Cisa / A15 (~275 km) ➔ Piza & Wybrzeże Toskanii (8 nocy).
-    - **Wariant B:** Wenecja & Cavallino (6 nocy) ➔ Bolonia / A1 (~320 km) ➔ Piza & Wybrzeże Toskanii (8 nocy).
-  - **Pobyt stacjonarny 1-etapowy:** Pełne 10–14 nocy spędzane w jednym wybranym regionie.
-- **Harmonogram tranzytu:** Start w piątek 18.06.2027 o 21:30 z Piastowa, dojazd nad Gardę/Wenecję w sobotę w oknie 12:00–14:00 (omijanie porannych korków i gotowość na odbiór kluczy o 15:00). Powrót z Toskanii w sobotę wieczorem, przyjazd do Polski w niedzielę przed południem.
+    - **Wariant A:** Jezioro Garda (6 nocy) ➔ A15/Cisa (~275 km) ➔ Piza & Wybrzeże Toskanii (8 nocy) ➔ powrót z Pizy (~1 480 km).
+    - **Wariant B:** Jezioro Garda (6 nocy) ➔ autostrada A4 (~160 km) ➔ Wenecja & Riwiera Adriatyku (8 nocy) ➔ powrót z Wenecji (~1 240 km).
+    - **Wariant C:** Jezioro Garda (6 nocy) ➔ Triest/Słowenia (~350 km) ➔ Chorwacja · Istria (8 nocy) ➔ powrót z Istrii (~1 240 km).
+  - **Pobyt stacjonarny 1-etapowy:** Pełne 10–14 nocy spędzane wyłącznie nad Jeziorem Garda (dojazd i powrót: 2 × ~1 315 km).
+- **Harmonogram tranzytu:** Start w piątek 18.06.2027 o 21:30 z Piastowa, dojazd nad Gardę w sobotę w oknie 12:00–14:00 (omijanie porannych korków i gotowość na odbiór kluczy o 15:00). Powrót z Włoch/Chorwacji w sobotę wieczorem, przyjazd do Polski w niedzielę przed południem.
 
 ---
 
@@ -45,9 +46,12 @@ Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizac
 
 ### 6. Menedżer Rzeczywistych Rezerwacji (`rezerwacje.html`)
 - Wprowadzanie potwierdzonych kempingów (z bazy lub spoza listy), numerów voucherów, standardów i operatorów.
-- Rozliczanie rzeczywistych kosztów noclegów w EUR/PLN, wpłaconych zaliczek, terminów dopłat, opłat dodatkowych oraz kosztów transportu na auto.
+- Rozliczanie rzeczywistych kosztów noclegów w EUR/PLN, wpłaconych zaliczek, terminów dopłat, opłat dodatkowych oraz kosztów transportu i polisy ubezpieczeniowej na rodzinę.
+- **Tryb szacunków wg metodologii vs rezerwacja:** automatyczne wyliczanie stawek wg bazy wiedzy dopóki nie wprowadzono numeru rezerwacji/vouchera.
+- **Automatyczne rozszerzenie na pełny urlop:** wyłączenie 2. etapu automatycznie rozszerza pobyt w domku 1 do pełnych 14 nocy (19.06 – 03.07) wraz z walidacją spójności dat i nocy w czasie rzeczywistym.
 - **Dynamiczne odliczanie terminu dopłaty:** adaptacyjny alert (zielony/żółty/czerwony) wyliczający liczbę dni pozostałych do terminu uregulowania reszty kwoty.
-- Dashboard finansowy z priorytetem kosztu dla **1 rodziny** oraz wskaźnikiem na 1 osobę.
+- **Dashboard z priorytetem 1 rodziny (1 domek + 1 auto + polisa):** rozbicie kosztu na 1 osobę na *Tylko noclegi (domek)* oraz *Łącznie (z transportem i polisą)* z wyborem liczby osób (2, 3, 4, 5) oraz jednoczesnym porównaniem wariantów 3 os. vs 4 os.
+- **Kopia zapasowa (Backup JSON):** przyciski eksportu i importu pełnego stanu planera do pliku `.json`.
 - Autozapis w `localStorage` oraz funkcja generowania i kopiowania gotowego raportu na WhatsApp.
 
 ### 7. Automatyczny Monitoring Kursu EUR/PLN (NBP)
@@ -63,6 +67,7 @@ Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizac
 ├── garda_kempingi_2027_1.html   # Widok regionu: Jezioro Garda
 ├── pisa.html                    # Widok regionu: Piza & Wybrzeże Toskanii
 ├── venice.html                  # Widok regionu: Wenecja & Riwiera Adriatyku
+├── istria.html                  # Widok regionu: Chorwacja (Półwysep Istria)
 ├── sardynia.html                # Widok regionu: Sardynia (opcja zawieszona)
 ├── rezerwacje.html              # Menedżer rzeczywistych rezerwacji i kosztów
 ├── metodologia_cen.html         # Raport metodologiczny, benchmarki i status NBP

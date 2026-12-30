@@ -1,6 +1,6 @@
-# Dokumentacja Techniczna: Włochy 2027 – Planer Wyjazdu i Porównywarka Kempingów
+# Dokumentacja Techniczna: Włochy & Chorwacja 2027 – Planer Wyjazdu i Porównywarka Kempingów
 
-Niniejszy dokument stanowi wyczerpującą dokumentację techniczną i biznesową aplikacji internetowej wspomagającej organizację, kalkulację budżetu i logistykę wyjazdu wakacyjnego do Włoch w czerwcu/lipcu 2027 roku.
+Niniejszy dokument stanowi wyczerpującą dokumentację techniczną i biznesową aplikacji internetowej wspomagającej organizację, kalkulację budżetu i logistykę wyjazdu wakacyjnego do Włoch i Chorwacji w czerwcu/lipcu 2027 roku.
 
 ---
 
@@ -13,10 +13,10 @@ Niniejszy dokument stanowi wyczerpującą dokumentację techniczną i biznesową
    - **Okres wyjazdu:** Druga połowa czerwca / początek lipca 2027 roku.
 2. **Elastyczne Formuły Urlopu:**
    - **Pętla 2-etapowa (`isMultiStageEnabled = true`):**
-     - **Trasa A:** `Jezioro Garda (Etap 1)` ➔ `Transfer przez Apeniny (~275 km)` ➔ `Piza / Wybrzeże Toskanii (Etap 2)`.
-     - **Trasa B:** `Wenecja / Cavallino (Etap 1)` ➔ `Transfer przez Bolonię/Florencję (~320 km)` ➔ `Piza / Wybrzeże Toskanii (Etap 2)`.
-     - **Trasa C:** `Jezioro Garda (Etap 1)` ➔ `Transfer przez Triest/Słowenię (~350 km)` ➔ `Chorwacja / Istria (Etap 2)`.
-   - **Pobyt stacjonarny 1-etapowy (`isMultiStageEnabled = false`):** Cały urlop (10–14 nocy) spędzany na jednym wybranym kempingu.
+     - **Trasa A:** `Jezioro Garda (Etap 1)` ➔ `Transfer A15/Cisa (~275 km)` ➔ `Piza / Wybrzeże Toskanii (Etap 2)` ➔ `Powrót z Pizy (~1 480 km)`.
+     - **Trasa B:** `Jezioro Garda (Etap 1)` ➔ `Transfer A4 (~160 km)` ➔ `Wenecja / Cavallino (Etap 2)` ➔ `Powrót z Wenecji (~1 240 km)`.
+     - **Trasa C:** `Jezioro Garda (Etap 1)` ➔ `Transfer przez Triest/Słowenię (~350 km)` ➔ `Chorwacja / Istria (Etap 2)` ➔ `Powrót z Istrii (~1 240 km)`.
+   - **Pobyt stacjonarny 1-etapowy (`isMultiStageEnabled = false`):** Cały urlop (10–14 nocy) spędzany wyłącznie nad Jeziorem Garda (lub innym wybranym kempingu).
 3. **Harmonogram Tranzytu i Okna Przyjazdowe:**
    - **Start z Piastowa:** Piątek 18.06.2027, godz. 21:30.
    - **Przyjazd na kemping Etapu 1:** Sobota 19.06.2027 w oknie godz. 12:00–14:00 (omijanie porannych zatorów, rejestracja na recepcji, obiad, wejście do domku o 15:00).
@@ -68,7 +68,7 @@ Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)
 - Uruchamia się automatycznie przy pierwszej wizycie (flaga `localStorage.getItem('trip_wizard_completed')`).
 - Pozwala skonfigurować:
   1. Formułę podróży: Objazdowa 2-etapowa (`isMultiStageEnabled = true`) vs Stacjonarna 1-etapowa (`isMultiStageEnabled = false`).
-  2. Trasę: `Garda ➔ Piza`, `Wenecja ➔ Piza` lub `Garda ➔ Istria` (albo pojedynczy region).
+  2. Trasę: `Garda ➔ Piza`, `Garda ➔ Wenecja` lub `Garda ➔ Istria` (albo pojedynczy region).
   3. Łączny czas urlopu: 10, 11, 12, 13 lub 14 nocy we Włoszech.
   4. Podział nocy między etapami przy użyciu dynamicznego suwaka (`range`), z automatycznym wyliczaniem dni i formatowaniem dat.
 - Po zatwierdzeniu automatycznie przekierowuje użytkownika na właściwy plik HTML kempingu pierwszego wyboru.
@@ -150,7 +150,8 @@ Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor
   - **Koszt dla 1 rodziny (1 domek + 1 auto + polisa):** Główny, wyróżniony kafelek sumujący 1 domek z etapu 1 + 1 domek z etapu 2 + opłaty klimatyczne + paliwo, winiety i ubezpieczenie turystyczne na rodzinę.
   - **Zaliczki i dopłaty:** Zliczanie sumy wpłaconych zaliczek oraz salda pozostałego do dopłaty wraz z terminami wymagalności.
   - **Adaptacyjny licznik dopłat (`#due-countdown-box`):** Oblicza różnicę dni do terminu płatności (`getDaysUntil`, `formatDaysLeft`) i dynamicznie dostosowuje kolorystykę alertu: czerwony (pilne ≤ 7 dni lub po terminie), żółty (ostrzeżenie ≤ 30 dni), niebieski (bezpieczny) oraz zielony (wszystkie opłaty uregulowane w 100%).
-  - **Elastyczny koszt na 1 osobę w rodzinie (3 vs 4 osoby):** Selektor liczby osób w rodzinie (2, 3, 4 lub 5 osób) z jednoczesnym, automatycznym wyliczeniem i wyświetleniem stawek dla wariantów 3- i 4-osobowego (`#sum-person-alt`), dzięki czemu obie rodziny natychmiast znają swój koszt per capita.
+  - **Dwupoziomowy koszt na 1 osobę (3 vs 4 osoby):** Niezależne wyliczenie stawki za *Tylko noclegi (domek)* oraz *Łącznie (noclegi + transport + polisa)* wraz z natychmiastowym porównaniem wariantów dla 3 i 4 osób.
+  - **Eksport i Import JSON:** Pełna kopia zapasowa danych planera do pliku tekstowego JSON pozwalająca przenieść konfigurację na inny komputer lub telefon.
 - **Eksport i komunikacja:** Przycisk *„📲 Kopiuj podsumowanie na WhatsApp”* generujący sformatowaną wiadomość tekstową ze szczegółami obu etapów i kosztami do wysłania drugiej rodzinie.
 - **Autozapis stanu:** Pełna serializacja formularza w `localStorage.getItem('trip_actual_bookings_data')`.
 - **Odporność UI:** Pola cenowe zdefiniowane w klasie `.price-input-group` z `min-width: 0` eliminują ryzyko nakładania się selektora walut na sąsiednie kolumny siatki; linki nawigacyjne i pigułki etapów mają jawnie zdefiniowane style `:link` i `:visited`, co zapobiega zlewaniu się tekstu z ciemnym tłem paska nawigacji.

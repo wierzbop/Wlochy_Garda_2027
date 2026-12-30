@@ -51,7 +51,7 @@ function initTripApp() {
 
   let isMultiStageEnabled = true; // true = wyjazd 2-etapowy, false = tylko 1 kemping
   let totalVacationNights = 14;
-  let tripPlan = 'garda_pisa'; // 'garda_pisa' | 'venice_pisa' | 'garda_istria'
+  let tripPlan = 'garda_pisa'; // 'garda_pisa' | 'garda_venice' | 'garda_istria'
   let stage1Nights = 6;
   let stage2Nights = 8;
 
@@ -61,7 +61,7 @@ function initTripApp() {
     const savedTotal = parseInt(localStorage.getItem('trip_total_vacation_nights'), 10);
     if (!isNaN(savedTotal) && savedTotal >= 7 && savedTotal <= 21) totalVacationNights = savedTotal;
     const savedPlan = localStorage.getItem('trip_route_plan');
-    if (savedPlan === 'garda_pisa' || savedPlan === 'venice_pisa' || savedPlan === 'garda_istria') tripPlan = savedPlan;
+    if (savedPlan === 'garda_pisa' || savedPlan === 'garda_venice' || savedPlan === 'garda_istria') tripPlan = savedPlan;
     const s1 = parseInt(localStorage.getItem('trip_stage1_nights'), 10);
     if (!isNaN(s1) && s1 >= 2 && s1 <= 12) {
       stage1Nights = s1;
@@ -167,7 +167,7 @@ function initTripApp() {
   function getStageDatesAndSeason(nights) {
     const startBase = new Date(2027, 5, 19); // Sobota 19.06.2027
     let checkIn;
-    const isStage2 = isMultiStageEnabled && (regionKey === 'pisa' || regionKey === 'istria');
+    const isStage2 = isMultiStageEnabled && regionKey !== 'garda';
 
     if (isStage2) {
       checkIn = new Date(startBase.getTime() + stage1Nights * 24 * 3600 * 1000);
@@ -536,59 +536,74 @@ function initTripApp() {
     const tollBody = document.getElementById('toll-card-body');
     const fuelTipsBody = document.getElementById('fuel-tips-body');
 
-    if (destSub && regData.routeTarget) {
-      destSub.textContent = `Cel: ${regData.routeTarget} · Dystans: ~${regData.distanceOneWay.toLocaleString('pl-PL')} km`;
-    }
-    if (guideTitle && regData.name) {
-      guideTitle.textContent = `🛣️ Rekomendowana trasa z Piastowa: ${regData.name} (~${regData.distanceOneWay.toLocaleString('pl-PL')} km)`;
-    }
-    if (timelineBox && regData.timelineHtml) {
-      timelineBox.innerHTML = regData.timelineHtml;
-      if (isMultiStageEnabled && (regionKey === 'pisa' || tripPlan)) {
-        const t = REGIONS_DATA.transfers;
-        let transferKey = 'garda_to_pisa';
-        let returnKey = 'pisa_to_poland';
+    const t = REGIONS_DATA.transfers;
+    const planTargets = {
+      garda_pisa: { name: 'Garda ➔ Piza', transfer: t.garda_to_pisa, ret: t.pisa_to_poland, tollLoop: '480 – 520 zł' },
+      garda_venice: { name: 'Garda ➔ Wenecja', transfer: t.garda_to_venice, ret: t.venice_to_poland, tollLoop: '360 – 390 zł' },
+      garda_istria: { name: 'Garda ➔ Istria', transfer: t.garda_to_istria, ret: t.istria_to_poland, tollLoop: '430 – 470 zł' }
+    };
+    
+    let activePlanKey = tripPlan;
+    if (regionKey === 'istria') activePlanKey = 'garda_istria';
+    else if (regionKey === 'venice') activePlanKey = 'garda_venice';
+    else if (regionKey === 'pisa') activePlanKey = 'garda_pisa';
 
-        if (tripPlan === 'venice_pisa') {
-          transferKey = 'venice_to_pisa';
-          returnKey = 'pisa_to_poland';
-        } else if (tripPlan === 'garda_istria') {
-          transferKey = 'garda_to_istria';
-          returnKey = 'istria_to_poland';
-        }
+    const currentPlan = planTargets[activePlanKey] || planTargets.garda_pisa;
+    const isStageTwoRegion = regionKey !== 'garda';
+    const showTwoStages = isMultiStageEnabled || isStageTwoRegion;
 
-        const transferData = t[transferKey] || t.garda_to_pisa;
-        const returnData = t[returnKey] || t.pisa_to_poland;
+    if (!showTwoStages) {
+      // Tryb stacjonarny: tylko wybrany region
+      if (destSub) destSub.textContent = `Cel: ${regData.routeTarget} · Dystans: ~${regData.distanceOneWay.toLocaleString('pl-PL')} km`;
+      if (guideTitle) guideTitle.textContent = `🛣️ Trasa z Piastowa: ${regData.name} (w obie strony: ~${regData.distanceRoundtrip.toLocaleString('pl-PL')} km)`;
+      if (timelineBox && regData.timelineHtml) {
         timelineBox.innerHTML = `
           ${regData.timelineHtml}
           <div class="route-step" style="margin-top:20px;border-top:1px dashed #cfdfe7;padding-top:16px">
-            <h4>🚗 ➔ 🏖️ ${transferData.name}</h4>
-            <p><b>Dystans:</b> ~${transferData.distanceKm} km · <b>Czas jazdy:</b> ok. ${transferData.durationHours} · <b>Opłaty autostradowe:</b> ok. ${transferData.tollEur} €.<br>${transferData.routeDesc}</p>
+            <h4>🇵🇱 ➔ Powrót do Polski (${regData.shortName} ➔ Piastów)</h4>
+            <p>Dystans w drugą stronę: ~${regData.distanceOneWay} km. Wyjazd w drogę powrotną tą samą trasą przez Austrię i Czechy.</p>
+          </div>
+        `;
+      }
+      if (tollHeader && regData.tollHeader) tollHeader.textContent = regData.tollHeader;
+      if (tollBody && regData.tollHtml) tollBody.innerHTML = regData.tollHtml;
+    } else {
+      // Tryb 2-etapowy: Garda (Etap 1) -> Transfer do Etapu 2 -> Powrót z Etapu 2 do Polski
+      const gardaData = REGIONS_DATA.garda;
+      const transferData = currentPlan.transfer;
+      const returnData = currentPlan.ret;
+      const totalLoopKm = 1315 + transferData.distanceKm + returnData.distanceKm;
+
+      if (destSub) destSub.textContent = `Pętla 2-etapowa: Piastów ➔ Garda ➔ ${currentPlan.name.split('➔')[1].trim()} ➔ Piastów (~${totalLoopKm.toLocaleString('pl-PL')} km)`;
+      if (guideTitle) guideTitle.textContent = `🛣️ Kompletna trasa pętli 2-etapowej: ${currentPlan.name} (~${totalLoopKm.toLocaleString('pl-PL')} km)`;
+      if (timelineBox) {
+        timelineBox.innerHTML = `
+          <div style="background:#eef6f9;padding:10px 14px;border-radius:8px;font-size:12.5px;color:#123c55;margin-bottom:14px;font-weight:600">
+            📍 Plan wyjazdu: Etap 1 nad Gardą (${stage1Nights} nocy) ➔ transfer do ${currentPlan.name.split('➔')[1].trim()} (${stage2Nights} nocy) ➔ powrót do Piastowa.
+          </div>
+          ${gardaData.timelineHtml}
+          <div class="route-step" style="margin-top:20px;border-top:1px dashed #cfdfe7;padding-top:16px">
+            <h4>🚗 ➔ ${transferData.name}</h4>
+            <p><b>Dystans:</b> ~${transferData.distanceKm} km · <b>Czas jazdy:</b> ok. ${transferData.durationHours} · <b>Opłaty:</b> ok. ${transferData.tollEur} €.<br>${transferData.routeDesc}</p>
           </div>
           <div class="route-step last">
             <h4>🇵🇱 ➔ ${returnData.name}</h4>
-            <p><b>Dystans:</b> ~${returnData.distanceKm} km · <b>Czas jazdy:</b> ok. ${returnData.durationHours} · <b>Opłaty autostradowe:</b> ok. ${returnData.tollEur} €.<br>${returnData.routeDesc}</p>
+            <p><b>Dystans:</b> ~${returnData.distanceKm} km · <b>Czas jazdy:</b> ok. ${returnData.durationHours} · <b>Opłaty:</b> ok. ${returnData.tollEur} €.<br>${returnData.routeDesc}</p>
           </div>
         `;
-      } else {
-        timelineBox.innerHTML = regData.timelineHtml;
       }
-    }
-    if (tollHeader && regData.tollHeader) {
-      tollHeader.textContent = isMultiStageEnabled ? '🎟️ Winiety i opłaty drogowe (pełna pętla 2-etapowa)' : regData.tollHeader;
-    }
-    if (tollBody && regData.tollHtml) tollBody.innerHTML = regData.tollHtml;
-    if (isMultiStageEnabled && tollBody) {
-      const tollTransfer = tripPlan === 'venice_pisa' ? 28 : 23;
-      tollBody.innerHTML = `
-        <ul style="margin:6px 0 0;padding-left:18px;line-height:1.55">
-        <li><b>Czechy + Austria (winiety w obie strony):</b> ok. <b>100 zł</b>.</li>
-        <li><b>Włochy dojazd do Etapu 1 (A4/A23):</b> ok. <b>18 – 28 € (~80 – 120 zł)</b>.</li>
-        <li><b>Transfer z Etapu 1 do Etapu 2:</b> ok. <b>${tripPlan === 'garda_istria' ? '38' : tollTransfer} €</b>.</li>
-        <li><b>Powrót do Polski:</b> ok. <b>${tripPlan === 'garda_istria' ? '36 € (Słowenia/Austria)' : '44 € (Włochy/Tarvisio)'}</b>.</li>
-          <li><b>Razem opłaty drogowe za całą pętlę:</b> ok. <b>480 – 520 zł / auto</b>.</li>
-        </ul>
-      `;
+      if (tollHeader) tollHeader.textContent = `🎟️ Winiety i opłaty drogowe (pełna pętla: ${currentPlan.name})`;
+      if (tollBody) {
+        tollBody.innerHTML = `
+          <ul style="margin:6px 0 0;padding-left:18px;line-height:1.55">
+            <li><b>Winiety Czechy + Austria (w obie strony):</b> ok. <b>100 zł</b>.</li>
+            <li><b>Dojazd do Gardy (A4/A23 Tarvisio):</b> ok. <b>28 € (~120 zł)</b>.</li>
+            <li><b>Transfer z Gardy (${currentPlan.name}):</b> ok. <b>${transferData.tollEur} € (~${Math.round(transferData.tollEur * 4.3)} zł)</b>.</li>
+            <li><b>Powrót z Etapu 2 do Polski:</b> ok. <b>${returnData.tollEur} € (~${Math.round(returnData.tollEur * 4.3)} zł)</b>.</li>
+            <li><b>Razem opłaty drogowe za całe auto:</b> ok. <b>${currentPlan.tollLoop}</b>.</li>
+          </ul>
+        `;
+      }
     }
     if (fuelTipsBody && regData.fuelTipsHtml) fuelTipsBody.innerHTML = regData.fuelTipsHtml;
     updateFuelCost();
@@ -823,13 +838,22 @@ function initTripApp() {
     const returnDate = new Date(2027, 5, 19 + totalVacationNights + 1);
     const returnDateStr = `${daysShort[returnDate.getDay()]}. ${pad(returnDate.getDate())}.${pad(returnDate.getMonth() + 1)}`;
 
-    const stage1Name = tripPlan === 'garda_pisa' ? 'Garda' : 'Wenecja';
-    const stage1File = tripPlan === 'garda_pisa' ? 'garda_kempingi_2027_1.html' : 'venice.html';
-    const isCurrentStage1 = (tripPlan === 'garda_pisa' && regionKey === 'garda') || (tripPlan === 'venice_pisa' && regionKey === 'venice');
+    const stage1Name = 'Garda';
+    const stage1File = 'garda_kempingi_2027_1.html';
+    const isCurrentStage1 = regionKey === 'garda';
 
-    const stage2Name = tripPlan === 'garda_istria' ? 'Istria 🇭🇷' : 'Piza 🇮🇹';
-    const stage2File = tripPlan === 'garda_istria' ? 'istria.html' : 'pisa.html';
-    const isCurrentStage2 = (tripPlan === 'garda_istria' && regionKey === 'istria') || (tripPlan !== 'garda_istria' && regionKey === 'pisa');
+    let stage2Name = 'Piza 🇮🇹';
+    let stage2File = 'pisa.html';
+    if (tripPlan === 'garda_venice') {
+      stage2Name = 'Wenecja 🎭';
+      stage2File = 'venice.html';
+    } else if (tripPlan === 'garda_istria') {
+      stage2Name = 'Istria 🇭🇷';
+      stage2File = 'istria.html';
+    }
+    const isCurrentStage2 = (tripPlan === 'garda_istria' && regionKey === 'istria') ||
+                            (tripPlan === 'garda_venice' && regionKey === 'venice') ||
+                            (tripPlan === 'garda_pisa' && regionKey === 'pisa');
 
     if (!isMultiStageEnabled) {
       planContainer.innerHTML = `
@@ -897,10 +921,6 @@ function initTripApp() {
                   <b style="color:#123c55;display:block">🏨 Pobyt stacjonarny</b>
                   <small style="color:#557082">Cały urlop na 1 wybranym kempingu</small>
                 </button>
-                <button type="button" class="wizard-card-btn" id="wz-plan-garda-istria">
-                  <b>🏞️ Garda ➔ 🇭🇷 Istria</b>
-                  <small style="color:#557082;display:block">Jezioro Garda, a potem plaże Chorwacji</small>
-                </button>
               </div>
             </div>
 
@@ -912,8 +932,12 @@ function initTripApp() {
                   <small style="color:#557082;display:block">Jezioro Garda, a potem plaże Toskanii</small>
                 </button>
                 <button type="button" class="wizard-card-btn" id="wz-plan-venice">
-                  <b>🎭 Wenecja ➔ 🏖️ Piza</b>
-                  <small style="color:#557082;display:block">Półwysep Cavallino, a potem Toskania</small>
+                  <b>🏞️ Garda ➔ 🎭 Wenecja</b>
+                  <small style="color:#557082;display:block">Jezioro Garda, a potem Riwiera Wenecka</small>
+                </button>
+                <button type="button" class="wizard-card-btn" id="wz-plan-garda-istria">
+                  <b>🏞️ Garda ➔ 🇭🇷 Istria</b>
+                  <small style="color:#557082;display:block">Jezioro Garda, a potem plaże Chorwacji</small>
                 </button>
               </div>
             </div>
@@ -1001,7 +1025,7 @@ function initTripApp() {
       boxSplit.style.display = wzMulti ? 'block' : 'none';
 
       btnGarda.classList.toggle('active', wzPlan === 'garda_pisa');
-      btnVenice.classList.toggle('active', wzPlan === 'venice_pisa');
+      btnVenice.classList.toggle('active', wzPlan === 'garda_venice');
       if (btnGardaIstria) btnGardaIstria.classList.toggle('active', wzPlan === 'garda_istria');
 
       btnDestG.classList.toggle('active', wzSingleDest === 'garda');
@@ -1016,8 +1040,10 @@ function initTripApp() {
       valS1.textContent = `${wzS1} nocy`;
 
       const wzS2 = wzTotal - wzS1;
-      const name1 = wzPlan === 'garda_pisa' ? 'Garda' : 'Wenecja';
-      const name2 = wzPlan === 'garda_istria' ? 'Istria' : 'Piza';
+      const name1 = 'Garda';
+      let name2 = 'Piza';
+      if (wzPlan === 'garda_venice') name2 = 'Wenecja';
+      else if (wzPlan === 'garda_istria') name2 = 'Istria';
       const d1 = new Date(2027, 5, 19 + wzS1);
       const d2 = new Date(2027, 5, 19 + wzTotal);
       const pad = n => String(n).padStart(2, '0');
@@ -1029,7 +1055,7 @@ function initTripApp() {
     btnMulti.onclick = () => { wzMulti = true; syncWzUI(); };
     btnSingle.onclick = () => { wzMulti = false; syncWzUI(); };
     btnGarda.onclick = () => { wzPlan = 'garda_pisa'; syncWzUI(); };
-    btnVenice.onclick = () => { wzPlan = 'venice_pisa'; syncWzUI(); };
+    btnVenice.onclick = () => { wzPlan = 'garda_venice'; syncWzUI(); };
     if (btnGardaIstria) btnGardaIstria.onclick = () => { wzPlan = 'garda_istria'; syncWzUI(); };
     btnDestG.onclick = () => { wzSingleDest = 'garda'; syncWzUI(); };
     btnDestV.onclick = () => { wzSingleDest = 'venice'; syncWzUI(); };
@@ -1058,7 +1084,7 @@ function initTripApp() {
       } catch (err) {}
 
       wizardModal.classList.remove('open');
-      const targetRegion = isMultiStageEnabled ? (tripPlan === 'venice_pisa' ? 'venice' : 'garda') : wzSingleDest;
+      const targetRegion = isMultiStageEnabled ? 'garda' : wzSingleDest;
       if (targetRegion !== regionKey && REGION_FILES[targetRegion]) {
         window.location.href = REGION_FILES[targetRegion];
       } else {
@@ -1075,7 +1101,7 @@ function initTripApp() {
     currentNights = Math.max(1, Math.min(30, parseInt(n, 10) || 7));
     try { localStorage.setItem('garda_nights', currentNights); } catch (e) {}
     if (isMultiStageEnabled) {
-      if (regionKey === 'pisa') {
+      if (regionKey !== 'garda') {
         stage2Nights = Math.max(2, Math.min(totalVacationNights - 2, currentNights));
         stage1Nights = Math.max(2, totalVacationNights - stage2Nights);
       } else {
@@ -1123,18 +1149,26 @@ function initTripApp() {
 
   function updateFuelCost() {
     let distanceTotal = regData.distanceRoundtrip;
-    if (isMultiStageEnabled) {
-      // Trasa łączona: Piastów -> Etap 1 + transfer do Etapu 2 + powrót z Etapu 2 do Piastowa
-      const distStage1 = tripPlan === 'venice_pisa' ? 1240 : 1315;
+    let activePlanKey = tripPlan;
+    if (regionKey === 'istria') activePlanKey = 'garda_istria';
+    else if (regionKey === 'venice') activePlanKey = 'garda_venice';
+    else if (regionKey === 'pisa') activePlanKey = 'garda_pisa';
+
+    const isStageTwoRegion = regionKey !== 'garda';
+    const showTwoStages = isMultiStageEnabled || isStageTwoRegion;
+
+    if (showTwoStages) {
+      // Baza: Piastów -> Garda (1315 km) + transfer + powrót z Etapu 2
+      const distStage1 = 1315;
       let distTransfer = 275;
       let distReturn = 1480;
 
-      if (tripPlan === 'venice_pisa') {
-        distTransfer = 320;
-        distReturn = 1480;
-      } else if (tripPlan === 'garda_istria') {
+      if (activePlanKey === 'garda_venice') {
+        distTransfer = 160;
+        distReturn = 1240;
+      } else if (activePlanKey === 'garda_istria') {
         distTransfer = 350;
-        distReturn = 1240; // Powrót z Istrii jest o 240 km krótszy niż z Toskanii
+        distReturn = 1240;
       }
       distanceTotal = distStage1 + distTransfer + distReturn;
     }
@@ -1151,11 +1185,15 @@ function initTripApp() {
     const subEl = document.getElementById('fuel-calc-sub');
 
     if (titleEl) {
-      titleEl.textContent = isMultiStageEnabled
-        ? `⛽ Koszt paliwa w pętli 2-etapowej (${tripPlan === 'garda_pisa' ? 'Garda + Piza' : 'Wenecja + Piza'} · ~${DISTANCE_ROUNDTRIP.toLocaleString('pl-PL')} km łącznie)`
+      const planName = activePlanKey === 'garda_pisa' ? 'Garda + Piza' : (activePlanKey === 'garda_venice' ? 'Garda + Wenecja' : 'Garda + Istria');
+      titleEl.textContent = showTwoStages
+        ? `⛽ Koszt paliwa w pętli 2-etapowej (${planName} · ~${DISTANCE_ROUNDTRIP.toLocaleString('pl-PL')} km łącznie)`
         : `⛽ Szacunkowy koszt paliwa (${regData.name} · ${DISTANCE_ROUNDTRIP.toLocaleString('pl-PL')} km w obie strony)`;
     }
-    if (subEl) subEl.textContent = isMultiStageEnabled ? `Trasa: Piastów ➔ Etap 1 ➔ Piza ➔ Piastów (~${DISTANCE_ROUNDTRIP.toLocaleString('pl-PL')} km)` : `Trasa: Piastów ⇄ ${regData.shortName} (2 × ${regData.distanceOneWay.toLocaleString('pl-PL')} km)`;
+    if (subEl) {
+      const destName = activePlanKey === 'garda_pisa' ? 'Piza' : (activePlanKey === 'garda_venice' ? 'Wenecja' : 'Istria');
+      subEl.textContent = showTwoStages ? `Trasa: Piastów ➔ Garda ➔ ${destName} ➔ Piastów (~${DISTANCE_ROUNDTRIP.toLocaleString('pl-PL')} km)` : `Trasa: Piastów ⇄ ${regData.shortName} (2 × ${regData.distanceOneWay.toLocaleString('pl-PL')} km)`;
+    }
     if (totalEl) totalEl.innerHTML = `~${costPlnTotal.toLocaleString('pl-PL')} zł <small style="font-size:12.5px;color:#557082;font-weight:600">(~${costEurTotal.toLocaleString('pl-PL')} €)</small>`;
     if (litersEl) litersEl.innerHTML = `Zużycie: ~${Math.round(litersTotal)} l paliwa · 1 strona lądem: ~${costPlnOneWay.toLocaleString('pl-PL')} zł (~${costEurOneWay} €)`;
   }
@@ -1168,7 +1206,7 @@ function initTripApp() {
     const arrDate = new Date(depDate.getTime() + routeDuration * 3600 * 1000);
 
     let checkInDate;
-    if (isMultiStageEnabled && regionKey === 'pisa') {
+    if (isMultiStageEnabled && regionKey !== 'garda') {
       // W Pizie check-in następuje po zakończeniu Etapu 1
       const startBase = new Date(arrDate.getFullYear(), arrDate.getMonth(), arrDate.getDate());
       checkInDate = new Date(startBase.getFullYear(), startBase.getMonth(), startBase.getDate() + stage1Nights);
@@ -1417,7 +1455,7 @@ function initTripApp() {
   updateRouteTabInfo();
 
   if (isMultiStageEnabled) {
-    if (regionKey === 'pisa' && stage2Nights) {
+    if (regionKey !== 'garda' && stage2Nights) {
       currentNights = stage2Nights;
     } else if (stage1Nights) {
       currentNights = stage1Nights;
