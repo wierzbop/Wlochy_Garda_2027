@@ -170,6 +170,29 @@
       background: #fee2e2;
       color: #991b1b;
     }
+    .validation-pill {
+      display: block;
+      font-size: 11.5px;
+      border-radius: 8px;
+      padding: 7px 11px;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .validation-error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+    .validation-warning {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #854d0e;
+    }
+    .validation-info {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+    }
     @media (max-width: 860px) {
       .booking-grid {
         grid-template-columns: 1fr;
@@ -191,6 +214,7 @@
     <a href="garda_kempingi_2027_1.html" class="region-link">🏞️ Jezioro Garda</a>
     <a href="pisa.html" class="region-link">🏖️ Piza & Toskania (morze)</a>
     <a href="venice.html" class="region-link">🎭 Wenecja & Riwiera (morze)</a>
+    <a href="istria.html" class="region-link">🇭🇷 Istria (Chorwacja)</a>
     <a href="rezerwacje.html" class="region-link active">📋 Moje Rezerwacje</a>
     <a href="metodologia_cen.html" class="region-link" style="margin-left:auto;background:#0d3d59;border-color:#386b8c" title="Zobacz jak liczymy ceny i porównania">ℹ️ Metodologia Cen</a>
     <a href="dokumentacja.html" class="region-link" title="Pełna dokumentacja techniczna i architektoniczna">📖 Dokumentacja</a>
@@ -202,7 +226,7 @@
         <!-- ETAP 1 -->
         <div class="booking-card">
           <h3>
-            <span>🏕️ Etap 1: Pierwszy kemping</span>
+            <span>🏕️ Etap 1: Pierwszy kemping <span id="stage1-status-badge" class="badge" style="margin-left:8px;font-size:11px"></span></span>
             <span id="toast-save" class="toast-pill">✓ Zapisano automatycznie</span>
           </h3>
           <div class="form-row">
@@ -225,6 +249,7 @@
               <input type="number" id="stage1-nights" class="form-control" min="1" max="30" value="6">
             </div>
           </div>
+          <div id="stage1-date-validation"></div>
           <div class="form-row">
             <div class="form-group">
               <label for="stage1-operator">Operator / Pośrednik:</label>
@@ -241,12 +266,12 @@
             </div>
             <div class="form-group">
               <label for="stage1-booking-nr">Nr rezerwacji / voucher:</label>
-              <input type="text" id="stage1-booking-nr" class="form-control" placeholder="np. EC-2027-XXXX">
+              <input type="text" id="stage1-booking-nr" class="form-control" placeholder="Wpisz nr, np. EC-2027-XXXX (lub puste = szacunek)">
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label for="stage1-price-unit">Cena za 1 domek (€ lub zł):</label>
+              <label for="stage1-price-unit">Cena za domek (€ lub zł):</label>
               <div class="price-input-group">
                 <input type="number" id="stage1-price-unit" class="form-control" step="1" value="950">
                 <select id="stage1-currency" class="form-control">
@@ -256,11 +281,7 @@
               </div>
             </div>
             <div class="form-group">
-              <label for="stage1-unit-count">Liczba domków:</label>
-              <input type="number" id="stage1-unit-count" class="form-control" min="1" max="5" value="2">
-            </div>
-            <div class="form-group">
-              <label for="stage1-extras">Dodatkowe opłaty (łącznie w zł):</label>
+              <label for="stage1-extras">Dodatkowe opłaty (PLN na domek):</label>
               <input type="number" id="stage1-extras" class="form-control" placeholder="klimatyczne, pościel itp." value="150">
             </div>
           </div>
@@ -277,17 +298,21 @@
         </div>
 
         <!-- PRZEŁĄCZNIK ETAPU 2 -->
-        <div style="margin-bottom:14px;display:flex;align-items:center;gap:10px">
-          <input type="checkbox" id="enable-stage2-check" style="width:18px;height:18px;cursor:pointer" checked>
-          <label for="enable-stage2-check" style="font-weight:700;color:#123c55;cursor:pointer;font-size:14px">
-            Planuję trasę 2-etapową (uwzględnij drugi kemping)
-          </label>
+        <div style="margin-bottom:16px;background:#f8fafc;border:1px solid #dce7ed;border-radius:12px;padding:12px 16px">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <input type="checkbox" id="enable-stage2-check" style="width:18px;height:18px;cursor:pointer" checked>
+            <label for="enable-stage2-check" style="font-weight:700;color:#123c55;cursor:pointer;font-size:14px">
+              Planuję trasę 2-etapową (uwzględnij drugi kemping)
+            </label>
+            <span id="stage-mode-hint" style="font-size:12px;color:#557082;margin-left:auto"></span>
+          </div>
+          <div id="stages-continuity-validation"></div>
         </div>
 
         <!-- ETAP 2 -->
         <div class="booking-card" id="stage2-card">
           <h3>
-            <span>🏖️ Etap 2: Drugi kemping</span>
+            <span>🏖️ Etap 2: Drugi kemping <span id="stage2-status-badge" class="badge" style="margin-left:8px;font-size:11px"></span></span>
           </h3>
           <div class="form-row">
             <div class="form-group" style="grid-column: 1 / -1">
@@ -309,6 +334,7 @@
               <input type="number" id="stage2-nights" class="form-control" min="1" max="30" value="8">
             </div>
           </div>
+          <div id="stage2-date-validation"></div>
           <div class="form-row">
             <div class="form-group">
               <label for="stage2-operator">Operator / Pośrednik:</label>
@@ -325,12 +351,12 @@
             </div>
             <div class="form-group">
               <label for="stage2-booking-nr">Nr rezerwacji / voucher:</label>
-              <input type="text" id="stage2-booking-nr" class="form-control" placeholder="np. EC-2027-YYYY">
+              <input type="text" id="stage2-booking-nr" class="form-control" placeholder="Wpisz nr, np. EC-2027-YYYY (lub puste = szacunek)">
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label for="stage2-price-unit">Cena za 1 domek (€ lub zł):</label>
+              <label for="stage2-price-unit">Cena za domek (€ lub zł):</label>
               <div class="price-input-group">
                 <input type="number" id="stage2-price-unit" class="form-control" step="1" value="1180">
                 <select id="stage2-currency" class="form-control">
@@ -340,11 +366,7 @@
               </div>
             </div>
             <div class="form-group">
-              <label for="stage2-unit-count">Liczba domków:</label>
-              <input type="number" id="stage2-unit-count" class="form-control" min="1" max="5" value="2">
-            </div>
-            <div class="form-group">
-              <label for="stage2-extras">Dodatkowe opłaty (łącznie w zł):</label>
+              <label for="stage2-extras">Dodatkowe opłaty (PLN na domek):</label>
               <input type="number" id="stage2-extras" class="form-control" placeholder="klimatyczne, pościel itp." value="180">
             </div>
           </div>
@@ -362,19 +384,19 @@
 
         <!-- KOSZTY TRANSPORTU -->
         <div class="booking-card">
-          <h3>🚗 Rzeczywiste koszty podróży (paliwo + winiety + autostrady)</h3>
+          <h3>🚗 Rzeczywiste koszty podróży i polisy (dla 1 auta / rodziny)</h3>
           <div class="form-row">
             <div class="form-group">
-              <label for="travel-toll-pln">Winiety i autostrady (PLN na 1 auto):</label>
+              <label for="travel-toll-pln">Winiety i autostrady (PLN na auto):</label>
               <input type="number" id="travel-toll-pln" class="form-control" value="500">
             </div>
             <div class="form-group">
-              <label for="travel-fuel-pln">Paliwo obie strony (PLN na 1 auto):</label>
+              <label for="travel-fuel-pln">Paliwo obie strony (PLN na auto):</label>
               <input type="number" id="travel-fuel-pln" class="form-control" value="1450">
             </div>
             <div class="form-group">
-              <label for="travel-cars-count">Liczba samochodów:</label>
-              <input type="number" id="travel-cars-count" class="form-control" min="1" max="4" value="2">
+              <label for="travel-insurance-pln">Ubezpieczenie turystyczne (PLN na rodzinę):</label>
+              <input type="number" id="travel-insurance-pln" class="form-control" value="250">
             </div>
           </div>
         </div>
@@ -383,10 +405,11 @@
       <!-- DASHBOARD PODSUMOWANIA -->
       <div>
         <div class="summary-card">
+          <div id="booking-source-banner" style="margin-bottom:12px;padding:9px 12px;border-radius:10px;font-size:11.5px;line-height:1.4"></div>
           <h3 style="margin:0 0 14px;color:#123c55;font-size:18px">📊 Podsumowanie Wydatków</h3>
           <div id="due-countdown-box" class="countdown-alert alert-info" style="display:none"></div>
           <div class="summary-kpi-block" style="background:#eefaf2;border:2px solid #22c55e">
-            <span style="font-size:11.5px;text-transform:uppercase;font-weight:800;color:#166534;letter-spacing:.4px">Dla 1 rodziny (4 os. + 1 auto):</span>
+            <span style="font-size:11.5px;text-transform:uppercase;font-weight:800;color:#166534;letter-spacing:.4px">Dla 1 rodziny (1 domek + auto + polisa):</span>
             <div id="sum-family-pln" class="summary-kpi-val" style="color:#166534;font-size:26px">0 zł</div>
             <div id="sum-family-eur" class="summary-kpi-sub" style="color:#22543d;font-weight:600">~0 €</div>
             <div id="sum-family-balance" style="margin-top:8px;padding-top:8px;border-top:1px dashed #a7f3d0;font-size:11.5px;color:#065f46;line-height:1.4">
@@ -394,13 +417,30 @@
             </div>
           </div>
           <div class="summary-kpi-block" style="background:#fefce8;border-color:#fef08a">
-            <span style="font-size:11.5px;text-transform:uppercase;font-weight:700;color:#854d0e;letter-spacing:.3px">Koszt na 1 osobę (w rodzinie):</span>
-            <div id="sum-person-pln" class="summary-kpi-val" style="color:#854d0e;font-size:20px">0 zł / os.</div>
-          </div>
-          <div class="summary-kpi-block" style="background:#f8fafc;border-color:#e2e8f0">
-            <span style="font-size:11px;text-transform:uppercase;font-weight:700;color:#64748b;letter-spacing:.3px">Razem cały wyjazd (2 domki · 8 osób):</span>
-            <div id="sum-total-pln" class="summary-kpi-val" style="font-size:19px;color:#475569">0 zł</div>
-            <div id="sum-total-eur" class="summary-kpi-sub">~0 €</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:4px">
+              <span style="font-size:11.5px;text-transform:uppercase;font-weight:700;color:#854d0e;letter-spacing:.3px">Koszt na 1 osobę w rodzinie:</span>
+              <div style="display:flex;align-items:center;gap:4px">
+                <label for="family-members-count" style="font-size:11px;font-weight:700;color:#854d0e">W Twojej rodzinie:</label>
+                <select id="family-members-count" class="form-control" style="width:auto;padding:2px 6px;font-size:12px;font-weight:700;border:1px solid #fde047;background:#fff;color:#854d0e;cursor:pointer">
+                  <option value="3">3 osoby</option>
+                  <option value="4" selected>4 osoby</option>
+                  <option value="2">2 osoby</option>
+                  <option value="5">5 osób</option>
+                </select>
+              </div>
+            </div>
+            <!-- TYLKO DOMEK -->
+            <div style="margin-top:4px;padding:6px 8px;background:rgba(255,255,255,0.7);border-radius:8px;border:1px solid #fde68a">
+              <div style="font-size:11px;font-weight:700;color:#713f12;text-transform:uppercase">Tylko noclegi (domek):</div>
+              <div id="sum-person-stay-pln" style="font-size:18px;font-weight:800;color:#854d0e">0 zł / os.</div>
+              <div id="sum-person-stay-alt" style="font-size:11px;color:#92400e;margin-top:2px"></div>
+            </div>
+            <!-- CAŁOŚĆ Z PALIWEM I POLISĄ -->
+            <div style="margin-top:6px;padding:6px 8px;background:rgba(255,255,255,0.7);border-radius:8px;border:1px solid #fde68a">
+              <div style="font-size:11px;font-weight:700;color:#713f12;text-transform:uppercase">Łącznie (domek + transport + polisa):</div>
+              <div id="sum-person-pln" style="font-size:18px;font-weight:800;color:#854d0e">0 zł / os.</div>
+              <div id="sum-person-alt" style="font-size:11px;color:#92400e;margin-top:2px"></div>
+            </div>
           </div>
 
           <div style="font-size:12px;color:#557082;margin:14px 0;line-height:1.45;border-top:1px dashed #cfdfe7;padding-top:10px">
@@ -411,6 +451,15 @@
             <button type="button" class="btn" id="btn-copy-summary" style="width:100%;justify-content:center;padding:11px;font-size:13.5px">
               📲 Kopiuj podsumowanie na WhatsApp
             </button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <button type="button" class="btn btn-secondary" id="btn-export-json" style="justify-content:center;font-size:11.5px" title="Pobierz plik z zapisanymi danymi na dysk">
+                💾 Eksportuj (JSON)
+              </button>
+              <label for="import-json-input" class="btn btn-secondary" style="justify-content:center;font-size:11.5px;margin:0;cursor:pointer" title="Wczytaj kopię danych z pliku JSON">
+                📂 Wczytaj kopię
+              </label>
+              <input type="file" id="import-json-input" accept=".json,application/json" style="display:none">
+            </div>
             <button type="button" class="btn btn-secondary" id="btn-reset-bookings" style="width:100%;justify-content:center;font-size:12px">
               Przywróć dane domyślne
             </button>
@@ -439,7 +488,8 @@
       const regionLabels = {
         garda: '🏞️ Jezioro Garda',
         venice: '🎭 Wenecja & Riwiera',
-        pisa: '🏖️ Piza & Toskania'
+        pisa: '🏖️ Piza & Toskania',
+        istria: '🇭🇷 Chorwacja (Istria)'
       };
 
       Object.keys(regionLabels).forEach(rKey => {
