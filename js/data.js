@@ -199,7 +199,7 @@ const REGIONS_DATA = {
           { type: 'bonus', text: 'Najniższa cena bazowa (od 100 €)', pts: +16 },
           { type: 'bonus', text: 'Kameralna atmosfera w gaju oliwnym', pts: +10 }
         ],
-        url: 'https://www.baiaholiday.com/en/camping-village/baia-holiday-garda-see/'
+        url: 'https://www.mybookingsite.io/inst/#home?propertyId=541NWwy5pRKgD3Gk7kQRzjLiz2xccBaTYxOTMz&JDRN=Y&lang=en&checkIn=2027-06-19&checkOut=2027-06-24&noofrooms=1&adult0=2&child0=1&RoomID=BLTEN,BLUXY,BNPRP,BNPR4'
       }
     ]
   },
@@ -461,7 +461,7 @@ const REGIONS_DATA = {
           { type: 'bonus', text: 'Klimatyzacja wliczona w cenę', pts: +12 },
           { type: 'bonus', text: 'Kilka piaszczystych zatoczek wokół kempingu', pts: +12 }
         ],
-        url: 'https://www.baiaholiday.com/en/destinations/lake-garda/concept-village-piccola-gardiola/'
+        url: 'https://www.baiaholiday.com/en/destinations/sardinia/centro-vacanze-isuledda/'
       },
       {
         isEurocamp: true,
