@@ -31,8 +31,7 @@ function initTripApp() {
   const REGION_FILES = {
     garda: 'garda_kempingi_2027_1.html',
     pisa: 'pisa.html',
-    venice: 'venice.html',
-    sardinia: 'sardynia.html'
+    venice: 'venice.html'
   };
 
   let currentNights = 7;
@@ -954,7 +953,7 @@ function initTripApp() {
 
     let wzMulti = isMultiStageEnabled;
     let wzPlan = tripPlan;
-    let wzSingleDest = regionKey === 'sardinia' ? 'garda' : regionKey;
+    let wzSingleDest = regionKey;
     let wzTotal = totalVacationNights;
     let wzS1 = Math.min(wzTotal - 2, stage1Nights);
 
