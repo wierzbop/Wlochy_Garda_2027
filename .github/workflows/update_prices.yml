@@ -2,8 +2,8 @@ name: Codzienna aktualizacja i archiwizacja cen
 
 on:
   schedule:
-    # Uruchomienie codziennie o 05:00 UTC (06:00 czasu zimowego / 07:00 letniego w PL)
-    - cron: '0 5 * * *'
+    # Dni robocze (pon-pt) o 11:30 UTC (12:30 zima / 13:30 lato w PL, tuż po publikacji Tabeli A przez NBP)
+    - cron: '30 11 * * 1-5'
   workflow_dispatch: # Możliwość uruchomienia ręcznego z poziomu GitHub Actions
 
 permissions:
@@ -19,7 +19,7 @@ jobs:
       - name: Konfiguracja Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Uruchomienie skryptu aktualizacji i kalkulacji delty
         run: node scripts/fetch_prices.js
