@@ -37,6 +37,7 @@ Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)
 ├── sardynia.html               # Widok regionu: Sardynia (opcja zawieszona w UI)
 ├── rezerwacje.html             # Menadżer rzeczywistych rezerwacji, kosztów i voucherów
 ├── metodologia_cen.html        # Raport metodologiczny i status monitoringu NBP
+├── README.md                   # Dokumentacja ogólna projektu
 ├── staticwebapp.config.json    # Konfiguracja nagłówków i routingu Azure SWA
 ├── css/
 │   └── style.css               # Wspólny arkusz stylów i design system
@@ -123,6 +124,18 @@ Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor
   - Krok 3: Unikanie stacji przy autostradzie w Austrii (narzut 0,35–0,45 €/l). Wskazanie zjazdów na stacje miejskie w Villach/Arnoldstein przed granicą włoską.
   - Krok 4: Tankowanie we Włoszech wyłącznie na stanowiskach *Self* (unikanie droższego *Servito*).
 
+### J. Moduł Rzeczywistych Rezerwacji (`rezerwacje.html` + `js/bookings.js`)
+- **Zarządzanie potwierdzonymi rezerwacjami:** Pozwala wybrać kemping z bazy `REGIONS_DATA` lub wpisać własny obiekt, wybrać operatora (Eurocamp, Booking.com, Recepcja bezpośrednia, Roan), standard domku oraz zapisać numer rezerwacji/vouchera.
+- **Dwukierunkowa synchronizacja kalendarza:** Zmiana daty check-in lub check-out automatycznie przelicza liczbę nocy i vice versa (`syncNightsFromDates`, `syncDatesFromNights`).
+- **Elastyczność walutowa:** Obsługa wprowadzania cen za domek w EUR lub PLN z natychmiastowym przeliczeniem według kursu NBP.
+- **Dashboard finansowy (Podział na 1 rodzinę):**
+  - **Koszt dla 1 rodziny (4 os. + 1 auto):** Główny, wyróżniony kafelek sumujący 1 domek z etapu 1 + 1 domek z etapu 2 + opłaty klimatyczne + paliwo i winiety dla 1 auta.
+  - **Koszt na 1 osobę:** Przeliczenie per capita w rodzinie.
+  - **Łączny koszt całego wyjazdu (8 osób / 2 domki / 2 auta):** Całościowy bilans wyprawy.
+- **Eksport i komunikacja:** Przycisk *„📲 Kopiuj podsumowanie na WhatsApp”* generujący sformatowaną wiadomość tekstową ze szczegółami obu etapów i kosztami do wysłania drugiej rodzinie.
+- **Autozapis stanu:** Pełna serializacja formularza w `localStorage.getItem('trip_actual_bookings_data')`.
+- **Odporność UI:** Pola cenowe zdefiniowane w klasie `.price-input-group` z `min-width: 0` eliminują ryzyko nakładania się selektora walut na sąsiednie kolumny siatki; linki nawigacyjne i pigułki etapów mają jawnie zdefiniowane style `:link` i `:visited`, co zapobiega zlewaniu się tekstu z ciemnym tłem paska nawigacji.
+
 ---
 
 ## 4. Architektura Monitoringu Cen i Kursu Walut
@@ -168,6 +181,7 @@ Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor
 | `garda_fuel_consumption` | `number` | Średnie spalanie w l/100 km (domyślnie 7.0). |
 | `garda_fuel_price_pln` | `number` | Cena litra paliwa w PLN (domyślnie 6.65). |
 | `garda_fuel_price_eur` | `number` | Cena litra paliwa w EUR (domyślnie 1.55). |
+| `trip_actual_bookings_data` | `string` (JSON) | Obiekt z danymi potwierdzonych rezerwacji kempingów, voucherów, opłat i transportu z `rezerwacje.html`. |
 
 ---
 

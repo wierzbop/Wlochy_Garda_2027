@@ -1,0 +1,133 @@
+# 🇮🇹 Włochy 2027 – Planer Wyjazdu, Porównywarka Kempingów i Menedżer Rezerwacji
+
+Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizację kosztową oraz bieżące zarządzanie rezerwacjami i budżetem wakacyjnego wyjazdu do Włoch (Jezioro Garda, Wenecja/Adriatyk, Piza/Toskania) w terminie **18.06 – 04.07.2027**.
+
+🌐 **Wersja live (GitHub Pages):** [https://wierzbop.github.io/Wlochy_Garda_2027/](https://wierzbop.github.io/Wlochy_Garda_2027/)
+
+---
+
+## 🎯 Założenia Logistyczne i Profil Grupy
+
+- **Uczestnicy:** 2 zaprzyjaźnione rodziny, łącznie 8 osób (4 dorosłych + 4 dzieci).
+- **Pojazdy:** 2 samochody osobowe.
+- **Punkt startu i mety:** Piastów / Pruszków (woj. mazowieckie, węzeł A2/S2/A1).
+- **Zakwaterowanie:** 2 niezależne, w pełni wyposażone domki holenderskie (mobile home) 2- lub 3-sypialniowe z klimatyzacją, aneksem kuchennym i zadaszonym tarasem.
+- **Formuły podróży:**
+  - **Trasa 2-etapowa (Objazdowa):**
+    - **Wariant A:** Jezioro Garda (6 nocy) ➔ przełęcz Cisa / A15 (~275 km) ➔ Piza & Wybrzeże Toskanii (8 nocy).
+    - **Wariant B:** Wenecja & Cavallino (6 nocy) ➔ Bolonia / A1 (~320 km) ➔ Piza & Wybrzeże Toskanii (8 nocy).
+  - **Pobyt stacjonarny 1-etapowy:** Pełne 10–14 nocy spędzane w jednym wybranym regionie.
+- **Harmonogram tranzytu:** Start w piątek 18.06.2027 o 21:30 z Piastowa, dojazd nad Gardę/Wenecję w sobotę w oknie 12:00–14:00 (omijanie porannych korków i gotowość na odbiór kluczy o 15:00). Powrót z Toskanii w sobotę wieczorem, przyjazd do Polski w niedzielę przed południem.
+
+---
+
+## 🚀 Kluczowe Funkcjonalności Aplikacji
+
+### 1. Interaktywny Kreator Planu (Onboarding Wizard)
+- Dynamiczny kreator pozwalający wybrać trasę, łączną liczbę nocy (10–14) oraz podział dni między etapami z automatyczną synchronizacją dat kalendarzowych.
+
+### 2. Porównywarka Cen i Standardów Eurocamp vs Booking.com
+- Prezentacja stawek dla 4 standardów Eurocamp: **Classic (-12%)**, **Comfort ⭐ (Rekomendowany Sweet Spot, -6%)**, **Azure Lounge (1.0x)** oraz **Premium (+25%)**.
+- Model sezonowości (`getStageDatesAndSeason`): dynamiczne ważenie stawek z uwzględnieniem skoku cenowego po 25 czerwca (+18%) i w lipcu (+45%).
+- Wyliczanie szacowanych oszczędności przy wczesnej rezerwacji hurtowej u touroperatorów vs stawki bezpośrednie na Booking.com.
+- Generowanie bezpośrednich linków do rezerwacji z automatycznie przekazywanymi parametrami check-in, check-out i liczbą nocy.
+
+### 3. Interaktywne Mapy Kwaterunku (Leaflet.js)
+- Precyzyjne lokalizacje kempingów z numeracją pinezek, kartami bocznymi i dymkami popup zawierającymi pełne wyliczenie kosztów dla 1 i 2 domków.
+
+### 4. Algorytm Scoringu Opłacalności (Ranking)
+- Wyjściowa pula 100 pkt. Kary za ukryte opłaty (obowiązkowe sprzątanie, zamrożenie kaucji), bonusy za darmową klimatyzację, parki wodne w cenie i bezpośredni dostęp do plaż.
+
+### 5. Logistyka Trasy, Paliwa i Opłat Drogowych
+- Asystent ETA klasyfikujący godziny przyjazdu (okna zatorów, szczyt turnusowy, cisza nocna na kempingu).
+- Kalkulator paliwa dla pełnej pętli (~3 070 – 3 115 km) oraz koszty winiet (Czechy, Austria) i bramek autostradowych (Włochy).
+- Przewodnik oszczędnego tankowania (omijanie drogich stacji autostradowych w Austrii i Czechach, zjazdy miejskie w Villach/Arnoldstein, tankowanie wyłącznie *Self* we Włoszech).
+
+### 6. Menedżer Rzeczywistych Rezerwacji (`rezerwacje.html`)
+- Wprowadzanie potwierdzonych kempingów (z bazy lub spoza listy), numerów voucherów, standardów i operatorów.
+- Rozliczanie rzeczywistych kosztów noclegów w EUR/PLN, opłat dodatkowych oraz kosztów transportu na auto.
+- Dashboard finansowy z priorytetem kosztu dla **1 rodziny** oraz wskaźnikiem na 1 osobę.
+- Autozapis w `localStorage` oraz funkcja generowania i kopiowania gotowego raportu na WhatsApp.
+
+### 7. Automatyczny Monitoring Kursu EUR/PLN (NBP)
+- Codzienny workflow GitHub Actions (`.github/workflows/update_prices.yml`) pobierający oficjalny kurs średni z API NBP Tabela A i zapisujący snapshot do `data/live_prices.json` oraz `data/prices_history.json`.
+- Dynamiczny fallback w przeglądarce bezpośrednio do endpointu NBP w przypadku pracy offline / lokalnej.
+
+---
+
+## 📂 Struktura Projektu
+
+```text
+├── index.html                   # Entry point z natychmiastowym przekierowaniem
+├── garda_kempingi_2027_1.html   # Widok regionu: Jezioro Garda
+├── pisa.html                    # Widok regionu: Piza & Wybrzeże Toskanii
+├── venice.html                  # Widok regionu: Wenecja & Riwiera Adriatyku
+├── sardynia.html                # Widok regionu: Sardynia (opcja zawieszona)
+├── rezerwacje.html              # Menedżer rzeczywistych rezerwacji i kosztów
+├── metodologia_cen.html         # Raport metodologiczny, benchmarki i status NBP
+├── staticwebapp.config.json     # Konfiguracja Azure Static Web Apps (routing i nagłówki)
+├── README.md                    # Niniejsza dokumentacja ogólna
+├── GEMINI.md                    # Szczegółowa dokumentacja techniczno-architektoniczna
+├── css/
+│   └── style.css                # Wspólny arkusz stylów, komponenty i responsywność
+├── js/
+│   ├── data.js                  # Model danych kempingów, parametrów tras i opłat
+│   ├── app.js                   # Główny silnik aplikacji, filtry, Leaflet, modal wizard
+│   └── bookings.js              # Silnik formularza i kalkulatora rezerwacji
+├── data/
+│   ├── live_prices.json         # Dzienny snapshot cenowy i kursu EUR/PLN
+│   └── prices_history.json      # Chronologiczne archiwum notowań kursów
+├── scripts/
+│   └── fetch_prices.js          # Skrypt Node.js odpytujący API NBP (dla GitHub Actions)
+└── .github/workflows/
+    └── update_prices.yml        # Harmonogram CRON (05:00 UTC) automatyzacji NBP
+```
+
+---
+
+## 🛠️ Technologie
+
+- **Frontend:** Czysty Vanilla JavaScript (ES6+), semantyczny HTML5, nowoczesny CSS3 (Grid, Flexbox, CSS Variables).
+- **Mapy:** Leaflet.js z podkładem Esri World Street Map.
+- **Format danych:** JSON.
+- **API Zewnętrzne:** Narodowy Bank Polski (NBP Web API).
+- **CI/CD & Hosting:** GitHub Actions (CRON), GitHub Pages / Azure Static Web Apps.
+
+---
+
+## 💻 Uruchomienie Lokalne
+
+Projekt nie wymaga instalowania żadnych zależności npm do działania w przeglądarce:
+
+1. Sklonuj repozytorium:
+   ```bash
+   git clone https://github.com/wierzbop/Wlochy_Garda_2027.git
+   cd Wlochy_Garda_2027
+   ```
+2. Otwórz plik `index.html` w dowolnej przeglądarce lub uruchom lokalny serwer HTTP (np. wtyczką *Live Server* w VS Code lub przez Pythona):
+   ```bash
+   python -m http.server 8000
+   ```
+   i wejdź na `http://localhost:8000`.
+
+3. *(Opcjonalnie)* Test ręcznego pobierania kursów NBP przez Node.js:
+   ```bash
+   node scripts/fetch_prices.js
+   ```
+
+---
+
+## 📋 Przechowywanie Danych Użytkownika (`localStorage`)
+
+Aplikacja działa w pełni po stronie klienta – wszystkie wybory (standardy, długości pobytów, dane wpisane w formularzu rezerwacji) są bezpiecznie zapamiętywane w pamięci przeglądarki pod kluczami:
+- `trip_actual_bookings_data` – stan formularza rzeczywistych rezerwacji.
+- `trip_wizard_completed` – flaga zakończenia konfiguracji początkowej.
+- `trip_multi_stage_enabled`, `trip_total_vacation_nights`, `trip_route_plan`, `trip_stage1_nights`, `trip_stage2_nights` – konfiguracja etapów podróży.
+- `eurocamp_tier` – preferowany standard domku.
+- `nbp_eur_rate` – ostatnio pobrany kurs walutowy.
+
+---
+
+## 📄 Licencja
+
+Projekt prywatny stworzony na potrzeby organizacji wyjazdu rodzinnego.
