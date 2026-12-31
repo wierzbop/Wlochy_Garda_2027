@@ -754,7 +754,7 @@ const REGIONS_DATA = {
           { type: 'bonus', text: 'Atrakcyjna cena za domek w szczycie czerwca', pts: +12 },
           { type: 'bonus', text: 'Urokliwy klimat portowego miasteczka Chioggia', pts: +8 }
         ],
-        url: 'https://www.villaggioisamar.com/en/'
+        url: 'https://www.villaggioisamar.com/'
       }
     ]
   },
@@ -1054,4 +1054,390 @@ const REGIONS_DATA = {
       }
     ]
   },
+  "szwajcaria-maggiore": {
+    "key": "szwajcaria-maggiore",
+    "name": "Szwajcaria · Jezioro Maggiore i Doliny Alpejskie",
+    "shortName": "Jezioro Maggiore (Szwajcaria)",
+    "routeTarget": "Eksploracja regionu Jezioro Maggiore, Locarno, Ascona oraz dolin Verzasca i Maggia",
+    "distanceOneWay": 1280,
+    "distanceRoundtrip": 2560,
+    "mapCenter": [
+      46.1667,
+      8.7833
+    ],
+    "mapZoom": 11,
+    "transferFromGarda": {
+      "name": "Transfer Etap 1 ➔ Etap 2: Garda ➔ Szwajcaria Jezioro Maggiore",
+      "distanceKm": 290,
+      "durationHours": "3h 30 min",
+      "tollEur": 22,
+      "routeDesc": "Z Peschiera del Garda autostradą A4 na zachód w kierunku Mediolanu, dalej obwodnicą A50/A8 w stronę Varese i przejścia granicznego Chiasso lub Stabio, a następnie szwajcarską autostradą A2 do Bellinzony i drogą A13 do Locarno."
+    },
+    "returnToPoland": {
+      "name": "Powrót do Polski: Szwajcaria Jezioro Maggiore ➔ Piastów",
+      "distanceKm": 1220,
+      "durationHours": "12h 30 min",
+      "tollEur": 45,
+      "routeDesc": "Z rejonu Jeziora Maggiore przez Szwajcarię (wymagana wnetta autostradowa 40 CHF) przez tunel św. Gotarda lub przełęcz, dalej autostradą A13 przez Bregenz (Austria) do Niemiec (autostrada A96/A9) i przez Czechy/Niemcy do węzła A2 w Piastowie."
+    },
+    "sites": [
+      {
+        "name": "Camping Campofelice",
+        "city": "Tenero",
+        "lat": 46.1825,
+        "lon": 8.8614,
+        "desc": "Luksusowy kemping bezpośrednio nad brzegiem Jeziora Maggiore, z prywatną plażą, dużym parkiem wodnym, boiskami sportowymi i nowoczesnym zapleczem sanitarnym.",
+        "unit": "Bungalow Deluxe (2 sypialnie)",
+        "tag": "Standard Premium",
+        "color": "#096c88",
+        "verdict": "Najlepszy wybór dla rodzin z dziećmi szukających wysokiego komfortu nad wodą.",
+        "minEur": 140,
+        "maxEur": 210,
+        "extras": "Klimatyzacja: w cenie; sprzątanie końcowe: 60 €; kaucja zwrotna: 150 €; podatek turystyczny płatny na miejscu",
+        "seasonCurve": [80, 115, 140, 210, 260, 95],
+        "penalties": [{ "type": "bonus", "text": "Wysoki standard i plaża nad jeziorem", "pts": 14 }],
+        "url": "https://www.campofelice.ch"
+      },
+      {
+        "name": "Camping Lido Mappo",
+        "city": "Minusio",
+        "lat": 46.1732,
+        "lon": 8.8245,
+        "desc": "Spokojny kemping położony tuż obok Locarno, oferujący bezpośredni dostęp do jeziora, własną przystań oraz doskonałą bazę wypadową do dolin Verzasca i Maggia.",
+        "unit": "Mobile Home Lake View",
+        "tag": "Widok na Jezioro",
+        "color": "#1b4d3e",
+        "verdict": "Idealna lokalizacja dla miłośników zwiedzania i pieszych wędrówek w Alpy.",
+        "minEur": 125,
+        "maxEur": 190,
+        "extras": "Klimatyzacja: w cenie; sprzątanie końcowe: 50 €; kaucja zwrotna: 100 €",
+        "seasonCurve": [70, 105, 125, 190, 240, 85],
+        "penalties": [{ "type": "bonus", "text": "Spokojne położenie blisko szlaków górskich", "pts": 12 }],
+        "url": "https://www.lidomappo.ch"
+      }
+    ]
+  },
+  lazurowe_wybrzeze: {
+    "key": "lazurowe_wybrzeze",
+    "name": "Francja · Lazurowe Wybrzeże i Prowansja",
+    "shortName": "Lazurowe Wybrzeże (Francja)",
+    "routeTarget": "Wybrzeże Morza Śródziemnego od Cannes po Menton",
+    "distanceOneWay": 1330,
+    "distanceRoundtrip": 2660,
+    "mapCenter": [
+      43.58,
+      7.12
+    ],
+    "mapZoom": 10,
+    "transferFromGarda": {
+      "name": "Transfer Etap 1 ➔ Etap 2: Garda ➔ Francja Lazurowe Wybrzeże",
+      "distanceKm": 440,
+      "durationHours": "4h 45 min",
+      "tollEur": 42,
+      "routeDesc": "Z Peschiera del Garda autostradą A4 na zachód w kierunku Mediolanu, dalej A7 na Genuę, a następnie malowniczą i wymagającą włoską A10 oraz francuską A8 w kierunku Nicei i Cannes."
+    },
+    "returnToPoland": {
+      "name": "Powrót do Polski: Francja Lazurowe Wybrzeże ➔ Piastów",
+      "distanceKm": 1550,
+      "durationHours": "14h 30 min",
+      "tollEur": 95,
+      "routeDesc": "Z Lazurowego Wybrzeża autostradą A8 przez Aix-en-Provence, dalej północną trasą A7/A6 przez Lyon, dolinę Rodanu, tunel pod Mont Blanc do Włoch (lub przez Szwajcarię z winietą), a stamtąd na północ przez Austrię i Czechy do węzła A1/A2 pod Warszawą."
+    },
+    "sites": [
+      {
+        "name": "Camping Holiday Green",
+        "city": "Fréjus",
+        "lat": 43.4623,
+        "lon": 6.7421,
+        "desc": "Luksusowy kemping w lesie piniowym niedaleko Fréjus, znany z ogromnego kompleksu basenów w stylu karaibskim, strefy spa oraz bliskości złotych plaż Lazurowego Wybrzeża.",
+        "unit": "Mobile Home VIP (2 sypialnie, taras)",
+        "tag": "Kompleks basenów",
+        "color": "#096c88",
+        "verdict": "Świetna baza wypadowa do Saint-Tropez i Cannes z doskonałą infrastrukturą dla rodzin.",
+        "minEur": 130,
+        "maxEur": 220,
+        "extras": "Klimatyzacja: w cenie; sprzątanie końcowe: 80 € lub we własnym zakresie; kaucja zwrotna: 150 €",
+        "url": "https://www.holidaygreen.com"
+      },
+      {
+        "name": "Camping Les Criques de Porteils",
+        "city": "Collioure",
+        "lat": 42.5261,
+        "lon": 3.0954,
+        "desc": "Kemping położony bezpośrednio nad brzegiem morza, w malowniczej zatoce z prywatnym dostępem do kamienistych plaż i krystalicznej wody. Spokojna atmosfera i niesamowite widoki.",
+        "unit": "Mobile Home Vista (z widokiem na morze)",
+        "tag": "Bezpośrednio nad morzem",
+        "color": "#128277",
+        "verdict": "Idealne miejsce dla miłośników nurkowania, spokojnego wypoczynku i malowniczych krajobrazów.",
+        "minEur": 140,
+        "maxEur": 240,
+        "extras": "Klimatyzacja: w cenie; sprzątanie końcowe: 70 €; kaucja zwrotna: 200 €",
+        "url": "https://www.lescriquesdeporteils.com"
+      }
+    ]
+  },
+  "austria_karyntia_jeziora": {
+    "key": "austria_karyntia_jeziora",
+    "name": "Austria · Karyntia i malownicze jeziora",
+    "shortName": "Karyntia (Austria)",
+    "routeTarget": "Wortsee, Villach i ciepłe alpejske jeziora Karyntii",
+    "distanceOneWay": 750,
+    "distanceRoundtrip": 1500,
+    "mapCenter": [
+      46.61,
+      14.26
+    ],
+    "mapZoom": 10,
+    "transferFromGarda": {
+      "name": "Transfer Etap 1 ➔ Etap 2: Garda ➔ Austria Karyntia jeziora",
+      "distanceKm": 390,
+      "durationHours": "4h 15 min",
+      "tollEur": 35,
+      "routeDesc": "Autostrada A22 z Gardy na północ, przez Prze Brenner lub Tarvisio (A23/A2) w kierunku Villach i Klagenfurtu."
+    },
+    "returnToPoland": {
+      "name": "Powrót do Polski: Austria Karyntia jeziora ➔ Piastów",
+      "distanceKm": 1050,
+      "durationHours": "11h 0 min",
+      "tollEur": 38,
+      "routeDesc": "Trasa przez Austria (A10 Tauern Autobahn lub A2 na Wiedeń), Czechy (Brno) oraz Ostrawę do granicy w Gorzyczkach, dalej autostradą A1 do węzła z S2/A2 pod Warszawą."
+    },
+    "sites": [
+      {
+        "name": "Camping Arneitz",
+        "city": "Faak am See",
+        "lat": 46.5783,
+        "lon": 13.9242,
+        "desc": "Doskonale wyposażony kemping tuż nad brzegiem turkusowego jeziora Faaker See. Oferuje świetną infrastrukturę sanitarną, restauracje, sklepy oraz bezpośredni dostęp do plaży.",
+        "unit": "AlpejskiDomek / Pitch Standard",
+        "tag": "Nad jeziorem Faaker See",
+        "color": "#096c88",
+        "verdict": "Idealna baza wypadowa na kąpiele w najcieplejszym jeziorze Karyntii i wycieczki w Alpy Gailtalskie.",
+        "minEur": 95,
+        "maxEur": 150,
+        "extras": "Prąd: w cenie; opłata klimatyczna: płatna na miejscu; pies: dozwolony",
+        "url": "https://www.arneitz.at"
+      },
+      {
+        "name": "Schluga Camping Hermagor",
+        "city": "Hermagor",
+        "lat": 46.6275,
+        "lon": 13.3711,
+        "desc": "Luksusowy kemping z krytym basenem, nowoczesną strefą spa oraz panoramicznym widokiem na góry. Położony w dolinie Gailtal, blisko jeziora Pressegger See.",
+        "unit": "Glamping / Comfort Pitch",
+        "tag": "Basen i Spa",
+        "color": "#1b8a5a",
+        "verdict": "Najwyższy standard sanitarny w regionie, doskonały na każdą pogodę dzięki krytemu basenowi.",
+        "minEur": 110,
+        "maxEur": 170,
+        "extras": "Basen kryty: w cenie; wellness: za dopłatą; Wi-Fi: gratis",
+        "url": "https://www.schluga.com"
+      }
+    ]
+  },
+  bari_apulia: {
+    "key": "bari_apulia",
+    "name": "Włochy · Apulia i Wybrzeże Bari",
+    "shortName": "Apulia / Bari (Włochy)",
+    "routeTarget": "Apulia, Bari, Polignano a Mare oraz dolina Itria (Alberobello)",
+    "distanceOneWay": 1840,
+    "distanceRoundtrip": 3680,
+    "mapCenter": [
+      41.05,
+      17.10
+    ],
+    "mapZoom": 10,
+    "transferFromGarda": {
+      "name": "Transfer Etap 1 ➔ Etap 2: Garda ➔ Bari (Apulia)",
+      "distanceKm": 810,
+      "durationHours": "7h 45 min",
+      "tollEur": 62,
+      "routeDesc": "Peschiera del Garda ➔ A22 Werona/Mantua ➔ A1 Modena/Bolonia ➔ A14 Autostrada Adriatica (Rimini ➔ Ankona ➔ Pescara ➔ Foggia) ➔ Bari. Płynny tranzyt wzdłuż wschodniego wybrzeża Włoch."
+    },
+    "returnToPoland": {
+      "name": "Powrót do Polski: Bari ➔ Piastów",
+      "distanceKm": 1840,
+      "durationHours": "18h 30 min",
+      "tollEur": 72,
+      "routeDesc": "Bari ➔ A14 na północ do Bolonii ➔ A13 Padwa ➔ A4/A23 Udine/Tarvisio ➔ Austria (A2 Villach/Wiedeń) ➔ Czechy (Brno/Ostrawa) ➔ Polska A1 Gorzyczki ➔ A2 Piastów (rekomendowany nocleg tranzytowy w okolicy Rimini/Ankony)."
+    },
+    "sites": [
+      {
+        "name": "Camping Atlantide Monopoli",
+        "city": "Monopoli / Capitolo",
+        "lat": 40.9125,
+        "lon": 17.3480,
+        "desc": "Kemping położony bezpośrednio przy piaszczystych zatoczkach Capitolo, na południe od Monopoli. Znakomita baza wypadowa na klify Polignano a Mare i słynne domki Trulli w Alberobello.",
+        "unit": "Mobile Home Deluxe Mare (2 sypialnie)",
+        "tag": "Piaszczyste zatoczki · Klify",
+        "color": "#096c88",
+        "verdict": "Piaszczyste zatoczki i doskonała baza do zwiedzania najpiękniejszych miasteczek Apulii.",
+        "minEur": 110,
+        "maxEur": 170,
+        "extras": "Klimatyzacja: w cenie; sprzątanie końcowe: 50 €; kaucja: 100 €; basen na miejscu",
+        "seasonCurve": [70, 105, 130, 210, 260, 90],
+        "penalties": [
+          { "type": "bonus", "text": "Bezpośrednie sąsiedztwo piaszczystych zatoczek Morza Adriatyckiego", "pts": 14 },
+          { "type": "bonus", "text": "Bliskość Polignano a Mare (15 km) i Alberobello (25 km)", "pts": 12 },
+          { "type": "penalty", "text": "Kaucja zwrotna 100 € przy zameldowaniu", "pts": -10 }
+        ],
+        "url": "https://www.campingatlantide.it"
+      },
+      {
+        "name": "Camping Village San Giorgio",
+        "city": "Bari / Torre a Mare",
+        "lat": 41.0850,
+        "lon": 17.0010,
+        "desc": "Ośrodek zlokalizowany tuż nad brzegiem morza, kilkanaście minut od zabytkowego centrum Bari (Bari Vecchia, bazylika św. Mikołaja). Dysponuje basenem olimpijskim i prywatnym zejściem do wody.",
+        "unit": "Bungalow / Mobile Home Superior (2 sypialnie)",
+        "tag": "Blisko Bari · Basen olimpijski",
+        "color": "#27ae60",
+        "verdict": "Najlepsza baza na zwiedzanie stolicy Apulii (Bari) oraz wypady wzdłuż riwiery.",
+        "minEur": 105,
+        "maxEur": 160,
+        "extras": "Klimatyzacja: w cenie; sprzątanie końcowe: własne (0 zł) lub 45 €; kaucja zwrotna: 100 €",
+        "seasonCurve": [65, 100, 125, 195, 245, 85],
+        "penalties": [
+          { "type": "bonus", "text": "Szybki dojazd do zabytkowego centrum Bari (ok. 12 km)", "pts": 14 },
+          { "type": "bonus", "text": "Duży basen pływacki i dostęp do morza", "pts": 10 },
+          { "type": "penalty", "text": "Kaucja zwrotna 100 €", "pts": -10 }
+        ],
+        "url": "https://www.sangiorgiovillage.it"
+      }
+    ]
+  },
+  "wlochy_apulia": {
+    "key": "wlochy_apulia",
+    "name": "Włochy · Apulia, Bari i Wybrzeże Adriatyku",
+    "shortName": "Apulia (Włochy)",
+    "routeTarget": "Wybrzeże Adriatyku, klify Polignano a Mare, Monopoli oraz Valle d'Itria z domkami trulli",
+    "distanceOneWay": 1880,
+    "distanceRoundtrip": 3760,
+    "mapCenter": [
+      40.85,
+      17.2
+    ],
+    "mapZoom": 9,
+    "transferFromGarda": {
+      "name": "Transfer Etap 1 ➔ Etap 2: Garda ➔ Włochy Apulia Bari i Wybrzeże Adriatyku",
+      "distanceKm": 845,
+      "durationHours": "8h 15 min",
+      "tollEur": 66,
+      "routeDesc": "Peschiera del Garda ➔ A22 Brennero w stronę Modeny ➔ węzeł z A1 w kierunku Bolonii ➔ A14 Autostrada Adriatica wzdłuż morza (Rimini, Ankona, Pescara, Foggia, Bari)"
+    },
+    "returnToPoland": {
+      "name": "Powrót do Polski: Włochy Apulia Bari i Wybrzeże Adriatyku ➔ Piastów",
+      "distanceKm": 1890,
+      "durationHours": "19h 30 min",
+      "tollEur": 115,
+      "routeDesc": "A14 (Bari ➔ Bolonia) ➔ A13 (Padwa) ➔ A4/A23 (Tarvisio) ➔ Austria A2 (Graz, Wiedeń) ➔ Czechy (Brno, Ostrawa) ➔ Polska A1 (Gliwice, Łódź) ➔ A2 (Piastów)"
+    },
+    "sites": [
+      {
+        "name": "Camping Atlantide Monopoli",
+        "city": "Monopoli (Bari)",
+        "lat": 40.9142,
+        "lon": 17.3385,
+        "desc": "Kemping położony bezpośrednio przy piaszczystych zatoczkach Morza Adriatyckiego w dzielnicy Capitolo. Posiada dwa baseny, zaplecze animacyjne oraz doskonałą lokalizację do zwiedzania Polignano a Mare i Alberobello.",
+        "unit": "Mobile Home Superior (2 sypialnie, taras, AC)",
+        "tag": "Baza wypadowa",
+        "color": "#096c88",
+        "verdict": "Bardzo dobra lokalizacja bezpośrednio nad morzem, zaledwie 45 km na południe od Bari.",
+        "minEur": 120,
+        "maxEur": 185,
+        "extras": "Klimatyzacja: w cenie; pościel i ręczniki: opcja (15 €/os.); sprzątanie końcowe: w cenie lub 40 €; kaucja: 100 €",
+        "url": "https://www.campingatlantide.it",
+        "seasonCurve": [
+          70,
+          100,
+          125,
+          190,
+          240,
+          85
+        ],
+        "penalties": [
+          {
+            "type": "bonus",
+            "text": "Sprawdzona lokalizacja kempingowa",
+            "pts": 12
+          },
+          {
+            "type": "penalty",
+            "text": "Kaucja zwrotna ok. 100 € przy zameldowaniu",
+            "pts": -10
+          }
+        ]
+      },
+      {
+        "name": "Meditur Village",
+        "city": "Carovigno (Brindisi)",
+        "lat": 40.7516,
+        "lon": 17.7121,
+        "desc": "Duży resort wakacyjny przy rezerwacie przyrody Torre Guaceto z bezpośrednim dostępem do plaży, kompleksem basenów olimpijskich, bogatym programem animacji i boiskami sportowymi.",
+        "unit": "Bungalow / Mobile Home Comfort (2 sypialnie)",
+        "tag": "Rodzinny kurort",
+        "color": "#28a745",
+        "verdict": "Świetna infrastruktura basenowa i łatwy dojazd z autostrady SS379, idealny na dłuższy relaks.",
+        "minEur": 130,
+        "maxEur": 210,
+        "extras": "Tessera Club (animacje/basen): w cenie pobytu; klimatyzacja: w cenie; kaucja: 150 €",
+        "url": "https://www.mediturvillage.it",
+        "seasonCurve": [
+          70,
+          100,
+          125,
+          190,
+          240,
+          85
+        ],
+        "penalties": [
+          {
+            "type": "bonus",
+            "text": "Sprawdzona lokalizacja kempingowa",
+            "pts": 12
+          },
+          {
+            "type": "penalty",
+            "text": "Kaucja zwrotna ok. 100 € przy zameldowaniu",
+            "pts": -10
+          }
+        ]
+      },
+      {
+        "name": "Camping Spiaggia Lunga",
+        "city": "Vieste (Gargano)",
+        "lat": 41.9056,
+        "lon": 16.1264,
+        "desc": "Jeden z najbardziej renomowanych kempingów półwyspu Gargano, położony w zatoce Santa Maria di Merino. Oferuje strefę morską oraz zadrzewioną strefę na wzgórzu, baseny, szkółkę windsurfingu i korty tenisowe.",
+        "unit": "Mobile Home Gargano Top (2 sypialnie, duża weranda)",
+        "tag": "Szeroka plaża",
+        "color": "#e07a5f",
+        "verdict": "Kultowy wybór w północnej części Apulii dla miłośników piaszczystych plaż i sportów wodnych.",
+        "minEur": 105,
+        "maxEur": 175,
+        "extras": "Serwis plażowy (parasol + 2 leżaki): w cenie; klimatyzacja: w cenie; kaucja: 100 €",
+        "url": "https://www.spiaggialunga.it",
+        "seasonCurve": [
+          70,
+          100,
+          125,
+          190,
+          240,
+          85
+        ],
+        "penalties": [
+          {
+            "type": "bonus",
+            "text": "Sprawdzona lokalizacja kempingowa",
+            "pts": 12
+          },
+          {
+            "type": "penalty",
+            "text": "Kaucja zwrotna ok. 100 € przy zameldowaniu",
+            "pts": -10
+          }
+        ]
+      }
+    ]
+  }
 };

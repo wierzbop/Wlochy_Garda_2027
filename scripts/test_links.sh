@@ -32,9 +32,9 @@ grep -E "url: 'https?://" | grep -v "/sardynia/" | sed -E "s/.*url: '([^']+)'.*/
 
   # Pobieramy nagłówki i treść z autoryzacją kontem domenowym SSPI (-U :)
   if [ -n "$PROXY_URL" ]; then
-    RESP=$(curl -k -s -L -m 15 --proxy-anyauth -U : -x "$PROXY_URL" -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" -H "Accept-Language: pl-PL,pl;q=0.9,en;q=0.8" -A "$USER_AGENT" -w "\n%{http_code}" "$URL")
+    RESP=$(curl -k -s -L --compressed -m 15 --proxy-anyauth -U : -x "$PROXY_URL" -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" -H "Accept-Language: pl-PL,pl;q=0.9,en;q=0.8" -H "Referer: https://www.google.com/" -A "$USER_AGENT" -w "\n%{http_code}" "$URL")
   else
-    RESP=$(curl -k -s -L -m 15 -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" -H "Accept-Language: pl-PL,pl;q=0.9,en;q=0.8" -A "$USER_AGENT" -w "\n%{http_code}" "$URL")
+    RESP=$(curl -k -s -L --compressed -m 15 -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" -H "Accept-Language: pl-PL,pl;q=0.9,en;q=0.8" -H "Referer: https://www.google.com/" -A "$USER_AGENT" -w "\n%{http_code}" "$URL")
   fi
 
   HTTP_CODE=$(echo "$RESP" | tail -n 1)

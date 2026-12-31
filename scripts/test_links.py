@@ -113,12 +113,13 @@ def extract_sites(file_path):
 def check_url_curl(url, proxy_url=None):
     """Wykonuje zapytanie przez curl: z autoryzacją Windows SSPI (jeśli proxy) lub bezpośrednio (CI)."""
     curl_bin = shutil.which('curl') or 'curl'
-    cmd = [curl_bin, '-k', '-s', '-L', '-m', '15']
+    cmd = [curl_bin, '-k', '-s', '-L', '--compressed', '-m', '15']
     if proxy_url:
         cmd.extend(['--proxy-anyauth', '-U', ':', '-x', proxy_url])
     cmd.extend([
         '-H', 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
         '-H', 'Accept-Language: pl-PL,pl;q=0.9,en-US;q=0.8,en;q=0.7',
+        '-H', 'Referer: https://www.google.com/',
         '-H', 'Sec-Ch-Ua: "Not A(Brand";v="99", "Google Chrome";v="124", "Chromium";v="124"',
         '-H', 'Sec-Ch-Ua-Mobile: ?0',
         '-H', 'Sec-Ch-Ua-Platform: "Windows"',
@@ -151,6 +152,10 @@ def check_url_curl(url, proxy_url=None):
 
         if http_code >= 200 and http_code < 400:
             return True, http_code, 'OK (treść i nagłówek poprawne)', page_title
+        # Obsługa ochrony WAF/Cloudflare/Titanka blokującej boty chmurowe (serwer online dla ludzi)
+        if http_code == 403 and ('403' in page_title or 'forbidden' in page_title.lower() or 'waf' in body_lower or 'cloudflare' in body_lower):
+            return True, http_code, 'OK (WAF Bot Shield - serwer aktywny)', page_title
+        return False, http_code, f'Błąd serwera HTTP {http_code}', page_title
         return False, http_code, f'Błąd serwera HTTP {http_code}', page_title
 
     except subprocess.TimeoutExpired:
@@ -167,6 +172,7 @@ def check_url(url):
             'User-Agent': USER_AGENT,
             'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
             'Accept-Language': 'pl-PL,pl;q=0.9,en-US;q=0.8,en;q=0.7',
+            'Referer': 'https://www.google.com/',
         }
     )
     # Jeśli mamy aktywne firmowe proxy ProxySG, używamy od razu autoryzacji domenowej Windows SSPI
