@@ -48,7 +48,7 @@ if (!apiKey) {
 }
 
 async function generateRegionData(regionName) {
-  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-1.5-flash'];
   const proxy = getCorporateProxy();
 
   const prompt = `Jesteś ekspertem logistyki wypraw samochodowych i turystyki kempingowej w Europie.
@@ -113,7 +113,7 @@ Wygeneruj w 100% poprawny kod JSON pasujący do formatu REGIONS_DATA w pliku js/
 
       if (proxy) {
         const curlArgs = [
-          '-k', '-s', '-L', '-m', '35',
+          '-k', '-s', '-L', '-m', '60',
           '-X', 'POST',
           '-H', 'Content-Type: application/json',
           '--data-binary', '@-',
@@ -126,6 +126,9 @@ Wygeneruj w 100% poprawny kod JSON pasujący do formatu REGIONS_DATA w pliku js/
           encoding: 'utf8',
           maxBuffer: 10 * 1024 * 1024
         });
+        if (curlRes.status !== 0) {
+          throw new Error(`cURL timeout lub błąd sieci (kod ${curlRes.status}): ${curlRes.stderr || 'brak odpowiedzi'}`);
+        }
         if (curlRes.error) throw curlRes.error;
         rawResponseText = curlRes.stdout;
       } else {
@@ -177,12 +180,28 @@ generateRegionData(queryArg)
     }
     const targetHtmlPath = path.join(regionsDir, `${data.key}.html`);
 
+    // Automatyczne uzupełnienie brakujących właściwości
+    if (Array.isArray(data.sites)) {
+      data.sites.forEach(s => {
+        if (!s.seasonCurve || !Array.isArray(s.seasonCurve)) {
+          s.seasonCurve = [70, 100, 125, 190, 240, 85];
+        }
+        if (!s.penalties || !Array.isArray(s.penalties)) {
+          s.penalties = [
+            { type: 'bonus', text: 'Sprawdzona lokalizacja kempingowa', pts: 12 },
+            { type: 'penalty', text: 'Kaucja zwrotna ok. 100 € przy zameldowaniu', pts: -10 }
+          ];
+        }
+      });
+    }
+
     // 1. Dopisanie do js/data.js
     if (fs.existsSync(dataJsPath)) {
       let content = fs.readFileSync(dataJsPath, 'utf8');
       if (!content.includes(`"${data.key}":`) && !content.includes(`${data.key}:`)) {
-        const regPayload = `  ${data.key}: ${JSON.stringify(data, null, 2).replace(/\n/g, '\n  ')},\n};`;
-        content = content.replace(/\n\s*\}\s*;\s*$/, `,\n${regPayload}`);
+        const safeKey = JSON.stringify(data.key);
+        const cleaned = content.replace(/,?\s*\}\s*;\s*$/, '');
+        content = `${cleaned},\n  ${safeKey}: ${JSON.stringify(data, null, 2).replace(/\n/g, '\n  ')}\n};\n`;
         fs.writeFileSync(dataJsPath, content, 'utf8');
         console.log(`💾 Zaktualizowano js/data.js o wpis '${data.key}'.`);
       } else {
@@ -213,12 +232,35 @@ generateRegionData(queryArg)
     <a href="../pisa.html" class="region-link">🏖️ Piza & Toskania</a>
     <a href="../venice.html" class="region-link">🎭 Wenecja & Riwiera</a>
     <a href="../istria.html" class="region-link">🇭🇷 Istria</a>
-    <a href="${data.key}.html" class="region-link active">✨ ${data.shortName}</a>
+    <a href="${data.key}.html" class="region-link active">✨ ${data.shortName || data.name}</a>
     <a href="../katalog_regionow.html" class="region-link" style="margin-left:auto;background:#7c3aed;border-color:#9333ea">📚 Baza Regionów</a>
     <a href="../rezerwacje.html" class="region-link" style="background:#1b6340;border-color:#2e9160">📋 Moje Rezerwacje</a>
   </div>
 
   <div id="trip-plan-container"></div>
+
+  <div class="control-bar">
+    <div class="nights-control">
+      <label for="nights-input" style="font-size:13.5px;font-weight:600;color:#123c55">📅 Długość pobytu:</label>
+      <div style="display:inline-flex;align-items:center;gap:4px">
+        <button type="button" id="nights-dec" class="btn btn-secondary" style="padding:4px 9px;font-size:13px;line-height:1">−</button>
+        <input type="number" id="nights-input" min="1" max="30" value="7" style="width:48px;padding:5px;text-align:center;font-weight:700;border:1px solid #bacbd5;border-radius:6px;font-size:13.5px">
+        <button type="button" id="nights-inc" class="btn btn-secondary" style="padding:4px 9px;font-size:13px;line-height:1">+</button>
+      </div>
+      <span id="nights-badge" style="font-size:13px;color:#096c88;font-weight:600">7 nocy</span>
+      <span id="stay-dates-chip" style="font-size:12px;background:#eef6f9;color:#123c55;border:1px solid #cfdfe7;padding:3px 9px;border-radius:12px;font-weight:600">od sob. 19.06</span>
+    </div>
+    <div style="font-size:12.5px;color:#557082">Koszty dla <b>1 rodziny (1 domek)</b> · Kurs 1 EUR = <b id="current-eur-rate">4,2850 zł</b></div>
+    <div class="tier-control-row">
+      <span style="font-size:12.5px;font-weight:700;color:#123c55">⛺ Standard domku:</span>
+      <div class="quick-chips" id="tier-chips">
+        <button type="button" class="chip-btn" data-tier="classic">Classic</button>
+        <button type="button" class="chip-btn active" data-tier="comfort">Comfort ⭐</button>
+        <button type="button" class="chip-btn" data-tier="azure">Azure Lounge</button>
+        <button type="button" class="chip-btn" data-tier="premium">Premium</button>
+      </div>
+    </div>
+  </div>
 
   <nav class="tabs-nav">
     <button type="button" class="tab-btn active" data-tab="tab-map">🗺️ Mapa i oferty</button>
@@ -231,12 +273,59 @@ generateRegionData(queryArg)
   <main>
     <div id="tab-map" class="tab-view active">
       <div class="layout">
-        <aside><div id="cards"></div></aside>
+        <aside>
+          <div class="notice"><b>Kempingi wygenerowane przez AI:</b> Oferty wygenerowane dla regionu ${data.name}.</div>
+          <div class="toolbar">
+            <input id="search" aria-label="Filtruj kempingi" placeholder="Szukaj po nazwie lub miejscowości…">
+            <button id="reset" class="btn btn-secondary" type="button">Wszystkie</button>
+          </div>
+          <div id="cards"></div>
+        </aside>
         <div id="map"></div>
       </div>
     </div>
+
+    <div id="tab-pricing" class="tab-view">
+      <div class="table-container">
+        <div class="table-card"><div class="table-wrapper"><table><thead><tr><th>#</th><th>Kemping</th><th>Miejscowość</th><th>Typ domku</th><th>1 noc (1 domek)</th><th id="th-stay1">7 nocy</th><th id="th-stay2">Razem 2 domki</th><th>Opłaty dodatkowe</th></tr></thead><tbody id="pricing-table-body"></tbody></table></div></div>
+      </div>
+    </div>
+
+    <div id="tab-ranking" class="tab-view">
+      <div class="table-container"><div id="ranking-list"></div></div>
+    </div>
+
+    <div id="tab-trends" class="tab-view">
+      <div class="table-container"><div class="chart-container"><h3 style="margin:0 0 6px;color:#123c55">📈 Zmiana cen domku w sezonie</h3><div id="chart-legend" class="chart-legend"></div><div style="overflow-x:auto"><div id="svg-chart-wrapper" style="min-width:620px"></div></div></div></div>
+    </div>
+
+    <div id="tab-route" class="tab-view">
+      <div class="table-container">
+        <div class="route-calc-box">
+          <div class="route-calc-grid">
+            <div><h3 style="margin:0;font-size:18px;color:#123c55">Start: Polska · Piastów</h3><span id="route-dest-sub" style="font-size:12.5px;color:#557082"></span></div>
+            <div class="eta-result-card"><div id="eta-display-time" class="eta-time-val">Sobota 19.06</div><div id="eta-stay-dates"></div><div id="eta-display-verdict"></div></div>
+          </div>
+        </div>
+        <div class="info-grid">
+          <div class="toll-card" style="grid-column:1/-1"><h4 id="route-guide-title">🛣️ Rekomendowana trasa</h4><div id="route-timeline-box" class="route-timeline"></div></div>
+          <div class="toll-card"><h4 id="toll-card-header">🎟️ Winiety i opłaty</h4><div id="toll-card-body"></div></div>
+          <div class="toll-card"><h4>⛽ Poradnik tankowania</h4><div id="fuel-tips-body"></div></div>
+        </div>
+      </div>
+    </div>
   </main>
+
+  <div id="details-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header"><div><span id="modal-tag" class="badge"></span><h2 id="modal-title"></h2><div id="modal-city"></div></div><button type="button" id="modal-close">&times;</button></div>
+      <div class="modal-body"><p id="modal-desc"></p><div class="modal-pricing-grid"><div class="metric-tile"><span>1 doba</span><strong id="modal-night"></strong></div><div class="metric-tile"><span id="modal-lbl-week1">Koszt 1 domku</span><strong id="modal-week1"></strong></div><div class="metric-tile"><span id="modal-lbl-week2">2 domki</span><strong id="modal-week2"></strong></div><div class="metric-tile"><span>1 osoba</span><strong id="modal-per-person"></strong></div></div><div style="background:#f7fafc;padding:12px;border-radius:10px;margin-top:10px"><p id="modal-extras"></p><p id="modal-linen"></p><p id="modal-deposit"></p></div></div>
+      <div class="modal-footer"><button type="button" id="modal-btn-map" class="btn btn-secondary">Pokaż na mapie</button><a id="modal-link" href="#" target="_blank" rel="noopener noreferrer" class="btn">Oferta ↗</a></div>
+    </div>
+  </div>
   <script src="../js/data.js"></script>
+  <script src="../js/routing.js"></script>
+  <script src="../js/wizard.js"></script>
   <script src="../js/app.js"></script>
 </body>
 </html>`;

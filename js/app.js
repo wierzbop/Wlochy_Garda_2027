@@ -284,12 +284,32 @@ function initTripApp() {
     };
   }
 
+  function normalizeSearchText(str) {
+    return (str || '')
+      .toLowerCase()
+      .replace(/ł/g, 'l')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  }
+
+  function matchesGeoQuery(textList, query) {
+    if (!query) return false;
+    const queryNorm = normalizeSearchText(query);
+    if (!queryNorm || queryNorm.length < 2) return false;
+    const combinedNorm = textList.map(normalizeSearchText).filter(Boolean).join(' ');
+    if (!combinedNorm) return false;
+    if (queryNorm.length >= 3 && combinedNorm.includes(queryNorm)) return true;
+    const words = combinedNorm.split(/[\s,·/()\-–—"']+/);
+    return words.some(w => w.startsWith(queryNorm));
+  }
+
   function renderTable(q = '') {
     if (!tbody) return;
-    const normQ = q.toLowerCase().trim();
+    const normQ = normalizeSearchText(q);
+    const isFiltered = normQ && normQ.length >= 2;
     tbody.innerHTML = sites.map((s, i) => {
-      const targetText = [s.name, s.city, s.unit, s.tag, s.extras, s.verdict].join(' ').toLowerCase();
-      if (normQ && !targetText.includes(normQ)) return '';
+      if (isFiltered && !matchesGeoQuery([s.name, s.city, s.tag], normQ)) return '';
       const p = calcPrices(s, currentNights);
       return `
         <tr>
@@ -749,12 +769,12 @@ function initTripApp() {
   function renderCards(q = '') {
     if (!cards) return;
     cards.innerHTML = '';
-    const normQ = q.toLowerCase().trim();
+    const normQ = normalizeSearchText(q);
+    const isFiltered = normQ && normQ.length >= 2;
     const matchedIndices = [];
 
     sites.forEach((s, i) => {
-      const searchTarget = [s.name, s.city, s.desc, s.tag, s.unit, s.verdict, s.extras].join(' ').toLowerCase();
-      if (normQ && !searchTarget.includes(normQ)) {
+      if (isFiltered && !matchesGeoQuery([s.name, s.city, s.tag], normQ)) {
         if (map && markers[i]) map.removeLayer(markers[i]);
         return;
       }
@@ -824,18 +844,17 @@ function initTripApp() {
       cards.appendChild(c);
     });
 
-    // Wyszukiwanie w pozostałych regionach
+    // Wyszukiwanie w pozostałych regionach (wyłącznie regiony, miasta, wyspy i kempingi)
     let crossMatches = [];
-    if (normQ && typeof REGIONS_DATA !== 'undefined') {
+    if (isFiltered && typeof REGIONS_DATA !== 'undefined') {
       Object.keys(REGIONS_DATA).forEach(otherKey => {
-        if (otherKey === regionKey) return;
+        if (otherKey === regionKey || otherKey === 'transfers' || otherKey === 'sardinia') return;
         const otherReg = REGIONS_DATA[otherKey];
         if (!otherReg || !Array.isArray(otherReg.sites)) return;
-        const otherName = (otherReg.name || '').toLowerCase();
-        const otherShort = (otherReg.shortName || '').toLowerCase();
-        const regMatch = otherName.includes(normQ) || otherShort.includes(normQ);
+        const regGeoTexts = [otherReg.name, otherReg.shortName, otherReg.routeTarget, otherKey];
+        const regMatch = matchesGeoQuery(regGeoTexts, normQ);
         const matchingSites = otherReg.sites.filter(s =>
-          [s.name || '', s.city || '', s.desc || '', s.tag || '', s.unit || ''].join(' ').toLowerCase().includes(normQ)
+          matchesGeoQuery([s.name, s.city, s.tag], normQ)
         );
         if (regMatch || matchingSites.length > 0) {
           const targetUrl = (window.TripRouting && typeof TripRouting.getRegionUrl === 'function')
@@ -866,7 +885,7 @@ function initTripApp() {
       cards.prepend(banner);
     }
 
-    if (matchedIndices.length === 0 && crossMatches.length === 0 && normQ) {
+    if (isFiltered && matchedIndices.length === 0 && crossMatches.length === 0) {
       const noRes = document.createElement('div');
       noRes.className = 'no-results-box';
       noRes.innerHTML = `

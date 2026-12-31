@@ -37,7 +37,14 @@ REGION_NAMES = {
     'garda': 'Garda',
     'pisa': 'Piza',
     'venice': 'Wenecja',
-    'istria': 'Istria'
+    'istria': 'Istria',
+    'slowenia_bled': 'Bled (Słowenia)',
+    'balaton': 'Balaton (Węgry)',
+    'szwajcaria-maggiore': 'Jezioro Maggiore (Szwajcaria)',
+    'lazurowe_wybrzeze': 'Lazurowe Wybrzeże',
+    'austria_karyntia_jeziora': 'Karyntia (Austria)',
+    'bari_apulia': 'Apulia / Bari',
+    'wlochy_apulia': 'Apulia (Włochy)'
 }
 
 def get_configured_opener():
@@ -78,7 +85,7 @@ def extract_sites(file_path):
 
     for line in lines:
         line_clean = line.strip()
-        m_reg = re.match(r"^\s*([a-zA-Z0-9_]+):\s*\{", line)
+        m_reg = re.match(r'^\s*["\']?([a-zA-Z0-9_-]+)["\']?\s*:\s*\{', line)
         if m_reg:
             current_region = m_reg.group(1)
 
@@ -90,13 +97,13 @@ def extract_sites(file_path):
         if m_euro:
             current_is_eurocamp = (m_euro.group(1) == 'true')
 
-        m_name = re.search(r"name:\s*'([^']+)'", line_clean)
+        m_name = re.search(r'["\']?name["\']?\s*:\s*["\']([^"\']+)["\']', line_clean)
         if m_name and not line_clean.startswith('//'):
             name = m_name.group(1)
             if not name.startswith('Transfer') and not name.startswith('Powrót'):
                 current_name = name
 
-        m_url = re.search(r"url:\s*'([^']+)'", line_clean)
+        m_url = re.search(r'["\']?url["\']?\s*:\s*["\']([^"\']+)["\']', line_clean)
         if m_url and current_name:
             if '/sardynia/' not in m_url.group(1):
                 sites.append({
@@ -155,7 +162,6 @@ def check_url_curl(url, proxy_url=None):
         # Obsługa ochrony WAF/Cloudflare/Titanka blokującej boty chmurowe (serwer online dla ludzi)
         if http_code == 403 and ('403' in page_title or 'forbidden' in page_title.lower() or 'waf' in body_lower or 'cloudflare' in body_lower):
             return True, http_code, 'OK (WAF Bot Shield - serwer aktywny)', page_title
-        return False, http_code, f'Błąd serwera HTTP {http_code}', page_title
         return False, http_code, f'Błąd serwera HTTP {http_code}', page_title
 
     except subprocess.TimeoutExpired:

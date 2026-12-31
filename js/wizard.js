@@ -142,7 +142,7 @@ const TripWizard = (function () {
 
     function populateSelects(q = '') {
       const normQ = q.toLowerCase().trim();
-      const keys = Object.keys(REGIONS_DATA).filter(k => k !== 'transfers');
+      const keys = Object.keys(REGIONS_DATA).filter(k => k !== 'transfers' && k !== 'sardinia');
       const filtered = keys.filter(k => {
         const r = REGIONS_DATA[k];
         if (!normQ) return true;

@@ -24,8 +24,8 @@ Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizac
 
 ## 🚀 Kluczowe Funkcjonalności Aplikacji
 
-### 1. Interaktywny Kreator Planu (Onboarding Wizard)
-- Dynamiczny kreator pozwalający wybrać trasę, łączną liczbę nocy (10–14) oraz podział dni między etapami z automatyczną synchronizacją dat kalendarzowych.
+### 1. Interaktywny Kreator Planu i Dynamiczny Planer Tras (`js/wizard.js`)
+- Dynamiczny kreator z wyszukiwarką regionów (`#wz-region-search`), przyciskami szybkich pętli (*Balaton ➔ Istria*, *Garda ➔ Bari* itp.) oraz podglądem na żywo estymowanych kilometrów, winiet i paliwa.
 
 ### 2. Porównywarka Cen i Standardów Eurocamp vs Booking.com
 - Prezentacja stawek dla 4 standardów Eurocamp: **Classic (-12%)**, **Comfort ⭐ (Rekomendowany Sweet Spot, -6%)**, **Azure Lounge (1.0x)** oraz **Premium (+25%)**.
@@ -39,8 +39,9 @@ Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizac
 ### 4. Algorytm Scoringu Opłacalności (Ranking)
 - Wyjściowa pula 100 pkt. Kary za ukryte opłaty (obowiązkowe sprzątanie, zamrożenie kaucji), bonusy za darmową klimatyzację, parki wodne w cenie i bezpośredni dostęp do plaż.
 
-### 5. Logistyka Trasy, Paliwa i Opłat Drogowych
+### 5. Logistyka Trasy, Paliwa i Opłat Drogowych (`js/routing.js`)
 - Asystent ETA klasyfikujący godziny przyjazdu (okna zatorów, szczyt turnusowy, cisza nocna na kempingu).
+- Silnik `TripRouting` dynamicznie wyliczający odległości geodezyjne (Haversine), czas tranzytu, opłaty drogowe i koszty paliwa dla dowolnej pętli 2-etapowej lub pobytu stacjonarnego.
 - Kalkulator paliwa dla pełnej pętli (~3 070 – 3 115 km) oraz koszty winiet (Czechy, Austria) i bramek autostradowych (Włochy).
 - Przewodnik oszczędnego tankowania (omijanie drogich stacji autostradowych w Austrii i Czechach, zjazdy miejskie w Villach/Arnoldstein, tankowanie wyłącznie *Self* we Włoszech).
 
@@ -71,7 +72,14 @@ Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizac
 ├── sardynia.html                # Widok regionu: Sardynia (opcja zawieszona)
 ├── ai_integracja.html           # Generator i analiza integracji z AI (Gemini Flash 0 zł)
 ├── katalog_regionow.html        # Baza wiedzy i katalog regionów (CORE + AI)
-├── regions/                     # Podkatalog na strony HTML generowane przez AI
+├── regions/                     # Podkatalog ze zdeployowanymi podstronami kierunków alternatywnych / AI
+│   ├── austria_karyntia_jeziora.html  # Austria (Faaker See / Hermagor)
+│   ├── balaton.html                   # Węgry (Jezioro Balaton)
+│   ├── bari_apulia.html               # Włochy (Wybrzeże Bari & Monopoli)
+│   ├── lazurowe_wybrzeze.html         # Francja (Fréjus / Lazurowe Wybrzeże)
+│   ├── slowenia_bled.html             # Słowenia (Jezioro Bled)
+│   ├── szwajcaria-maggiore.html       # Szwajcaria (Jezioro Maggiore)
+│   └── wlochy_apulia.html             # Włochy (Apulia / Brindisi)
 ├── rezerwacje.html              # Menedżer rzeczywistych rezerwacji i kosztów
 ├── metodologia_cen.html         # Raport metodologiczny, benchmarki i status NBP
 ├── staticwebapp.config.json     # Konfiguracja Azure Static Web Apps (routing i nagłówki)
@@ -81,6 +89,8 @@ Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizac
 │   └── style.css                # Wspólny arkusz stylów, komponenty i responsywność
 ├── js/
 │   ├── data.js                  # Model danych kempingów, parametrów tras i opłat
+│   ├── routing.js               # Silnik kalkulacji tras, odległości geodezyjnych, opłat i paliwa
+│   ├── wizard.js                # Kreator planu wyjazdu, wyszukiwarka regionów i podgląd na żywo
 │   ├── app.js                   # Główny silnik aplikacji, filtry, Leaflet, modal wizard
 │   └── bookings.js              # Silnik formularza i kalkulatora rezerwacji
 ├── data/
@@ -176,7 +186,7 @@ Wybierz: `GitHub.com` ➔ `HTTPS` ➔ `Set up gh as your Git credential helper` 
 Aplikacja działa w pełni po stronie klienta – wszystkie wybory (standardy, długości pobytów, dane wpisane w formularzu rezerwacji) są bezpiecznie zapamiętywane w pamięci przeglądarki pod kluczami:
 - `trip_actual_bookings_data` – stan formularza rzeczywistych rezerwacji.
 - `trip_wizard_completed` – flaga zakończenia konfiguracji początkowej.
-- `trip_multi_stage_enabled`, `trip_total_vacation_nights`, `trip_route_plan` (`'garda_pisa'`, `'garda_venice'`, `'garda_istria'`), `trip_stage1_nights`, `trip_stage2_nights` – konfiguracja etapów podróży.
+- `trip_multi_stage_enabled`, `trip_total_vacation_nights`, `trip_stage1_region`, `trip_stage2_region`, `trip_route_plan`, `trip_stage1_nights`, `trip_stage2_nights` – konfiguracja etapów i regionów podróży.
 - `eurocamp_tier` – preferowany standard domku.
 - `nbp_eur_rate` – ostatnio pobrany kurs walutowy.
 

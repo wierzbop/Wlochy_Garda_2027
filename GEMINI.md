@@ -42,13 +42,22 @@ Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)
 ├── dokumentacja.html           # Kompletna dokumentacja techniczna w formacie HTML
 ├── ai_integracja.html          # Analiza i plany integracji z LLM (Gemini Flash 0 zł)
 ├── katalog_regionow.html       # Katalog stałych tras oraz baza wygenerowanych regionów AI
-├── regions/                    # Podkatalog na podstrony generowane przez AI
+├── regions/                    # Podkatalog na podstrony generowane przez AI (zdeployowane na GitHub Pages)
+│   ├── austria_karyntia_jeziora.html  # Austria: Karyntia (Faaker See, Pressegger See)
+│   ├── balaton.html                   # Węgry: Balaton (Siófok, Zamárdi)
+│   ├── bari_apulia.html               # Włochy: Wybrzeże Bari & Monopoli
+│   ├── lazurowe_wybrzeze.html         # Francja: Lazurowe Wybrzeże i Prowansja
+│   ├── slowenia_bled.html             # Słowenia: Jezioro Bled i Alpy Julijskie
+│   ├── szwajcaria-maggiore.html       # Szwajcaria: Jezioro Maggiore (Tenero, Locarno)
+│   └── wlochy_apulia.html             # Włochy: Apulia, Brindisi & Gargano
 ├── README.md                   # Dokumentacja ogólna projektu
 ├── staticwebapp.config.json    # Konfiguracja nagłówków i routingu Azure SWA
 ├── css/
 │   └── style.css               # Wspólny arkusz stylów i design system
 ├── js/
 │   ├── data.js                 # Model danych obiektów, transferów i opłat
+│   ├── routing.js              # Moduł kalkulacji tras, odległości geodezyjnych, opłat i paliwa
+│   ├── wizard.js               # Kreator planu wyjazdu, wyszukiwarka regionów i podgląd na żywo
 │   ├── bookings.js             # Silnik kalkulatora i zapisu rezerwacji (rezerwacje.html)
 │   ├── ai_service.js           # Niezależny moduł integracji z darmowym modelem Gemini Flash (0 zł)
 │   └── app.js                  # Silnik aplikacji, kalkulatory, Leaflet, UI
@@ -70,14 +79,16 @@ Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)
 
 ## 3. Szczegółowy Opis Modułów Aplikacji
 
-### A. Kreator Planu Wyjazdu (Onboarding Wizard Modal)
+### A. Kreator Planu Wyjazdu i Dynamiczny Planer Tras (`js/wizard.js` + `js/routing.js`)
 - Uruchamia się automatycznie przy pierwszej wizycie (flaga `localStorage.getItem('trip_wizard_completed')`).
+- Zrealizowany jako samodzielny moduł `TripWizard` w `js/wizard.js` współpracujący z silnikiem logistycznym `TripRouting` w `js/routing.js`.
 - Pozwala skonfigurować:
-  1. Formułę podróży: Objazdowa 2-etapowa (`isMultiStageEnabled = true`) vs Stacjonarna 1-etapowa (`isMultiStageEnabled = false`).
-  2. Trasę: `Garda ➔ Piza`, `Garda ➔ Wenecja` lub `Garda ➔ Istria` (albo pojedynczy region).
-  3. Łączny czas urlopu: 10, 11, 12, 13 lub 14 nocy we Włoszech.
-  4. Podział nocy między etapami przy użyciu dynamicznego suwaka (`range`), z automatycznym wyliczaniem dni i formatowaniem dat.
-- Po zatwierdzeniu automatycznie przekierowuje użytkownika na właściwy plik HTML kempingu pierwszego wyboru.
+  1. **Wyszukiwarkę regionów:** natychmiastowe filtrowanie wszystkich destynacji w `REGIONS_DATA` (zarówno oficjalnego CORE, jak i kierunków wygenerowanych przez AI: Balaton, Istria, Bled, Karyntia, Bari, Szwajcaria, Lazurowe Wybrzeże).
+  2. **Formułę podróży:** Objazdowa 2-etapowa (`isMultiStageEnabled = true`) vs Stacjonarna 1-etapowa (`isMultiStageEnabled = false`).
+  3. **Dowolne zestawienie etapów:** Etap 1 i Etap 2 wybierane z pełnej listy lub z szybkich pętli (*Garda ➔ Piza*, *Garda ➔ Wenecja*, *Garda ➔ Istria*, *Balaton ➔ Istria*, *Garda ➔ Apulia/Bari*).
+  4. **Podgląd trasy na żywo (Live Route Preview):** natychmiastowa estymacja całkowitego kilometrażu pętli, odległości transferu, szacowanych opłat drogowych i kosztu paliwa.
+  5. **Łączny czas urlopu i podział nocy:** dynamiczny suwak (`range`) z przeliczaniem dat zameldowania, wymeldowania i powrotu do Polski.
+- Po zatwierdzeniu automatycznie synchronizuje stan i przekierowuje na odpowiednią stronę docelową (obsługa ścieżek głównych i podkatalogu `regions/`).
 
 ### B. Pasek Nawigacji i Kontroli Pętli Urlopowej
 - Wyświetla kontekstowy znacznik **„Jesteś tutaj”**, wskazujący oglądany etap.
@@ -136,9 +147,10 @@ Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor
   - Własna infrastruktura aquaparku w cenie (+14 do +18 pkt).
   - Bezpośrednie wyjście na plażę lub promenadę (+8 do +16 pkt).
 
-### I. Logistyka Trasy, Paliwa i Opłat Drogowych
+### I. Logistyka Trasy, Paliwa i Opłat Drogowych (`js/routing.js`)
+- **Niezależny silnik tranzytowy (`TripRouting`):** Oblicza odległości geodezyjne algorytmem Haversine z uwzględnieniem współczynnika krętości dróg autostradowych (`haversineDistanceKm`) dla dowolnych kombinacji etapów podróży.
 - **Kalkulator ETA:** bada godzinę wyjazdu i czas jazdy, klasyfikując ruch (poranny zator, szczyt turnusowy w sobotę, okno check-in 12:00–14:00, cisza nocna).
-- **Kalkulacja trasy i powrotu:** Dedykowane wyliczanie trasy powrotnej do Polski z kempingu drugiego wyboru (Piza: ~1 480 km, Istria: ~1 240 km, Wenecja: ~1 240 km) lub bezpośrednio z Gardy (~1 315 km) przy formule stacjonarnej.
+- **Kalkulacja trasy i powrotu:** Dynamiczne wyliczanie pętli dla dowolnych regionów (Polska ➔ Etap 1 ➔ Etap 2 ➔ Polska lub pobyt stacjonarny Polska ⇄ Region).
 - **Poradnik taniego tankowania:**
   - Krok 1: Tankowanie do pełna w Polsce (A1 MOP Mszana/Gorzyczki).
   - Krok 2: Bezwzględny brak tankowania w Czechach (wysokie marże autostradowe, odcinek to tylko ~215 km).
@@ -216,7 +228,7 @@ Do lokalnego zarządzania procesami GitHub Actions z konsoli (PowerShell / Git B
 - **Bezkosztowy model (Free Tier):** Integracja bazuje na modelu `gemini-3.8-flash` dostępnym w Google AI Studio z darmowym limitem do 1 500 zapytań dziennie i brakiem wymogu podpinania karty płatniczej.
 - **Klient w przeglądarce (`js/ai_service.js`):** Samodzielny moduł używający Structured Outputs (`responseMimeType: "application/json"`), który na podstawie zapytania użytkownika generuje kompletny obiekt regionu z kalkulacją odległości z Piastowa i Gardy, opłatami i listą kempingów.
 - **Asystent CLI (`scripts/ai_add_region.js`):** Narzędzie konsolowe Node.js generujące gotowe obiekty JSON do rozszerzania `js/data.js` bez zewnętrznych zależności npm.
-- **Izolacja w podkatalogu `regions/`:** Nowo wygenerowane strony HTML trafiają wyłącznie do folderu `regions/` (np. `regions/slowenia_bled.html`), co chroni katalog główny przed zaśmiecaniem i zachowuje nienaruszony CORE oficjalnego wyjazdu.
+- **Izolacja w podkatalogu `regions/` i wdrożenie produkcyjne:** Wszystkie wygenerowane podstrony (`regions/*.html`: Balaton, Karyntia, Bari, Lazurowe Wybrzeże, Bled, Maggiore, Apulia) są w 100% zintegrowane i opublikowane na GitHub Pages. Zapewniają poprawną nawigację względną (`../`) do zasobów bazowych, brak błędów 404 w wyszukiwarce międzyregionalnej oraz płynną współpracę z modułami `js/routing.js` i `js/wizard.js`.
 - **Odporność i brak regresji:** Moduły AI są całkowicie odseparowane od krytycznej ścieżki `app.js` i `data.js`, eliminując ryzyko błędów dla istniejących widoków.
 
 ---
@@ -268,6 +280,8 @@ Do lokalnego zarządzania procesami GitHub Actions z konsoli (PowerShell / Git B
 | `trip_multi_stage_enabled` | `boolean` | `true` = trasa 2-etapowa, `false` = pobyt stacjonarny w jednym miejscu. |
 | `trip_total_vacation_nights` | `number` | Łączna liczba nocy urlopu we Włoszech (domyślnie 14, zakres 10–14). |
 | `trip_route_plan` | `string` | Wybrana pętla: `'garda_pisa'`, `'garda_venice'` lub `'garda_istria'`. |
+| `trip_stage1_region` | `string` | Identyfikator regionu dla Etapu 1 (np. `'garda'`, `'balaton'`). |
+| `trip_stage2_region` | `string` | Identyfikator regionu dla Etapu 2 (np. `'pisa'`, `'istria'`, `'bari_apulia'`). |
 | `trip_stage1_nights` | `number` | Liczba nocy spędzanych na Etapie 1 (Garda / Wenecja). |
 | `trip_stage2_nights` | `number` | Liczba nocy spędzanych na Etapie 2 (Piza). |
 | `eurocamp_tier` | `string` | Wybrany standard domku: `'classic'`, `'comfort'`, `'azure'`, `'premium'`. |
