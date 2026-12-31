@@ -118,12 +118,12 @@ const TripWizard = (function () {
       document.body.appendChild(wizardModal);
     }
 
-    let wzMulti = isMultiStageEnabled;
-    let wzS1Reg = stage1Region;
-    let wzS2Reg = stage2Region;
-    let wzSingleDest = stage1Region || currentRegionKey;
-    let wzTotal = totalVacationNights;
-    let wzS1 = Math.min(wzTotal - 2, stage1Nights);
+    let wzMulti = typeof isMultiStageEnabled === 'boolean' ? isMultiStageEnabled : true;
+    let wzS1Reg = stage1Region || 'garda';
+    let wzS2Reg = stage2Region || 'pisa';
+    let wzSingleDest = stage1Region || currentRegionKey || 'garda';
+    let wzTotal = parseInt(totalVacationNights, 10) || 14;
+    let wzS1 = Math.min(wzTotal - 2, Math.max(2, parseInt(stage1Nights, 10) || 6));
 
     const btnMulti = document.getElementById('wz-mode-multi');
     const btnSingle = document.getElementById('wz-mode-single');
@@ -200,20 +200,26 @@ const TripWizard = (function () {
       const d2Str = `${pad(d2.getDate())}.${pad(d2.getMonth() + 1)}`;
       splitSum.innerHTML = `<b>Etap 1 (${name1}):</b> ${wzS1} nocy (19.06 – ${d1Str}) ➔ <b>Etap 2 (${name2}):</b> ${wzS2} nocy (${d1Str} – ${d2Str})`;
 
-      const preview = TripRouting.calculateTripRoute(wzMulti ? wzS1Reg : wzSingleDest, wzS2Reg, wzMulti, eurPlnRate, fuelConsumption, fuelPricePln);
+      const routing = window.TripRouting || (typeof TripRouting !== 'undefined' ? TripRouting : null);
+      const preview = routing && typeof routing.calculateTripRoute === 'function'
+        ? routing.calculateTripRoute(wzMulti ? wzS1Reg : wzSingleDest, wzS2Reg, wzMulti, eurPlnRate, fuelConsumption, fuelPricePln)
+        : null;
       if (previewBox) {
-        if (wzMulti) {
+        if (wzMulti && preview) {
+          const r1Name = preview.reg1?.shortName || preview.reg1?.name || wzS1Reg;
+          const r2Name = preview.reg2?.shortName || preview.reg2?.name || wzS2Reg;
           previewBox.innerHTML = `
             <div style="font-weight:700;margin-bottom:4px">🚗 Podgląd trasy w pętli 2-etapowej:</div>
-            • Trasa: <b>Piastów ➔ ${preview.reg1.shortName || preview.reg1.name} ➔ ${preview.reg2.shortName || preview.reg2.name} ➔ Piastów</b><br>
-            • Dystans całkowity: <b>~${preview.totalKm.toLocaleString('pl-PL')} km</b> (transfer: ~${preview.distTransfer} km, powrót: ~${preview.distReturn} km)<br>
-            • Szacunkowe opłaty drogowe: <b>ok. ${preview.totalTollsPln} zł</b> · Paliwo: <b>ok. ${preview.fuelCostPln.toLocaleString('pl-PL')} zł</b>
+            • Trasa: <b>Piastów ➔ ${r1Name} ➔ ${r2Name} ➔ Piastów</b><br>
+            • Dystans całkowity: <b>~${(preview.totalKm || 0).toLocaleString('pl-PL')} km</b> (transfer: ~${preview.distTransfer || 0} km, powrót: ~${preview.distReturn || 0} km)<br>
+            • Szacunkowe opłaty drogowe: <b>ok. ${preview.totalTollsPln || 0} zł</b> · Paliwo: <b>ok. ${(preview.fuelCostPln || 0).toLocaleString('pl-PL')} zł</b>
           `;
-        } else {
+        } else if (preview) {
+          const r1Name = preview.reg1?.shortName || preview.reg1?.name || wzSingleDest;
           previewBox.innerHTML = `
             <div style="font-weight:700;margin-bottom:4px">🏨 Podgląd pobytu stacjonarnego:</div>
-            • Trasa: <b>Piastów ⇄ ${preview.reg1.shortName || preview.reg1.name}</b> (2 × ~${preview.distPolandToS1} km = ~${preview.totalKm} km w obie strony)<br>
-            • Paliwo: <b>ok. ${preview.fuelCostPln.toLocaleString('pl-PL')} zł</b>
+            • Trasa: <b>Piastów ⇄ ${r1Name}</b> (2 × ~${preview.distPolandToS1 || 0} km = ~${preview.totalKm || 0} km w obie strony)<br>
+            • Paliwo: <b>ok. ${(preview.fuelCostPln || 0).toLocaleString('pl-PL')} zł</b>
           `;
         }
       }
@@ -248,7 +254,19 @@ const TripWizard = (function () {
       if (e.target === wizardModal) wizardModal.classList.remove('open');
     };
 
+    const handleEsc = e => {
+      if (e.key === 'Escape') {
+        wizardModal.classList.remove('open');
+        document.removeEventListener('keydown', handleEsc);
+      }
+    };
+    document.addEventListener('keydown', handleEsc);
+
     document.getElementById('wz-btn-submit').onclick = () => {
+if (typeof window !== 'undefined') {
+  window.TripWizard = TripWizard;
+}
+
       wizardModal.classList.remove('open');
       if (typeof onSave === 'function') {
         onSave({

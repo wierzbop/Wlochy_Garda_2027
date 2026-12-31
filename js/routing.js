@@ -134,5 +134,9 @@ const TripRouting = (function () {
     getRegionUrl,
     haversineDistanceKm,
     calculateTripRoute
+if (typeof window !== 'undefined') {
+  window.TripRouting = TripRouting;
+}
+
   };
 })();

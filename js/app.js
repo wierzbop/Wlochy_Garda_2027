@@ -13,8 +13,10 @@ function loadAppDependencies(callback) {
   const inSub = window.location.pathname.includes('/regions/') || document.body.dataset.inRegions === 'true';
   const base = inSub ? '../js/' : 'js/';
   const queue = [];
-  if (!window.TripRouting) queue.push(base + 'routing.js');
-  if (!window.TripWizard) queue.push(base + 'wizard.js');
+  const hasRouting = typeof window.TripRouting !== 'undefined' || typeof TripRouting !== 'undefined';
+  const hasWizard = typeof window.TripWizard !== 'undefined' || typeof TripWizard !== 'undefined';
+  if (!hasRouting) queue.push(base + 'routing.js');
+  if (!hasWizard) queue.push(base + 'wizard.js');
 
   function loadNext() {
     if (!queue.length) return callback();
@@ -937,11 +939,9 @@ function initTripApp() {
             <span class="stage-arrow">➔</span>
             <span class="return-pill">🇵🇱 Powrót: ${returnDateStr}</span>
           </div>
-          <button type="button" class="plan-pill-btn" id="btn-open-wizard">⚙️ Zmień plan / włącz 2 etapy</button>
+          <button type="button" class="plan-pill-btn" id="btn-open-wizard" title="Kliknij, aby otworzyć kreator planu i włączyć 2 etapy">⚙️ Zmień plan / włącz 2 etapy</button>
         </div>
       `;
-      const wizardBtn = document.getElementById('btn-open-wizard');
-      if (wizardBtn) wizardBtn.addEventListener('click', () => openTripWizardModal(false));
       return;
     }
 
@@ -962,19 +962,19 @@ function initTripApp() {
           <span class="stage-arrow">➔</span>
           <span class="return-pill">🇵🇱 Powrót: ${returnDateStr}</span>
         </div>
-        <button type="button" class="plan-pill-btn" id="btn-open-wizard">⚙️ Zmień plan (${totalVacationNights} dni)</button>
+        <button type="button" class="plan-pill-btn" id="btn-open-wizard" title="Kliknij, aby otworzyć kreator planu wyjazdu i zmienić trasę">⚙️ Zmień plan (${totalVacationNights} dni)</button>
       </div>
     `;
-    const wizardBtn = document.getElementById('btn-open-wizard');
-    if (wizardBtn) wizardBtn.addEventListener('click', () => openTripWizardModal(false));
   }
 
   function openTripWizardModal(isInitial = false) {
-    if (!window.TripWizard) {
+    const wizard = window.TripWizard || (typeof TripWizard !== 'undefined' ? TripWizard : null);
+    const routing = window.TripRouting || (typeof TripRouting !== 'undefined' ? TripRouting : null);
+    if (!wizard) {
       console.warn('[TripWizard] Moduł kreatora nie jest jeszcze gotowy.');
       return;
     }
-    TripWizard.open({
+    wizard.open({
       isInitial,
       currentRegionKey: regionKey,
       isMultiStageEnabled,
@@ -1005,7 +1005,10 @@ function initTripApp() {
 
         const targetRegion = isMultiStageEnabled ? stage1Region : newState.singleDestRegion;
         if (targetRegion !== regionKey) {
-          window.location.href = TripRouting.getRegionUrl(targetRegion);
+          const targetUrl = routing && typeof routing.getRegionUrl === 'function'
+            ? routing.getRegionUrl(targetRegion)
+            : (REGION_FILES[targetRegion] || `regions/${targetRegion}.html`);
+          window.location.href = targetUrl;
         } else {
           currentNights = isMultiStageEnabled ? (regionKey === stage2Region ? stage2Nights : stage1Nights) : totalVacationNights;
           setNights(currentNights);
@@ -1342,6 +1345,14 @@ function initTripApp() {
         setTimeout(() => map.invalidateSize(), 200);
       }
     });
+  });
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('#btn-open-wizard');
+    if (btn) {
+      e.preventDefault();
+      openTripWizardModal(false);
+    }
   });
 
   setupMap();
