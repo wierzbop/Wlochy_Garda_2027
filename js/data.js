@@ -1,53 +1,634 @@
 const REGIONS_DATA = {
   transfers: {
     garda_to_pisa: {
-      name: 'Transfer Etap 1 ➔ Etap 2: Garda ➔ Piza',
-      distanceKm: 275,
-      durationHours: '3h 15 min',
-      tollEur: 23,
-      routeDesc: 'Peschiera del Garda ➔ A22 Werona/Mantua ➔ A1 Modena ➔ A15 La Spezia (Cisa) ➔ A12 Viareggio / Piza. Malowniczy przejazd przez przełęcz Cisa z wjazdem na Wybrzeże Tyrreńskie.'
+      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ pisa",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "garda ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ pisa. Płatność biletowa na bramkach autostradowych."
     },
     garda_to_venice: {
-      name: 'Transfer Etap 1 ➔ Etap 2: Garda ➔ Wenecja (Cavallino)',
-      distanceKm: 160,
-      durationHours: '1h 50 min',
-      tollEur: 13,
-      routeDesc: 'Peschiera del Garda ➔ autostrada A4 w kierunku wschodnim (Werona ➔ Vicenza ➔ Padwa ➔ zjazd San Donà di Piave) ➔ Cavallino-Treporti. Błyskawiczny, prosty i tani transfer z jeziora nad morze.'
+      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ venice",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "garda ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ venice. Płatność biletowa na bramkach autostradowych."
     },
     garda_to_istria: {
-      name: 'Transfer Etap 1 ➔ Etap 2: Garda ➔ Chorwacja (Istria)',
-      distanceKm: 350,
-      durationHours: '3h 50 min',
-      tollEur: 38,
-      routeDesc: 'Peschiera del Garda ➔ A4 Wenecja ➔ Triest (Włochy, bramki ~21 €) ➔ Słowenia (Koper/Dragonja, e-winieta) ➔ Chorwacja Ypsilon Istriano (Bina Istra ~4–6 €) ➔ Umag / Poreč / Rovinj. Płynny przejazd z pięknym widokiem na Zatokę Triesteńską.'
+      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ istria",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "garda ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ istria. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
     },
-    garda_to_poland: {
-      name: 'Powrót do Polski: Garda ➔ Piastów',
-      distanceKm: 1315,
-      durationHours: '13h 45 min',
-      tollEur: 28,
-      routeDesc: 'Peschiera del Garda ➔ A4 Werona/Wenecja ➔ A23 Udine/Tarvisio (Włochy bramki ~28 €) ➔ Austria A2 (Villach ➔ Graz ➔ Wiedeń) ➔ Czechy (Brno ➔ Ostrawa D1) ➔ Polska A1 Gorzyczki ➔ A2 Piastów.'
+    garda_to_slowenia_bled: {
+      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ slowenia_bled",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "garda ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ slowenia_bled. Wskazówki: Słowenia: wymagana e-winieta"
     },
-    istria_to_poland: {
-      name: 'Powrót do Polski: Istria ➔ Piastów',
-      distanceKm: 1240,
-      durationHours: '13h 15 min',
-      tollEur: 36,
-      routeDesc: 'Poreč/Umag ➔ Słowenia (Koper lub Maribor A1) ➔ Austria (Graz A2 ➔ Wiedeń S1) ➔ Czechy (Brno ➔ Ostrawa D1) ➔ Polska A1 Gorzyczki ➔ A2 Piastów. Trasa o ~240 km krótsza i o 2 godziny szybsza niż powrót z Toskanii!'
+    garda_to_balaton: {
+      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ balaton",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: garda ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
     },
-    pisa_to_poland: {
-      name: 'Powrót do Polski: Piza ➔ Piastów',
-      distanceKm: 1480,
-      durationHours: '15h 30 min',
-      tollEur: 44,
-      routeDesc: 'Piza ➔ A11 Florencja ➔ A1 Bolonia ➔ A13 Padwa ➔ Tarvisio ➔ Austria (A2 Villach/Graz/Wiedeń) ➔ Czechy (Brno/Ostrawa) ➔ A1 Gorzyczki ➔ A2 Piastów. Wyjazd w sobotę wieczorem (ok. 18:30–19:30) pozwala dotrzeć do Piastowa w niedzielę przed południem (ok. 10:00–11:30).'
+    "garda_to_szwajcaria-maggiore": {
+      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ szwajcaria-maggiore",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "garda ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ szwajcaria-maggiore. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
     },
-    venice_to_poland: {
-      name: 'Powrót do Polski: Wenecja (Cavallino) ➔ Piastów',
-      distanceKm: 1240,
-      durationHours: '12h 45 min',
-      tollEur: 18,
-      routeDesc: 'Cavallino ➔ zjazd San Donà di Piave ➔ A4/A23 Udine ➔ Tarvisio (Włochy bramki ~18 €) ➔ Austria A2 (Villach ➔ Graz ➔ Wiedeń) ➔ Czechy (Brno ➔ Ostrawa) ➔ Polska A1 Gorzyczki ➔ A2 Piastów. Najszybszy i najkrótszy powrót z Włoch!'
+    garda_to_lazurowe_wybrzeze: {
+      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ lazurowe_wybrzeze",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 57,
+      routeDesc: "garda ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ lazurowe_wybrzeze. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+    },
+    garda_to_austria_karyntia_jeziora: {
+      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ austria_karyntia_jeziora",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: garda ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+    },
+    garda_to_bari_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ bari_apulia",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "garda ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ bari_apulia. Płatność biletowa na bramkach autostradowych."
+    },
+    pisa_to_garda: {
+      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ garda",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "pisa ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ garda. Płatność biletowa na bramkach autostradowych."
+    },
+    pisa_to_venice: {
+      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ venice",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "pisa ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ venice. Płatność biletowa na bramkach autostradowych."
+    },
+    pisa_to_istria: {
+      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ istria",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "pisa ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ istria. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+    },
+    pisa_to_slowenia_bled: {
+      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ slowenia_bled",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "pisa ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ slowenia_bled. Wskazówki: Słowenia: wymagana e-winieta"
+    },
+    pisa_to_balaton: {
+      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ balaton",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: pisa ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+    },
+    "pisa_to_szwajcaria-maggiore": {
+      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ szwajcaria-maggiore",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "pisa ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ szwajcaria-maggiore. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+    },
+    pisa_to_lazurowe_wybrzeze: {
+      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ lazurowe_wybrzeze",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 57,
+      routeDesc: "pisa ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ lazurowe_wybrzeze. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+    },
+    pisa_to_austria_karyntia_jeziora: {
+      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ austria_karyntia_jeziora",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: pisa ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+    },
+    pisa_to_bari_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ bari_apulia",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "pisa ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ bari_apulia. Płatność biletowa na bramkach autostradowych."
+    },
+    venice_to_garda: {
+      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ garda",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "venice ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ garda. Płatność biletowa na bramkach autostradowych."
+    },
+    venice_to_pisa: {
+      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ pisa",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "venice ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ pisa. Płatność biletowa na bramkach autostradowych."
+    },
+    venice_to_istria: {
+      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ istria",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "venice ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ istria. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+    },
+    venice_to_slowenia_bled: {
+      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ slowenia_bled",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "venice ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ slowenia_bled. Wskazówki: Słowenia: wymagana e-winieta"
+    },
+    venice_to_balaton: {
+      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ balaton",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: venice ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+    },
+    "venice_to_szwajcaria-maggiore": {
+      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ szwajcaria-maggiore",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "venice ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ szwajcaria-maggiore. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+    },
+    venice_to_lazurowe_wybrzeze: {
+      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ lazurowe_wybrzeze",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 57,
+      routeDesc: "venice ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ lazurowe_wybrzeze. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+    },
+    venice_to_austria_karyntia_jeziora: {
+      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ austria_karyntia_jeziora",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: venice ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+    },
+    venice_to_bari_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ bari_apulia",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "venice ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ bari_apulia. Płatność biletowa na bramkach autostradowych."
+    },
+    istria_to_garda: {
+      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ garda",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "istria ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ garda. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+    },
+    istria_to_pisa: {
+      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ pisa",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "istria ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ pisa. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+    },
+    istria_to_venice: {
+      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ venice",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "istria ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ venice. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+    },
+    istria_to_slowenia_bled: {
+      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ slowenia_bled",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: istria ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ slowenia_bled."
+    },
+    istria_to_balaton: {
+      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ balaton",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "istria ➔ autostrada M7 / granica Letenye-Goričan ➔ chorwacka autostrada A4 przez Zagrzeb ➔ A6 Rijeka ➔ Tunel Učka ➔ balaton. Płynny tranzyt bez wjazdu do Słowenii! Wskazówki: Węgierska e-matrica + chorwackie autostrady A4/A6/A9"
+    },
+    "istria_to_szwajcaria-maggiore": {
+      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ szwajcaria-maggiore",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: istria ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ szwajcaria-maggiore."
+    },
+    istria_to_lazurowe_wybrzeze: {
+      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ lazurowe_wybrzeze",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: istria ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ lazurowe_wybrzeze."
+    },
+    istria_to_austria_karyntia_jeziora: {
+      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ austria_karyntia_jeziora",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: istria ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+    },
+    istria_to_bari_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ bari_apulia",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "istria ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ bari_apulia. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+    },
+    slowenia_bled_to_garda: {
+      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ garda",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "slowenia_bled ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ garda. Wskazówki: Słowenia: wymagana e-winieta"
+    },
+    slowenia_bled_to_pisa: {
+      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ pisa",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "slowenia_bled ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ pisa. Wskazówki: Słowenia: wymagana e-winieta"
+    },
+    slowenia_bled_to_venice: {
+      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ venice",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "slowenia_bled ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ venice. Wskazówki: Słowenia: wymagana e-winieta"
+    },
+    slowenia_bled_to_istria: {
+      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ istria",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: slowenia_bled ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ istria."
+    },
+    slowenia_bled_to_balaton: {
+      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ balaton",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: slowenia_bled ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+    },
+    "slowenia_bled_to_szwajcaria-maggiore": {
+      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ szwajcaria-maggiore",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: slowenia_bled ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ szwajcaria-maggiore."
+    },
+    slowenia_bled_to_lazurowe_wybrzeze: {
+      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ lazurowe_wybrzeze",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: slowenia_bled ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ lazurowe_wybrzeze."
+    },
+    slowenia_bled_to_austria_karyntia_jeziora: {
+      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ austria_karyntia_jeziora",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: slowenia_bled ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+    },
+    slowenia_bled_to_bari_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ bari_apulia",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "slowenia_bled ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ bari_apulia. Wskazówki: Słowenia: wymagana e-winieta"
+    },
+    balaton_to_garda: {
+      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ garda",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ garda."
+    },
+    balaton_to_pisa: {
+      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ pisa",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ pisa."
+    },
+    balaton_to_venice: {
+      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ venice",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ venice."
+    },
+    balaton_to_istria: {
+      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ istria",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "balaton ➔ autostrada M7 / granica Letenye-Goričan ➔ chorwacka autostrada A4 przez Zagrzeb ➔ A6 Rijeka ➔ Tunel Učka ➔ istria. Płynny tranzyt bez wjazdu do Słowenii! Wskazówki: Węgierska e-matrica + chorwackie autostrady A4/A6/A9"
+    },
+    balaton_to_slowenia_bled: {
+      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ slowenia_bled",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ slowenia_bled."
+    },
+    "balaton_to_szwajcaria-maggiore": {
+      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ szwajcaria-maggiore",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ szwajcaria-maggiore."
+    },
+    balaton_to_lazurowe_wybrzeze: {
+      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ lazurowe_wybrzeze",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ lazurowe_wybrzeze."
+    },
+    balaton_to_austria_karyntia_jeziora: {
+      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ austria_karyntia_jeziora",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+    },
+    balaton_to_bari_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ bari_apulia",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ bari_apulia."
+    },
+    "szwajcaria-maggiore_to_garda": {
+      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ garda",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "szwajcaria-maggiore ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ garda. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+    },
+    "szwajcaria-maggiore_to_pisa": {
+      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ pisa",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "szwajcaria-maggiore ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ pisa. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+    },
+    "szwajcaria-maggiore_to_venice": {
+      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ venice",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "szwajcaria-maggiore ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ venice. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+    },
+    "szwajcaria-maggiore_to_istria": {
+      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ istria",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: szwajcaria-maggiore ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ istria."
+    },
+    "szwajcaria-maggiore_to_slowenia_bled": {
+      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ slowenia_bled",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: szwajcaria-maggiore ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ slowenia_bled."
+    },
+    "szwajcaria-maggiore_to_balaton": {
+      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ balaton",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: szwajcaria-maggiore ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+    },
+    "szwajcaria-maggiore_to_lazurowe_wybrzeze": {
+      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ lazurowe_wybrzeze",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: szwajcaria-maggiore ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ lazurowe_wybrzeze."
+    },
+    "szwajcaria-maggiore_to_austria_karyntia_jeziora": {
+      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ austria_karyntia_jeziora",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: szwajcaria-maggiore ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+    },
+    "szwajcaria-maggiore_to_bari_apulia": {
+      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ bari_apulia",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "szwajcaria-maggiore ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ bari_apulia. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+    },
+    lazurowe_wybrzeze_to_garda: {
+      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ garda",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 57,
+      routeDesc: "lazurowe_wybrzeze ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ garda. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+    },
+    lazurowe_wybrzeze_to_pisa: {
+      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ pisa",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 57,
+      routeDesc: "lazurowe_wybrzeze ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ pisa. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+    },
+    lazurowe_wybrzeze_to_venice: {
+      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ venice",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 57,
+      routeDesc: "lazurowe_wybrzeze ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ venice. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+    },
+    lazurowe_wybrzeze_to_istria: {
+      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ istria",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: lazurowe_wybrzeze ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ istria."
+    },
+    lazurowe_wybrzeze_to_slowenia_bled: {
+      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ slowenia_bled",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: lazurowe_wybrzeze ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ slowenia_bled."
+    },
+    lazurowe_wybrzeze_to_balaton: {
+      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ balaton",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: lazurowe_wybrzeze ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+    },
+    "lazurowe_wybrzeze_to_szwajcaria-maggiore": {
+      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ szwajcaria-maggiore",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: lazurowe_wybrzeze ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ szwajcaria-maggiore."
+    },
+    lazurowe_wybrzeze_to_austria_karyntia_jeziora: {
+      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ austria_karyntia_jeziora",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: lazurowe_wybrzeze ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+    },
+    lazurowe_wybrzeze_to_bari_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ bari_apulia",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 57,
+      routeDesc: "lazurowe_wybrzeze ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ bari_apulia. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+    },
+    austria_karyntia_jeziora_to_garda: {
+      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ garda",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ garda."
+    },
+    austria_karyntia_jeziora_to_pisa: {
+      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ pisa",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ pisa."
+    },
+    austria_karyntia_jeziora_to_venice: {
+      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ venice",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ venice."
+    },
+    austria_karyntia_jeziora_to_istria: {
+      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ istria",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ istria."
+    },
+    austria_karyntia_jeziora_to_slowenia_bled: {
+      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ slowenia_bled",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ slowenia_bled."
+    },
+    austria_karyntia_jeziora_to_balaton: {
+      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ balaton",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+    },
+    "austria_karyntia_jeziora_to_szwajcaria-maggiore": {
+      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ szwajcaria-maggiore",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ szwajcaria-maggiore."
+    },
+    austria_karyntia_jeziora_to_lazurowe_wybrzeze: {
+      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ lazurowe_wybrzeze",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ lazurowe_wybrzeze."
+    },
+    austria_karyntia_jeziora_to_bari_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ bari_apulia",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ bari_apulia."
+    },
+    bari_apulia_to_garda: {
+      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ garda",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "bari_apulia ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ garda. Płatność biletowa na bramkach autostradowych."
+    },
+    bari_apulia_to_pisa: {
+      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ pisa",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "bari_apulia ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ pisa. Płatność biletowa na bramkach autostradowych."
+    },
+    bari_apulia_to_venice: {
+      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ venice",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "bari_apulia ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ venice. Płatność biletowa na bramkach autostradowych."
+    },
+    bari_apulia_to_istria: {
+      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ istria",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "bari_apulia ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ istria. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+    },
+    bari_apulia_to_slowenia_bled: {
+      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ slowenia_bled",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "bari_apulia ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ slowenia_bled. Wskazówki: Słowenia: wymagana e-winieta"
+    },
+    bari_apulia_to_balaton: {
+      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ balaton",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: bari_apulia ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+    },
+    "bari_apulia_to_szwajcaria-maggiore": {
+      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ szwajcaria-maggiore",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "bari_apulia ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ szwajcaria-maggiore. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+    },
+    bari_apulia_to_lazurowe_wybrzeze: {
+      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ lazurowe_wybrzeze",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 57,
+      routeDesc: "bari_apulia ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ lazurowe_wybrzeze. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+    },
+    bari_apulia_to_austria_karyntia_jeziora: {
+      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ austria_karyntia_jeziora",
+      distanceKm: 450,
+      durationHours: "5h 29 min",
+      tollEur: 35,
+      routeDesc: "Tranzyt międzynarodowy: bari_apulia ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
     }
   },
   garda: {
@@ -1002,6 +1583,23 @@ const REGIONS_DATA = {
     "routeTarget": "Węgierskie Morze",
     "distanceOneWay": 920,
     "distanceRoundtrip": 1840,
+    "tollHeader": "🎟️ Winiety i opłaty (dla 1 auta w obie strony)",
+    "tollHtml": `
+      <ul style="margin:6px 0 0;padding-left:18px">
+        <li><b>Czechy (lub Słowacja):</b> e-winieta 10-dniowa ok. <b>270 CZK (~48 zł)</b> lub słowacka <b>12 € (~52 zł)</b>.</li>
+        <li><b>Węgry:</b> e-matrica 10-dniowa ok. <b>6 400 HUF (~72 zł)</b>.</li>
+        <li><b>Razem opłaty drogowe:</b> ok. <b>170 – 210 zł / auto</b> w obie strony (najtańszy dojazd w całym zestawieniu).</li>
+      </ul>`,
+    "timelineHtml": `
+      <div class="route-step"><h4>1. Polska: Piastów → A2 → A1 Gorzyczki (lub Zwardoń)</h4><p>~375 km · ok. 3.5h płynnej jazdy. <b>Tankowanie do pełna:</b> MOP Mszana / Gorzyczki na A1.</p></div>
+      <div class="route-step"><h4>2. Czechy / Słowacja: Ołomuniec → Brno → Bratysława</h4><p>~230 km · ok. 2.5h. Szybki tranzyt autostradowy z e-winietą.</p></div>
+      <div class="route-step last"><h4>3. Węgry: Győr (M1) → Székesfehérvár (droga 81) → Balaton (M7)</h4><p>~170 km · ok. 1h 45 min. Zjazd prosto do resortów Siófok i Zamárdi.</p></div>`,
+    "fuelTipsHtml": `
+      <ul style="margin:6px 0 0;padding-left:18px;line-height:1.55">
+        <li><b>⛽ Krok 1 – Polska (do pełna):</b> Zatankuj na A1 przed granicą. Dystans do Balatonu to zaledwie ~720 km – na 1 pełnym baku dojedziecie niemal do samego celu!</li>
+        <li><b>🇸🇰 Słowacja / Czechy:</b> Unikaj tankowania na stacjach autostradowych D1.</li>
+        <li><b>🇭🇺 Węgry:</b> Na Węgrzech opłaca się zjechać na stacje marketowe (np. Auchan / Tesco) w miastach Győr lub Székesfehérvár.</li>
+      </ul>`,
     "mapCenter": [
       46.85,
       17.75
