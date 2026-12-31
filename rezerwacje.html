@@ -485,29 +485,56 @@
       if (!s1 || !s2 || typeof REGIONS_DATA === 'undefined') return;
 
       let html = '';
-      const regionLabels = {
+      const coreKeys = ['garda', 'pisa', 'venice', 'istria'];
+      const coreLabels = {
         garda: '🏞️ Jezioro Garda',
         venice: '🎭 Wenecja & Riwiera',
         pisa: '🏖️ Piza & Toskania',
         istria: '🇭🇷 Chorwacja (Istria)'
       };
 
-      Object.keys(regionLabels).forEach(rKey => {
+      // 1. Oficjalne regiony CORE
+      coreKeys.forEach(rKey => {
         const reg = REGIONS_DATA[rKey];
         if (!reg || !reg.sites) return;
-        html += `<optgroup label="${regionLabels[rKey]}">`;
+        html += `<optgroup label="${coreLabels[rKey] || reg.name}">`;
         reg.sites.forEach(site => {
           html += `<option value="${site.name}">${site.name} (${site.city})</option>`;
         });
         html += `</optgroup>`;
       });
+
+      // 2. Dodatkowe kierunki i regiony wygenerowane przez AI
+      const extraKeys = Object.keys(REGIONS_DATA).filter(
+        k => k !== 'transfers' && !coreKeys.includes(k) && k !== 'sardinia'
+      );
+      extraKeys.forEach(rKey => {
+        const reg = REGIONS_DATA[rKey];
+        if (!reg || !reg.sites || reg.sites.length === 0) return;
+        html += `<optgroup label="✨ ${reg.shortName || reg.name}">`;
+        reg.sites.forEach(site => {
+          html += `<option value="${site.name}">${site.name} (${site.city})</option>`;
+        });
+        html += `</optgroup>`;
+      });
+
       html += `<optgroup label="Inny obiekt"><option value="Inny kemping (spoza listy)">Inny kemping (spoza listy)</option></optgroup>`;
 
       s1.innerHTML = html;
       s2.innerHTML = html;
 
-      s1.value = 'Camping Bella Italia';
-      s2.value = 'Hu Park Albatros Village';
+      // Kontekstowe ustawienie domyślnych obiektów wg aktywnego planu z kreatora
+      let defS1 = 'Camping Bella Italia';
+      let defS2 = 'Hu Park Albatros Village';
+      try {
+        const s1RegKey = localStorage.getItem('trip_stage1_region') || 'garda';
+        const s2RegKey = localStorage.getItem('trip_stage2_region') || 'pisa';
+        if (REGIONS_DATA[s1RegKey]?.sites?.[0]?.name) defS1 = REGIONS_DATA[s1RegKey].sites[0].name;
+        if (REGIONS_DATA[s2RegKey]?.sites?.[0]?.name) defS2 = REGIONS_DATA[s2RegKey].sites[0].name;
+      } catch (e) {}
+
+      s1.value = defS1;
+      s2.value = defS2;
     }
 
     populateSiteOptions();

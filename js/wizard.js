@@ -27,8 +27,13 @@ const TripWizard = (function () {
       wizardModal.innerHTML = `
         <div class="wizard-modal">
           <div class="wizard-header">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
             <h2>🧭 Zaplanuj Swój Wyjazd · Włochy 2027</h2>
             <p>Wybierz formułę urlopu, kempingi oraz podział dni (18.06 – 04.07.2027)</p>
+              </div>
+              <button type="button" id="wz-btn-close-top" style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer;line-height:1">&times;</button>
+            </div>
           </div>
           <div class="wizard-body">
             <div>
@@ -105,7 +110,7 @@ const TripWizard = (function () {
             </div>
           </div>
           <div class="wizard-footer">
-            ${isInitial ? '' : '<button type="button" class="btn btn-secondary" id="wz-btn-cancel">Anuluj</button>'}
+            <button type="button" class="btn btn-secondary" id="wz-btn-cancel">Anuluj</button>
             <button type="button" class="btn" id="wz-btn-submit" style="padding:10px 18px;font-size:14px">Zatwierdź i przejdź do kempingów ➔</button>
           </div>
         </div>
@@ -146,8 +151,16 @@ const TripWizard = (function () {
 
       selS1.innerHTML = filtered.map(k => `<option value="${k}">${REGIONS_DATA[k].shortName || REGIONS_DATA[k].name}</option>`).join('');
       selS2.innerHTML = filtered.map(k => `<option value="${k}">${REGIONS_DATA[k].shortName || REGIONS_DATA[k].name}</option>`).join('');
-      if (filtered.includes(wzS1Reg)) selS1.value = wzS1Reg;
-      if (filtered.includes(wzS2Reg)) selS2.value = wzS2Reg;
+      if (filtered.includes(wzS1Reg)) {
+        selS1.value = wzS1Reg;
+      } else if (filtered.length > 0) {
+        wzS1Reg = filtered[0];
+      }
+      if (filtered.includes(wzS2Reg)) {
+        selS2.value = wzS2Reg;
+      } else if (filtered.length > 0) {
+        wzS2Reg = filtered[0];
+      }
 
       singleGrid.innerHTML = filtered.map(k => `
         <button type="button" class="wizard-card-btn ${wzSingleDest === k ? 'active' : ''}" data-singledest="${k}" style="padding:8px 10px;font-size:12px">
@@ -228,14 +241,20 @@ const TripWizard = (function () {
 
     const cancelBtn = document.getElementById('wz-btn-cancel');
     if (cancelBtn) cancelBtn.onclick = () => wizardModal.classList.remove('open');
+    const closeTopBtn = document.getElementById('wz-btn-close-top');
+    if (closeTopBtn) closeTopBtn.onclick = () => wizardModal.classList.remove('open');
+
+    wizardModal.onclick = e => {
+      if (e.target === wizardModal) wizardModal.classList.remove('open');
+    };
 
     document.getElementById('wz-btn-submit').onclick = () => {
       wizardModal.classList.remove('open');
       if (typeof onSave === 'function') {
         onSave({
           isMultiStageEnabled: wzMulti,
-          stage1Region: wzS1Reg,
-          stage2Region: wzS2Reg,
+          stage1Region: selS1 && selS1.value ? selS1.value : wzS1Reg,
+          stage2Region: selS2 && selS2.value ? selS2.value : wzS2Reg,
           singleDestRegion: wzSingleDest,
           totalVacationNights: wzTotal,
           stage1Nights: wzS1,

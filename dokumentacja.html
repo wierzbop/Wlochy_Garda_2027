@@ -185,7 +185,7 @@
         <li><a href="#sec-isolation">7. Izolacja danych (localStorage)</a></li>
         <li><a href="#sec-testing">8. Procedura testowania linków</a></li>
         <li><a href="#sec-rwd">9. Optymalizacja mobilna (RWD)</a></li>
-        <li><a href="#sec-cicd">9. CI/CD i monitoring NBP</a></li>
+        <li><a href="#sec-cicd">10. CI/CD i monitoring NBP</a></li>
         <li><a href="#sec-deploy">11. Hosting i wdrożenie SWA</a></li>
       </ul>
     </aside>
@@ -255,6 +255,8 @@
 │   └── style.css                # Wspólny arkusz stylów, komponenty i responsywność
 ├── js/
 │   ├── data.js                  # Model danych kempingów, parametrów tras i opłat
+│   ├── routing.js               # Moduł kalkulacji tras, odległości geodezyjnych, opłat i paliwa
+│   ├── wizard.js                # Kreator planu wyjazdu, wyszukiwarka regionów i podgląd na żywo
 │   ├── app.js                   # Główny silnik aplikacji, filtry, Leaflet, modal wizard
 │   └── bookings.js              # Silnik formularza i kalkulatora rezerwacji
 ├── data/
@@ -421,6 +423,16 @@ Koszt pobytu (zł) = Koszt pobytu (€) × Oficjalny kurs średni EUR/PLN (NBP)<
             <td><code>trip_route_plan</code></td>
             <td>string</td>
             <td>Wybrana pętla objazdowa: <code>'garda_pisa'</code>, <code>'garda_venice'</code> lub <code>'garda_istria'</code>.</td>
+          </tr>
+          <tr>
+            <td><code>trip_stage1_region</code></td>
+            <td>string</td>
+            <td>Identyfikator regionu bazy Etapu 1 (np. <code>'garda'</code>, <code>'balaton'</code>).</td>
+          </tr>
+          <tr>
+            <td><code>trip_stage2_region</code></td>
+            <td>string</td>
+            <td>Identyfikator regionu dla Etapu 2 (np. <code>'pisa'</code>, <code>'istria'</code>, <code>'bari_apulia'</code>).</td>
           </tr>
           <tr>
             <td><code>trip_stage1_nights</code> / <code>stage2_nights</code></td>

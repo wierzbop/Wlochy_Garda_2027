@@ -578,7 +578,9 @@ function initTripApp() {
     const tollBody = document.getElementById('toll-card-body');
     const fuelTipsBody = document.getElementById('fuel-tips-body');
 
-    const route = TripRouting.calculateTripRoute(stage1Region, stage2Region, isMultiStageEnabled, EUR_PLN, fuelConsumption, fuelPricePln);
+    const route = (window.TripRouting && typeof TripRouting.calculateTripRoute === 'function')
+      ? TripRouting.calculateTripRoute(stage1Region, stage2Region, isMultiStageEnabled, EUR_PLN, fuelConsumption, fuelPricePln)
+      : { isMulti: false, reg1: regData, distPolandToS1: regData.distanceOneWay || 1315, totalKm: (regData.distanceOneWay || 1315) * 2, tollsText: regData.tollHtml || '', totalTollsPln: 350, fuelCostPln: 1450 };
 
     if (!route.isMulti) {
       // Tryb stacjonarny: tylko wybrany region
@@ -834,9 +836,12 @@ function initTripApp() {
           [s.name || '', s.city || '', s.desc || '', s.tag || '', s.unit || ''].join(' ').toLowerCase().includes(normQ)
         );
         if (regMatch || matchingSites.length > 0) {
+          const targetUrl = (window.TripRouting && typeof TripRouting.getRegionUrl === 'function')
+            ? TripRouting.getRegionUrl(otherKey)
+            : (REGION_FILES[otherKey] || (window.location.pathname.includes('/regions/') ? `${otherKey}.html` : `regions/${otherKey}.html`));
           crossMatches.push({
             name: otherReg.name,
-            file: REGION_FILES[otherKey] || otherKey + '.html',
+            file: targetUrl,
             count: matchingSites.length
           });
         }
@@ -908,11 +913,15 @@ function initTripApp() {
     const reg1 = REGIONS_DATA[stage1Region] || REGIONS_DATA.garda;
     const reg2 = REGIONS_DATA[stage2Region] || REGIONS_DATA.pisa;
     const stage1Name = reg1.shortName || reg1.name;
-    const stage1File = TripRouting.getRegionUrl(stage1Region);
+    const stage1File = (window.TripRouting && typeof TripRouting.getRegionUrl === 'function')
+      ? TripRouting.getRegionUrl(stage1Region)
+      : (REGION_FILES[stage1Region] || `regions/${stage1Region}.html`);
     const isCurrentStage1 = regionKey === stage1Region;
 
     const stage2Name = reg2.shortName || reg2.name;
-    const stage2File = TripRouting.getRegionUrl(stage2Region);
+    const stage2File = (window.TripRouting && typeof TripRouting.getRegionUrl === 'function')
+      ? TripRouting.getRegionUrl(stage2Region)
+      : (REGION_FILES[stage2Region] || `regions/${stage2Region}.html`);
     const isCurrentStage2 = regionKey === stage2Region;
 
     if (!isMultiStageEnabled) {
@@ -961,7 +970,10 @@ function initTripApp() {
   }
 
   function openTripWizardModal(isInitial = false) {
-    if (!window.TripWizard) return;
+    if (!window.TripWizard) {
+      console.warn('[TripWizard] Moduł kreatora nie jest jeszcze gotowy.');
+      return;
+    }
     TripWizard.open({
       isInitial,
       currentRegionKey: regionKey,
@@ -1053,7 +1065,9 @@ function initTripApp() {
   }
 
   function updateFuelCost() {
-    const route = TripRouting.calculateTripRoute(stage1Region, stage2Region, isMultiStageEnabled, EUR_PLN, fuelConsumption, fuelPricePln);
+    const route = (window.TripRouting && typeof TripRouting.calculateTripRoute === 'function')
+      ? TripRouting.calculateTripRoute(stage1Region, stage2Region, isMultiStageEnabled, EUR_PLN, fuelConsumption, fuelPricePln)
+      : { isMulti: false, reg1: regData, distPolandToS1: regData.distanceOneWay || 1315, totalKm: (regData.distanceOneWay || 1315) * 2, tollsText: regData.tollHtml || '', totalTollsPln: 350, fuelCostPln: 1450 };
     const DISTANCE_ROUNDTRIP = route.totalKm;
     const costPlnTotal = route.fuelCostPln;
     const litersTotal = (DISTANCE_ROUNDTRIP / 100) * fuelConsumption;
@@ -1354,8 +1368,14 @@ function initTripApp() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function startApp() {
   loadAppDependencies(() => {
     loadLeaflet(initTripApp);
   });
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startApp);
+} else {
+  startApp();
+}
