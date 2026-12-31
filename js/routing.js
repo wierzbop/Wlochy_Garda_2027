@@ -5,7 +5,10 @@
 
 const TripRouting = (function () {
   function isInsideRegionsFolder() {
-    return window.location.pathname.includes('/regions/') || document.body.dataset.inRegions === 'true';
+    return window.location.pathname.includes('/regions/') ||
+           window.location.href.includes('/regions/') ||
+           document.body.dataset.inRegions === 'true' ||
+           Boolean(document.querySelector('link[href^="../"], script[src^="../"]'));
   }
 
   function getRegionUrl(targetKey) {
@@ -134,9 +137,9 @@ const TripRouting = (function () {
     getRegionUrl,
     haversineDistanceKm,
     calculateTripRoute
+  };
+})();
+
 if (typeof window !== 'undefined') {
   window.TripRouting = TripRouting;
 }
-
-  };
-})();

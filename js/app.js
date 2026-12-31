@@ -10,7 +10,10 @@ function loadScript(src, callback) {
 }
 
 function loadAppDependencies(callback) {
-  const inSub = window.location.pathname.includes('/regions/') || document.body.dataset.inRegions === 'true';
+  const inSub = window.location.pathname.includes('/regions/') ||
+                window.location.href.includes('/regions/') ||
+                document.body.dataset.inRegions === 'true' ||
+                Boolean(document.querySelector('link[href^="../"], script[src^="../"]'));
   const base = inSub ? '../js/' : 'js/';
   const queue = [];
   const hasRouting = typeof window.TripRouting !== 'undefined' || typeof TripRouting !== 'undefined';
@@ -194,6 +197,34 @@ function initTripApp() {
   const tbody = document.getElementById('pricing-table-body');
   const rankingContainer = document.getElementById('ranking-list');
   const modal = document.getElementById('details-modal');
+
+  function isSubFolder() {
+    if (window.TripRouting && typeof TripRouting.isInsideRegionsFolder === 'function') {
+      return TripRouting.isInsideRegionsFolder();
+    }
+    return window.location.pathname.includes('/regions/') ||
+           window.location.href.includes('/regions/') ||
+           document.body.dataset.inRegions === 'true' ||
+           Boolean(document.querySelector('link[href^="../"], script[src^="../"]'));
+  }
+
+  function getTargetRegionUrl(targetKey) {
+    if (window.TripRouting && typeof TripRouting.getRegionUrl === 'function') {
+      return TripRouting.getRegionUrl(targetKey);
+    }
+    const inSub = isSubFolder();
+    const rootMap = {
+      garda: 'garda_kempingi_2027_1.html',
+      pisa: 'pisa.html',
+      venice: 'venice.html',
+      istria: 'istria.html',
+      sardinia: 'sardynia.html'
+    };
+    if (rootMap[targetKey]) {
+      return inSub ? `../${rootMap[targetKey]}` : rootMap[targetKey];
+    }
+    return inSub ? `${targetKey}.html` : `regions/${targetKey}.html`;
+  }
 
   function getNightsLabel(n) {
     if (n === 1) return '1 noc';
@@ -857,9 +888,7 @@ function initTripApp() {
           matchesGeoQuery([s.name, s.city, s.tag], normQ)
         );
         if (regMatch || matchingSites.length > 0) {
-          const targetUrl = (window.TripRouting && typeof TripRouting.getRegionUrl === 'function')
-            ? TripRouting.getRegionUrl(otherKey)
-            : (REGION_FILES[otherKey] || (window.location.pathname.includes('/regions/') ? `${otherKey}.html` : `regions/${otherKey}.html`));
+          const targetUrl = getTargetRegionUrl(otherKey);
           crossMatches.push({
             name: otherReg.name,
             file: targetUrl,
@@ -934,15 +963,11 @@ function initTripApp() {
     const reg1 = REGIONS_DATA[stage1Region] || REGIONS_DATA.garda;
     const reg2 = REGIONS_DATA[stage2Region] || REGIONS_DATA.pisa;
     const stage1Name = reg1.shortName || reg1.name;
-    const stage1File = (window.TripRouting && typeof TripRouting.getRegionUrl === 'function')
-      ? TripRouting.getRegionUrl(stage1Region)
-      : (REGION_FILES[stage1Region] || `regions/${stage1Region}.html`);
+    const stage1File = getTargetRegionUrl(stage1Region);
     const isCurrentStage1 = regionKey === stage1Region;
 
     const stage2Name = reg2.shortName || reg2.name;
-    const stage2File = (window.TripRouting && typeof TripRouting.getRegionUrl === 'function')
-      ? TripRouting.getRegionUrl(stage2Region)
-      : (REGION_FILES[stage2Region] || `regions/${stage2Region}.html`);
+    const stage2File = getTargetRegionUrl(stage2Region);
     const isCurrentStage2 = regionKey === stage2Region;
 
     if (!isMultiStageEnabled) {
@@ -1024,9 +1049,7 @@ function initTripApp() {
 
         const targetRegion = isMultiStageEnabled ? stage1Region : newState.singleDestRegion;
         if (targetRegion !== regionKey) {
-          const targetUrl = routing && typeof routing.getRegionUrl === 'function'
-            ? routing.getRegionUrl(targetRegion)
-            : (REGION_FILES[targetRegion] || `regions/${targetRegion}.html`);
+          const targetUrl = getTargetRegionUrl(targetRegion);
           window.location.href = targetUrl;
         } else {
           currentNights = isMultiStageEnabled ? (regionKey === stage2Region ? stage2Nights : stage1Nights) : totalVacationNights;

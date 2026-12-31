@@ -27,7 +27,7 @@
 
   <div id="trip-plan-container"></div>
 
-  <div class="control-bar">
+  <div class="control-bar control-bar-single-line">
     <div class="nights-control">
       <label for="nights-input" style="font-size:13.5px;font-weight:600;color:#123c55">📅 Długość pobytu:</label>
       <div style="display:inline-flex;align-items:center;gap:4px">
@@ -38,7 +38,6 @@
       <span id="nights-badge" style="font-size:13px;color:#096c88;font-weight:600">7 nocy</span>
       <span id="stay-dates-chip" style="font-size:12px;background:#eef6f9;color:#123c55;border:1px solid #cfdfe7;padding:3px 9px;border-radius:12px;font-weight:600">od sob. 19.06</span>
     </div>
-    <div style="font-size:12.5px;color:#557082">Koszty dla <b>1 rodziny (1 domek)</b> · Kurs 1 EUR = <b id="current-eur-rate">4,2850 zł</b></div>
     <div class="tier-control-row">
       <span style="font-size:12.5px;font-weight:700;color:#123c55">⛺ Standard domku:</span>
       <div class="quick-chips" id="tier-chips">
@@ -48,6 +47,7 @@
         <button type="button" class="chip-btn" data-tier="premium">Premium</button>
       </div>
     </div>
+    <div class="control-bar-costs">Koszty dla <b>1 rodziny (1 domek)</b> · Kurs 1 EUR = <b id="current-eur-rate">4,2850 zł</b></div>
   </div>
 
   <nav class="tabs-nav">

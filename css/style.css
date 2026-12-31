@@ -359,6 +359,31 @@ header p {
   border-bottom: 1px solid #dce7ed;
   box-shadow: 0 1px 4px rgba(23, 48, 71, 0.04);
 }
+/* Układ jednoliniowy paska kontrolnego dla podstron regionów */
+.control-bar-single-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+}
+.control-bar-single-line .tier-control-row {
+  width: auto;
+  padding-top: 0;
+  border-top: none;
+}
+.control-bar-single-line .control-bar-costs {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: #557082;
+  white-space: nowrap;
+}
+@media (max-width: 990px) {
+  .control-bar-single-line .control-bar-costs {
+    margin-left: 0;
+    width: 100%;
+  }
+}
 .nights-control {
   display: flex;
   align-items: center;

@@ -263,10 +263,6 @@ const TripWizard = (function () {
     document.addEventListener('keydown', handleEsc);
 
     document.getElementById('wz-btn-submit').onclick = () => {
-if (typeof window !== 'undefined') {
-  window.TripWizard = TripWizard;
-}
-
       wizardModal.classList.remove('open');
       if (typeof onSave === 'function') {
         onSave({
@@ -287,3 +283,7 @@ if (typeof window !== 'undefined') {
 
   return { open };
 })();
+
+if (typeof window !== 'undefined') {
+  window.TripWizard = TripWizard;
+}
