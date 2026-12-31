@@ -238,6 +238,58 @@ function generateCorridorTransfer(reg1, reg2, s1Key, s2Key) {
     corridorText = `${r1Name} ➔ autostrada A23 / przejście Tarvisio-Arnoldstein ➔ austriacka A2 Süd Autobahn przez Villach i Klagenfurt ➔ ${r2Name}.`;
     vignettes = "Włochy: bramki A23/A4. Austria: e-winieta 10-dniowa (11,50 €) na asfinag.at.";
     fuelTips = "Zjedź 1 km z autostrady A2 w Villach lub Arnoldstein (stacje Jet, Hofer) przed wjazdem do Włoch – zaoszczędzisz 40-50 zł na baku.";
+  } else if ((c1 === 'IT' && c2 === 'HU') || (c1 === 'HU' && c2 === 'IT')) {
+    corridorText = `${r1Name} ➔ włoska A4 (Werona / Wenecja / Triest) ➔ Słowenia A1 (Lublana ➔ Maribor) ➔ węgierska autostrada M7 wzdłuż południowego brzegu Balatonu ➔ ${r2Name}.`;
+    vignettes = "Włochy: opłaty biletowe A4 (~14–26 €). Słowenia: e-winieta tygodniowa (16 €). Węgry: e-matrica M7 (ok. 6 400 HUF / ~16 €).";
+    fuelTips = "Nie tankuj na włoskiej A4. Najtańsze paliwo kupisz w Słowenii tuż po zjeździe z A1 w Mariborze lub na stacjach marketowych na Węgrzech.";
+  } else if ((c1 === 'HR' && c2 === 'SI') || (c1 === 'SI' && c2 === 'HR')) {
+    corridorText = `${r1Name} ➔ chorwacki Ipsilon Istriano A9 ➔ granica Kaštel/Dragonja ➔ słoweńska droga ekspresowa H5/A1 przez Postojną ku obwodnicy Lublany ➔ autostrada A2 ➔ ${r2Name}.`;
+    vignettes = "Chorwacja: bramki Bina-Istra na A9 (~5 €). Słowenia: obowiązkowa e-winieta tygodniowa (16 €).";
+    fuelTips = "Zarówno w Chorwacji, jak i w Słowenii ceny paliw na stacjach pozamiejskich są urzędowo regulowane – tankuj poza głównymi autostradami.";
+  } else if ((c1 === 'HR' && c2 === 'AT') || (c1 === 'AT' && c2 === 'HR')) {
+    corridorText = `${r1Name} ➔ Istria A9 ➔ Słowenia H5 Koper ➔ A1 Lublana ➔ Tunel Karawanki (lub autostrada przez Maribor/Graz) ➔ Austria A2 / A11 do Karyntii ➔ ${r2Name}.`;
+    vignettes = "Chorwacja: bramki A9. Słowenia: e-winieta (16 €). Austria: e-winieta (11,50 €). Tunel Karawanki: ok. 8,20 €.";
+    fuelTips = "Przed wjazdem do Austrii zatankuj do pełna w Słowenii lub w Chorwacji na stacji INA / Petrol.";
+  } else if ((c1 === 'HR' && c2 === 'CH') || (c1 === 'CH' && c2 === 'HR')) {
+    corridorText = `${r1Name} ➔ Słowenia H5 ➔ Włochy autostrada A4 przez Nizinę Padańską (Wenecja ➔ Werona ➔ Mediolan) ➔ przejście graniczne Chiasso / Stabio ➔ Szwajcaria autostrada A2 ➔ ${r2Name}.`;
+    vignettes = "Chorwacja: bramki A9. Słowenia: e-winieta (16 €). Włochy: bilet autostradowy A4 (~34 €). Szwajcaria: roczna winieta 40 CHF (~180 zł).";
+    fuelTips = "Zatankuj w Chorwacji do pełna. We Włoszech unikaj drogich stacji przy A4, a w Szwajcarii tankuj dopiero w razie konieczności poza korytarzem A2.";
+  } else if ((c1 === 'HR' && c2 === 'FR') || (c1 === 'FR' && c2 === 'HR')) {
+    corridorText = `${r1Name} ➔ Słowenia H5 ➔ Włochy A4 (Wenecja ➔ Brescia) ➔ A21/A7 Genua ➔ autostrada A10 dei Fiori ➔ granica Ventimiglia ➔ Francja autostrada A8 la Provençale ➔ ${r2Name}.`;
+    vignettes = "Chorwacja: bramki A9. Słowenia: e-winieta. Włochy: bramki A4 i A10 (~56 €). Francja: bramki péage na A8.";
+    fuelTips = "Trasa liczy ponad 700 km. Tankuj w Słowenii, a we Włoszech zjedź na stacje podmiejskie (np. Piacenza, Asti) w trybie samoobsługowym Self.";
+  } else if ((c1 === 'SI' && c2 === 'CH') || (c1 === 'CH' && c2 === 'SI')) {
+    corridorText = `${r1Name} ➔ autostrada A1/H4 ku granicy z Włochami ➔ autostrada A4 (Wenecja ➔ Werona ➔ Mediolan) ➔ zjazd na Como/Chiasso ➔ Szwajcaria A2 ➔ ${r2Name}.`;
+    vignettes = "Słowenia: e-winieta. Włochy: bramki A4 (~30 €). Szwajcaria: roczna winieta A2 (40 CHF).";
+    fuelTips = "Zatankuj do pełna w Słowenii przed wjazdem do Włoch. Zaoszczędzisz ok. 1,20 zł na litrze względem stacji włoskich i szwajcarskich.";
+  } else if ((c1 === 'SI' && c2 === 'FR') || (c1 === 'FR' && c2 === 'SI')) {
+    corridorText = `${r1Name} ➔ Słowenia H4/A1 ➔ Włochy A4 przez Nizinę Padańską ➔ A21/A7 Genua ➔ A10 Riwiera Liguryjska ➔ Ventimiglia ➔ Francja A8 Nicea/Cannes/Fréjus ➔ ${r2Name}.`;
+    vignettes = "Słowenia: e-winieta. Włochy: autostrady A4/A10. Francja: opłaty biletowe na A8.";
+    fuelTips = "Zatankuj przed granicą w Słowenii (Ajdovščina/Nova Gorica). We Francji zjedź z A8 do stacji marketowych (E.Leclerc / Carrefour).";
+  } else if ((c1 === 'HU' && c2 === 'AT') || (c1 === 'AT' && c2 === 'HU')) {
+    corridorText = `${r1Name} ➔ Balaton M7 ➔ droga ekspresowa M8/droga 8 w stronę granicy Rábafüzes/Heiligenkreuz ➔ Austria Fürstenfelder Schnellstraße S7 / A2 Süd Autobahn ➔ ${r2Name}.`;
+    vignettes = "Węgry: e-matrica M7. Austria: e-winieta 10-dniowa (11,50 €).";
+    fuelTips = "Paliwo na Węgrzech i w austriackich miasteczkach Karyntii (stacje Hofer / Jet w Villach) jest w bardzo zbliżonych, korzystnych cenach.";
+  } else if ((c1 === 'HU' && c2 === 'CH') || (c1 === 'CH' && c2 === 'HU')) {
+    corridorText = `${r1Name} ➔ Węgry M7 ➔ Słowenia A5/A1 ➔ Włochy autostrada A4 (Wenecja ➔ Werona ➔ Mediolan) ➔ Chiasso ➔ Szwajcaria A2 ➔ ${r2Name}.`;
+    vignettes = "Węgry: e-matrica M7. Słowenia: e-winieta (16 €). Włochy: bramki A4 (~30 €). Szwajcaria: winieta 40 CHF.";
+    fuelTips = "Zatankuj na Węgrzech lub w Słowenii – unikaj zakupu paliwa na włoskich MOP-ach autostradowych i w Szwajcarii.";
+  } else if ((c1 === 'HU' && c2 === 'FR') || (c1 === 'FR' && c2 === 'HU')) {
+    corridorText = `${r1Name} ➔ Węgry M7 ➔ Słowenia A5/A1 ➔ Włochy A4 ➔ Genua A10 dei Fiori ➔ granica Ventimiglia ➔ Francja A8 la Provençale ➔ ${r2Name}.`;
+    vignettes = "Węgry: e-matrica. Słowenia: e-winieta. Włochy: bramki A4/A10. Francja: bramki A8.";
+    fuelTips = "Bardzo długa trasa tranzytowa (~1 200 km). Tankuj w Słowenii oraz we Włoszech na stacjach przymarketowych zjeżdżając z A21/A10.";
+  } else if ((c1 === 'CH' && c2 === 'FR') || (c1 === 'FR' && c2 === 'CH')) {
+    corridorText = `${r1Name} ➔ Szwajcaria A2 ➔ Włochy autostrada A8 / A26 w kierunku Genui ➔ autostrada A10 dei Fiori ➔ Ventimiglia ➔ Francja A8 Nicea / Fréjus ➔ ${r2Name}.`;
+    vignettes = "Szwajcaria: roczna winieta A2. Włochy: bramki A26/A10 (~32 €). Francja: bramki péage na A8.";
+    fuelTips = "Paliwo najkorzystniej zatankować we Włoszech zjeżdżając z autostrady na stację miejską Self w rejonie Alessandrii.";
+  } else if ((c1 === 'CH' && c2 === 'AT') || (c1 === 'AT' && c2 === 'CH')) {
+    corridorText = `${r1Name} ➔ Szwajcaria A2 ➔ Włochy A8/A4 (Mediolan ➔ Brescia ➔ Werona ➔ Wenecja) ➔ autostrada A23 Tarvisio ➔ Austria A2 Süd Autobahn (Villach) ➔ ${r2Name}.`;
+    vignettes = "Szwajcaria: winieta 40 CHF. Włochy: bramki A4/A23 (~36 €). Austria: e-winieta 10-dniowa (11,50 €).";
+    fuelTips = "Zatankuj w Austrii w Villach lub Arnoldstein zjeżdżając 1 km z autostrady A2 (stacje Jet, Hofer Diskont).";
+  } else if ((c1 === 'FR' && c2 === 'AT') || (c1 === 'AT' && c2 === 'FR')) {
+    corridorText = `${r1Name} ➔ Francja A8 ➔ Ventimiglia ➔ Włochy A10 dei Fiori ➔ A21 Piacenza ➔ Brescia ➔ A4 Wenecja ➔ A23 Tarvisio ➔ Austria A2 Süd Autobahn ➔ ${r2Name}.`;
+    vignettes = "Francja: bramki A8. Włochy: bramki A10/A4/A23 (~62 €). Austria: e-winieta (11,50 €).";
+    fuelTips = "Zatankuj w Karyntii w Austrii (Villach/Arnoldstein) tuż przed wjazdem do Włoch – omijaj drogie stacje przy autostradach we Włoszech i Francji.";
   } else if (c1 === 'DE' || c2 === 'DE' || c1 === 'NL' || c2 === 'NL' || c1 === 'DK' || c2 === 'DK') {
     corridorText = `${r1Name} ➔ korytarze autostradowe Europy Północno-Zachodniej (niemieckie Autobahny A1 / A7 / A9 bez opłat dla aut osobowych) ➔ ${r2Name}.`;
     vignettes = "Niemcy/Holandia: bezpłatne autostrady dla aut osobowych. Dania: płatny przejazd mostem Storebælt.";
@@ -321,10 +373,51 @@ function generateReturnToPoland(reg, key) {
       desc: "Siófok/Zamárdi M7 ➔ Budapeszt obwodnica M0 ➔ Słowacja D1/R1 (Żylina) ➔ granica Zwardoń/Skalité ➔ Polska A1 ➔ A2 Piastów.",
       vig: "Węgry: e-matrica M7 · Słowacja: e-winieta 10-dniowa (12 € / ~52 zł). Najkrótszy powrót z całego planera!",
       fuel: "Zatankuj do pełna na Węgrzech przed wjazdem na M7 – 1 pełny bak wystarczy niemal do Warszawy."
+    },
+    "szwajcaria-maggiore": {
+      dist: 1220,
+      tollEur: 45,
+      dur: "12h 30 min",
+      desc: "Locarno/Bellinzona A2 ➔ Tunel San Gottardo (lub A13 San Bernardino) ➔ Bregenz (Austria) ➔ Niemcy A96/A9 (Monachium ➔ Norymberga) ➔ Czechy D5/D1 (Pilzno ➔ Praga ➔ Ostrawa) ➔ Polska A1 Gorzyczki ➔ A2 Piastów.",
+      vig: "Szwajcaria: roczna winieta A2 (40 CHF) · Austria: odcinek tranzytowy A14 · Niemcy: brak opłat dla aut osobowych · Czechy: e-winieta (~48 zł / 270 CZK).",
+      fuel: "Zatankuj w Niemczech na stacjach typu 'Autohof' tuż przy zjazdach z autostrad A96/A9. Unikaj drogich stacji w Szwajcarii i na czeskiej D1."
+    },
+    lazurowe_wybrzeze: {
+      dist: 1550,
+      tollEur: 82,
+      dur: "15h 15 min",
+      desc: "Fréjus/Nicea A8 ➔ granica Ventimiglia ➔ Włochy A10 Genua ➔ A26/A4 Mediolan/Brescia ➔ Wenecja ➔ A23 Udine/Tarvisio ➔ Austria A2 (Wiedeń) ➔ Czechy D1 (Ostrawa) ➔ Polska A1 Gorzyczki ➔ A2 Piastów.",
+      vig: "Francja: bramki A8 (~12 €) · Włochy: bramki A10/A4/A23 (~58 €) · Austria: e-winieta (11,50 €) · Czechy: e-winieta (~48 zł).",
+      fuel: "Zatankuj we Francji na stacji przymarketowej w Nicei lub Cannes przed wjazdem na A8. Następne tankowanie zaplanuj w Austrii w Villach/Arnoldstein zjeżdżając z A2."
+    },
+    austria_karyntia_jeziora: {
+      dist: 890,
+      tollEur: 24,
+      dur: "9h 15 min",
+      desc: "Villach/Klagenfurt A2 Süd Autobahn ➔ Graz ➔ Wiedeń obwodnica S1/A5 ➔ Czechy D2/D1 (Brno ➔ Ołomuniec ➔ Ostrawa) ➔ Polska A1 Gorzyczki ➔ A2 Piastów. Jeden z najprostszych i najkrótszych powrotów tranzytowych!",
+      vig: "Austria: e-winieta 10-dniowa (11,50 € na asfinag.at) · Czechy: e-winieta 10-dniowa (~48 zł / 270 CZK na edalnice.cz).",
+      fuel: "Zatankuj do pełna w Karyntii na stacji miejskiej w Villach lub Klagenfurcie (Jet, Hofer). W Czechach przejedź bez tankowania aż do polskiego MOP Gorzyczki na A1."
+    },
+    bari_apulia: {
+      dist: 1840,
+      tollEur: 72,
+      dur: "18h 30 min",
+      desc: "Bari autostrada A14 Autostrada Adriatica na północ (Foggia ➔ Pescara ➔ Ankona ➔ Rimini ➔ Bolonia) ➔ A13 Padwa ➔ A4 Wenecja ➔ A23 Tarvisio ➔ Austria A2 (Villach ➔ Wiedeń) ➔ Czechy D1 ➔ Polska A1 Gorzyczki ➔ A2 Piastów.",
+      vig: "Włochy: bramki autostradowe A14/A13/A4/A23 (~62 €) · Austria: e-winieta (11,50 €) · Czechy: e-winieta (~48 zł).",
+      fuel: "Tankuj w miastach wzdłuż A14 (zjazdy na stacje miejskie Conad / Eni Self). Rekomendowany nocleg tranzytowy w połowie trasy w rejonie Rimini/Cesenatico."
+    },
+    wlochy_apulia: {
+      dist: 1880,
+      tollEur: 74,
+      dur: "19h 00 min",
+      desc: "Brindisi/Monopoli droga ekspresowa SS379/SS16 ➔ Bari ➔ autostrada A14 Adriatica na północ ➔ Bolonia ➔ A13 Padwa ➔ A23 Tarvisio ➔ Austria A2 ➔ Czechy D1 ➔ Polska A1 Gorzyczki ➔ A2 Piastów.",
+      vig: "Włochy: bramki A14/A13/A4/A23 (~64 €) · Austria: e-winieta (11,50 €) · Czechy: e-winieta (~48 zł).",
+      fuel: "Tankuj wyłącznie poza autostradą w trybie samoobsługowym Self. Warto zaplanować nocleg tranzytowy w rejonie środkowego Adriatyku."
     }
   };
 
-  const base = returnsMap[key] || {
+  const cleanKey = key.replace(/-/g, '_');
+  const base = returnsMap[key] || returnsMap[cleanKey] || {
     dist,
     tollEur: Math.round(dist * 0.028),
     dur: `ok. ${hours}h`,
