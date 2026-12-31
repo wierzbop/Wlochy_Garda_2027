@@ -12,10 +12,19 @@
  *   node scripts/ai_generate_route.js "balaton" --single --save --key="AIzaSy..."
  *   node scripts/ai_generate_route.js --full-matrix
  *   node scripts/ai_generate_route.js --full-matrix --save
+ *   node scripts/ai_generate_route.js --full-matrix --offline --save
+ *   node scripts/ai_generate_route.js --full-matrix --save --force
+ *   node scripts/ai_generate_route.js --full-matrix --free-fetch --save
+ *   node scripts/ai_generate_route.js --full-matrix --save --force
+ *   node scripts/ai_generate_route.js --full-matrix --ai-enrich --limit=5
+ *   node scripts/ai_generate_route.js --full-matrix --ai-enrich --key="AIzaSy..."
+ *   node scripts/ai_generate_route.js --full-matrix --ai-enrich --limit=5 --key="AIzaSy..."
  */
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
+const readline = require('readline');
 const { spawnSync } = require('child_process');
 
 const args = process.argv.slice(2);
@@ -25,8 +34,70 @@ const toKey = (cleanArgs[1] || '').toLowerCase().trim();
 
 const isSingle = args.includes('--single') || !toKey;
 const shouldSave = args.includes('--save');
+const isForce = args.includes('--force');
+const isOffline = args.includes('--offline');
+const isFreeFetch = args.includes('--free-fetch') || args.includes('--osrm');
+const isAiEnrich = args.includes('--ai-enrich');
+const limitFlag = args.find(a => a.startsWith('--limit='));
+const enrichLimit = limitFlag ? parseInt(limitFlag.slice('--limit='.length), 10) : 0;
 const keyFlag = args.find(a => a.startsWith('--key='));
-const apiKey = (keyFlag ? keyFlag.split('=')[1] : null) || process.env.GEMINI_API_KEY;
+let apiKey = (keyFlag ? keyFlag.slice('--key='.length).replace(/^["']|["']$/g, '') : null) || process.env.GEMINI_API_KEY;
+
+function promptApiKey(message = '🔑 Podaj klucz Gemini API (z https://aistudio.google.com/app/apikey): ') {
+  return new Promise(resolve => {
+    process.stdout.write(message);
+    const stdin = process.stdin;
+
+    // Fallback dla środowisk bez interaktywnego TTY (np. potoki/pipe)
+    if (!stdin.isTTY) {
+      const rl = readline.createInterface({ input: stdin, output: process.stdout });
+      rl.question('', answer => {
+        rl.close();
+        resolve((answer || '').trim().replace(/^["']|["']$/g, ''));
+      });
+      return;
+    }
+
+    const wasRaw = stdin.isRaw;
+    stdin.setRawMode(true);
+    stdin.resume();
+    stdin.setEncoding('utf8');
+
+    let input = '';
+
+    const onData = chunk => {
+      const str = String(chunk);
+      for (const ch of str) {
+        if (ch === '\n' || ch === '\r' || ch === '\u0004') {
+          cleanup();
+          process.stdout.write('\n');
+          resolve(input.trim().replace(/^["']|["']$/g, ''));
+          return;
+        } else if (ch === '\u0003') { // Ctrl+C
+          cleanup();
+          process.stdout.write('\n');
+          process.exit(130);
+        } else if (ch === '\u007f' || ch === '\b') { // Backspace
+          if (input.length > 0) {
+            input = input.slice(0, -1);
+            process.stdout.write('\b \b');
+          }
+        } else if (ch >= ' ') {
+          input += ch;
+          process.stdout.write('*');
+        }
+      }
+    };
+
+    function cleanup() {
+      stdin.removeListener('data', onData);
+      try { stdin.setRawMode(Boolean(wasRaw)); } catch (e) {}
+      stdin.pause();
+    }
+
+    stdin.on('data', onData);
+  });
+}
 
 function getCorporateProxy() {
   const envProxy = process.env.HTTPS_PROXY || process.env.https_proxy ||
@@ -37,6 +108,24 @@ function getCorporateProxy() {
   return isCorp ? 'http://proxysg.corp.plusnet:80' : null;
 }
 
+function loadRegionsData(dataJsPath) {
+  if (!fs.existsSync(dataJsPath)) {
+    console.error(`❌ Nie znaleziono pliku: ${dataJsPath}`);
+    process.exit(1);
+  }
+  const content = fs.readFileSync(dataJsPath, 'utf8');
+  const codeToRun = content.replace(/\bconst\s+REGIONS_DATA\b/, 'var REGIONS_DATA') + '\n; REGIONS_DATA;';
+  const sandbox = {};
+  let regionsData = {};
+  try {
+    regionsData = vm.runInNewContext(codeToRun, sandbox) || sandbox.REGIONS_DATA || {};
+  } catch (err) {
+    console.error('❌ Błąd parsowania js/data.js:', err.message);
+    process.exit(1);
+  }
+  return { content, regionsData };
+}
+
 function getRegionCountry(key) {
   if (!key) return 'IT';
   if (key.includes('istria')) return 'HR';
@@ -45,6 +134,13 @@ function getRegionCountry(key) {
   if (key.includes('maggiore') || key.includes('szwajcaria')) return 'CH';
   if (key.includes('lazurowe') || key.includes('francja')) return 'FR';
   if (key.includes('karyntia') || key.includes('austria')) return 'AT';
+  if (key.includes('grecja') || key.includes('greece') || key.includes('chalkidiki')) return 'GR';
+  if (key.includes('holandia') || key.includes('netherlands') || key.includes('amsterdam')) return 'NL';
+  if (key.includes('dania') || key.includes('denmark') || key.includes('jutland')) return 'DK';
+  if (key.includes('hiszpania') || key.includes('spain') || key.includes('brava')) return 'ES';
+  if (key.includes('niemcy') || key.includes('germany') || key.includes('bawaria')) return 'DE';
+  if (key.includes('czechy') || key.includes('czech')) return 'CZ';
+  if (key.includes('slowacja') || key.includes('slovakia')) return 'SK';
   return 'IT';
 }
 
@@ -63,52 +159,322 @@ function haversineDistanceKm(coords1, coords2) {
   return Math.round(R * c * 1.32);
 }
 
+function fetchOsrmRoute(coords1, coords2) {
+  if (!coords1 || !coords2) return null;
+  const [lat1, lon1] = coords1;
+  const [lat2, lon2] = coords2;
+  const url = `https://router.project-osrm.org/route/v1/driving/${lon1},${lat1};${lon2},${lat2}?overview=false`;
+  const proxy = getCorporateProxy();
+  try {
+    const curlArgs = ['-k', '-s', '-L', '-m', '8'];
+    if (proxy) curlArgs.push('--proxy-anyauth', '-U', ':', '-x', proxy);
+    curlArgs.push(url);
+    const curlRes = spawnSync('curl', curlArgs, { encoding: 'utf8' });
+    if (curlRes.status === 0 && curlRes.stdout) {
+      const json = JSON.parse(curlRes.stdout);
+      if (json.code === 'Ok' && json.routes && json.routes[0]) {
+        const distKm = Math.round(json.routes[0].distance / 1000);
+        const durSec = json.routes[0].duration;
+        const hours = Math.floor(durSec / 3600);
+        const mins = Math.round((durSec % 3600) / 60);
+        return { distanceKm: distKm, durationHours: `${hours}h ${mins > 0 ? mins + ' min' : ''}` };
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
 function generateCorridorTransfer(reg1, reg2, s1Key, s2Key) {
   const c1 = getRegionCountry(s1Key);
   const c2 = getRegionCountry(s2Key);
   const r1Name = reg1.shortName || reg1.name || s1Key;
   const r2Name = reg2.shortName || reg2.name || s2Key;
+  
+  let osrmData = isFreeFetch ? fetchOsrmRoute(reg1.mapCenter, reg2.mapCenter) : null;
   const dist = haversineDistanceKm(reg1.mapCenter, reg2.mapCenter);
   const hours = Math.floor(dist / 82);
   const mins = Math.round(((dist % 82) / 82) * 60);
 
   let tollEur = Math.max(15, Math.round(dist * 0.078));
   let corridorText = '';
-  let notes = [];
+  let vignettes = '';
+  let fuelTips = '';
 
   if (c1 === 'IT' && c2 === 'IT') {
-    corridorText = `${r1Name} ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ ${r2Name}. Płatność biletowa na bramkach autostradowych.`;
+    corridorText = `${r1Name} ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ ${r2Name}. Szybki tranzyt po włoskiej sieci autostrad.`;
+    vignettes = "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).";
+    fuelTips = "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l).";
   } else if ((c1 === 'IT' && c2 === 'FR') || (c1 === 'FR' && c2 === 'IT')) {
-    corridorText = `${r1Name} ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ ${r2Name}. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery.`;
+    corridorText = `${r1Name} ➔ przejście graniczne Ventimiglia ➔ autostrada A10 dei Fiori (Włochy) / A8 la Provençale (Francja) ➔ ${r2Name}. Malownicza trasa wzdłuż Riwiery z licznymi tunelami i wiaduktami.`;
     tollEur += 22;
-    notes.push('Bramki autostradowe we Francji i Włoszech');
+    vignettes = "Brak winiet. Włochy: bramki A10. Francja: bramki péage na autostradzie A8 (płatność kartą lub gotówką).";
+    fuelTips = "Paliwo na A8 i A10 jest bardzo drogie. Zjedź na stacje przymarketowe (np. Carrefour / E.Leclerc) w miastach Nicea, Cannes lub Fréjus przed wjazdem na autostradę.";
   } else if ((c1 === 'IT' && c2 === 'CH') || (c1 === 'CH' && c2 === 'IT')) {
-    corridorText = `${r1Name} ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ ${r2Name}.`;
-    notes.push('Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)');
+    corridorText = `${r1Name} ➔ przejście graniczne Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 przez kanton Ticino (Lugano ➔ Bellinzona) ➔ ${r2Name}.`;
+    vignettes = "Szwajcaria: obowiązkowa roczna winieta autostradowa (40 CHF / ~180 zł) na A2 (e-winieta lub naklejka). Włochy: bramki A8/A9/A4.";
+    fuelTips = "Paliwo w Szwajcarii jest drogie. Przed wjazdem do Szwajcarii zatankuj do pełna we Włoszech w trybie 'Self' poza autostradą.";
   } else if ((c1 === 'IT' && c2 === 'SI') || (c1 === 'SI' && c2 === 'IT')) {
-    corridorText = `${r1Name} ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ ${r2Name}.`;
-    notes.push('Słowenia: wymagana e-winieta');
+    corridorText = `${r1Name} ➔ autostrada A4 / przejście graniczne Triest / Fernetti ➔ słoweńska droga ekspresowa H4 i autostrada A1 ➔ ${r2Name}.`;
+    vignettes = "Włochy: opłaty biletowe A4. Słowenia: obowiązkowa e-winieta tygodniowa kat. 2A (16 € na evinjeta.dars.si) przed wjazdem na H4/A1.";
+    fuelTips = "Zatankuj po stronie słoweńskiej 1-2 km poza autostradą (np. Ajdovščina, Postojna) – ceny paliw w Słowenii są regulowane i znacznie niższe niż we Włoszech.";
   } else if ((c1 === 'IT' && c2 === 'HR') || (c1 === 'HR' && c2 === 'IT')) {
-    corridorText = `${r1Name} ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ ${r2Name}.`;
-    notes.push('Chorwacja: bramki Bina-Istra + winieta Słowenia');
+    corridorText = `${r1Name} ➔ włoska A4 w kierunku Triestu ➔ krótki tranzyt przez Słowenię drogą H5/H6 koło Koper ➔ granica Dragonja/Kaštel ➔ chorwacki Ipsilon Istriano (A9) ➔ ${r2Name}.`;
+    vignettes = "Włochy: bramki A4. Słowenia: e-winieta tygodniowa (16 €) na H5 wokół Koper. Chorwacja: system biletowy Bina-Istra na autostradzie A9.";
+    fuelTips = "Nie tankuj na włoskich autostradach. W Chorwacji ceny paliw są urzędowo regulowane (stacje INA, Petrol, Crodux) i dużo niższe niż we Włoszech – zatankuj po wjeździe na Istrię.";
   } else if ((c1 === 'HU' && c2 === 'HR') || (c1 === 'HR' && c2 === 'HU')) {
-    corridorText = `${r1Name} ➔ autostrada M7 / granica Letenye-Goričan ➔ chorwacka autostrada A4 przez Zagrzeb ➔ A6 Rijeka ➔ Tunel Učka ➔ ${r2Name}. Płynny tranzyt bez wjazdu do Słowenii!`;
-    notes.push('Węgierska e-matrica + chorwackie autostrady A4/A6/A9');
+    corridorText = `${r1Name} ➔ węgierska autostrada M7 / granica Letenye-Goričan ➔ chorwacka autostrada A4 przez obwodnicę Zagrzebia (A3/A1) ➔ A6 Rijeka ➔ Tunel Učka ➔ A9 ➔ ${r2Name}. Trasa w 100% autostradowa bez wjeżdżania do Słowenii!`;
+    vignettes = "Węgry: e-matrica M7 (10-dniowa ok. 6 400 HUF). Chorwacja: opłaty na bramkach autostrad A4/A6 oraz Tunelu Učka/A9 (płatność kartą/gotówką w EUR).";
+    fuelTips = "Zatankuj na Węgrzech w miastach wzdłuż M7 (Siófok, Nagykanizsa) lub po stronie chorwackiej na stacjach INA/Petrol w cenach regulowanych.";
+  } else if ((c1 === 'HU' && c2 === 'SI') || (c1 === 'SI' && c2 === 'HU')) {
+    corridorText = `${r1Name} ➔ węgierska M7/M70 / granica Tornyiszentmiklós-Pince ➔ słoweńska autostrada A5 (Maribor) i A1 (Lublana) ➔ ${r2Name}.`;
+    vignettes = "Węgry: e-matrica M7. Słowenia: e-winieta tygodniowa (16 €) na evinjeta.dars.si.";
+    fuelTips = "Słowenia oferuje bardzo dobre ceny paliw poza autostradą – zjedź w okolicach Mariboru lub Murskiej Soboty.";
+  } else if ((c1 === 'AT' && c2 === 'SI') || (c1 === 'SI' && c2 === 'AT')) {
+    corridorText = `${r1Name} ➔ austriacka A2 / A11 ➔ Tunel Karawanki (granica AT/SI) ➔ słoweńska A2 ➔ ${r2Name}.`;
+    tollEur = 20;
+    vignettes = "Austria: e-winieta 10-dniowa (11,50 €). Słowenia: e-winieta (16 €). Dodatkowo płatny przejazd Tunelem Karawanki (ok. 8,20 €).";
+    fuelTips = "Taniej zatankujesz po stronie słoweńskiej przed wjazdem do tunelu lub w Austrii na stacji miejskiej w Villach.";
+  } else if ((c1 === 'AT' && c2 === 'IT') || (c1 === 'IT' && c2 === 'AT')) {
+    corridorText = `${r1Name} ➔ autostrada A23 / przejście Tarvisio-Arnoldstein ➔ austriacka A2 Süd Autobahn przez Villach i Klagenfurt ➔ ${r2Name}.`;
+    vignettes = "Włochy: bramki A23/A4. Austria: e-winieta 10-dniowa (11,50 €) na asfinag.at.";
+    fuelTips = "Zjedź 1 km z autostrady A2 w Villach lub Arnoldstein (stacje Jet, Hofer) przed wjazdem do Włoch – zaoszczędzisz 40-50 zł na baku.";
+  } else if (c1 === 'DE' || c2 === 'DE' || c1 === 'NL' || c2 === 'NL' || c1 === 'DK' || c2 === 'DK') {
+    corridorText = `${r1Name} ➔ korytarze autostradowe Europy Północno-Zachodniej (niemieckie Autobahny A1 / A7 / A9 bez opłat dla aut osobowych) ➔ ${r2Name}.`;
+    vignettes = "Niemcy/Holandia: bezpłatne autostrady dla aut osobowych. Dania: płatny przejazd mostem Storebælt.";
+    fuelTips = "W Niemczech unikaj stacji przy Autobahnach. Tankuj na stacjach 'Autohof' tuż przy zjazdach.";
+  } else if (c1 === 'GR' || c2 === 'GR') {
+    corridorText = `${r1Name} ➔ korytarz bałkański (Węgry/Serbia/Macedonia lub prom z Ankony/Bari do Igoumenitsy/Patras) ➔ ${r2Name}.`;
+    vignettes = "Grecja: bramki autostradowe Egnatia Odos / A1. W przypadku trasy lądowej: winiety/winiety tranzytowe Serbii i Macedonii.";
+    fuelTips = "Paliwo w Macedonii Północnej jest najtańsze w regionie – warto zatankować przed wjazdem do Grecji.";
+  } else if (c1 === 'ES' || c2 === 'ES') {
+    corridorText = `${r1Name} ➔ tranzyt przez południową Francję autostradą A8/A9 ➔ granica La Jonquera ➔ hiszpańska AP-7 ➔ ${r2Name}.`;
+    vignettes = "Francja: bramki péage na A8/A9. Hiszpania: większość odcinków AP-7 w Katalonii jest obecnie bezpłatna.";
+    fuelTips = "Paliwo w Hiszpanii jest zauważalnie tańsze niż we Francji – zaplanuj tankowanie tuż za granicą w La Jonquera.";
   } else {
     corridorText = `Tranzyt międzynarodowy: ${r1Name} ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ ${r2Name}.`;
+    vignettes = "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.";
+    fuelTips = "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu.";
   }
 
   return {
     name: `Transfer Etap 1 ➔ Etap 2: ${r1Name} ➔ ${r2Name}`,
-    distanceKm: dist,
-    durationHours: `${hours}h ${mins > 0 ? mins + ' min' : ''}`,
+    distanceKm: (osrmData && osrmData.distanceKm) ? osrmData.distanceKm : dist,
+    durationHours: (osrmData && osrmData.durationHours) ? osrmData.durationHours : `${hours}h ${mins > 0 ? mins + ' min' : ''}`,
     tollEur: tollEur,
-    routeDesc: `${corridorText}${notes.length ? ' Wskazówki: ' + notes.join(' · ') : ''}`
+    routeDesc: corridorText,
+    vignettes: vignettes,
+    fuelTips: fuelTips
   };
 }
 
+function generateReturnToPoland(reg, key) {
+  const rName = reg.shortName || reg.name || key;
+  const c = getRegionCountry(key);
+  const dist = reg.distanceOneWay || 1350;
+  const hours = Math.round(dist / 88);
+
+  const returnsMap = {
+    garda: {
+      dist: 1315,
+      tollEur: 45,
+      dur: "14h 00 min",
+      desc: "Peschiera del Garda ➔ autostrada A4 ➔ węzeł Palmanova ➔ A23 Udine/Tarvisio ➔ Austria A2 Süd Autobahn (Villach ➔ Wiedeń) ➔ Czechy D1 (Brno ➔ Ostrawa) ➔ Polska A1 Gorzyczki ➔ A2 Piastów.",
+      vig: "Włochy: bramki A4/A23 (~28 €) · Austria: e-winieta 10-dniowa (11,50 €) · Czechy: e-winieta (~48 zł / 270 CZK).",
+      fuel: "Zatankuj do pełna przed granicą z Włochami na stacji miejskiej w Villach lub Arnoldstein w Austrii. W Czechach nie tankuj przy autostradzie D1."
+    },
+    pisa: {
+      dist: 1480,
+      tollEur: 55,
+      dur: "15h 30 min",
+      desc: "Piza A11 ➔ Florencja ➔ A1 przez Apeniny (tunel Variante di Valico) ➔ Bolonia ➔ A13 Padwa ➔ A4 Wenecja ➔ A23 Tarvisio ➔ Austria A2 (Villach ➔ Wiedeń) ➔ Czechy D1 ➔ Polska A1 Gorzyczki ➔ A2 Piastów.",
+      vig: "Włochy: bramki A11/A1/A13/A4/A23 (~44 €) · Austria: e-winieta (11,50 €) · Czechy: e-winieta (~48 zł).",
+      fuel: "Nie tankuj na włoskiej autostradzie. Zatankuj w Karyntii w Austrii (Arnoldstein/Villach) zjeżdżając 1 km z A2."
+    },
+    venice: {
+      dist: 1240,
+      tollEur: 38,
+      dur: "13h 00 min",
+      desc: "Cavallino/Jesolo ➔ zjazd San Donà di Piave na A4 ➔ A23 Tarvisio ➔ Austria A2 (Wiedeń S1) ➔ Czechy D1 (Brno ➔ Ostrawa) ➔ Polska A1 Gorzyczki ➔ A2 Piastów.",
+      vig: "Włochy: bramki A4/A23 (~18 €) · Austria: e-winieta (11,50 €) · Czechy: e-winieta (~48 zł).",
+      fuel: "Najkrótszy powrót z Włoch. Zatankuj na stacji miejskiej w Villach w Austrii."
+    },
+    istria: {
+      dist: 1240,
+      tollEur: 42,
+      dur: "13h 30 min",
+      desc: "Istria A9 ➔ granica Kaštel/Dragonja ➔ Słowenia H5 Koper ➔ A1 Postojna/Lublana/Maribor ➔ granica Spielfeld ➔ Austria A2 (Graz ➔ Wiedeń) ➔ Czechy D1 ➔ Polska A1 Gorzyczki ➔ A2 Piastów.",
+      vig: "Chorwacja: bramki A9 (~5 €) · Słowenia: e-vinjeta (16 €) · Austria: e-winieta (11,50 €) · Czechy: e-winieta (~48 zł).",
+      fuel: "Zatankuj do pełna w Chorwacji po cenach urzędowo regulowanych (stacje INA, Petrol). W Austrii zjedź na stację miejską w Leibnitz tuż za granicą."
+    },
+    slowenia_bled: {
+      dist: 1020,
+      tollEur: 32,
+      dur: "10h 45 min",
+      desc: "Bled ➔ A2 Jesenice ➔ Tunel Karawanki (granica SI/AT) ➔ Austria A11/A2 (Villach ➔ Wiedeń) ➔ Czechy D1 (Brno ➔ Ostrawa) ➔ Polska A1 Gorzyczki ➔ A2 Piastów.",
+      vig: "Tunel Karawanki (8,20 €) · Austria: e-winieta (11,50 €) · Czechy: e-winieta (~48 zł).",
+      fuel: "Zatankuj w Słowenii na stacji w Lesce przed wjazdem na autostradę A2."
+    },
+    balaton: {
+      dist: 720,
+      tollEur: 32,
+      dur: "7h 30 min",
+      desc: "Siófok/Zamárdi M7 ➔ Budapeszt obwodnica M0 ➔ Słowacja D1/R1 (Żylina) ➔ granica Zwardoń/Skalité ➔ Polska A1 ➔ A2 Piastów.",
+      vig: "Węgry: e-matrica M7 · Słowacja: e-winieta 10-dniowa (12 € / ~52 zł). Najkrótszy powrót z całego planera!",
+      fuel: "Zatankuj do pełna na Węgrzech przed wjazdem na M7 – 1 pełny bak wystarczy niemal do Warszawy."
+    }
+  };
+
+  const base = returnsMap[key] || {
+    dist,
+    tollEur: Math.round(dist * 0.028),
+    dur: `ok. ${hours}h`,
+    desc: `${rName} ➔ optymalny korytarz autostradowy przez kraje tranzytowe w kierunku granicy w Gorzyczkach ➔ autostrada A1 i A2 do Piastowa.`,
+    vig: "Wymagane winiety państw tranzytowych na trasie.",
+    fuel: "Unikaj stacji bezpośrednio przy autostradach."
+  };
+
+  return {
+    name: `Powrót do Polski: ${rName} ➔ Piastów`,
+    distanceKm: base.dist,
+    durationHours: base.dur,
+    tollEur: base.tollEur,
+    routeDesc: base.desc,
+    vignettes: base.vig,
+    fuelTips: base.fuel
+  };
+}
+
+function getPromptTransfer(fKey, tKey) {
+  return `Jesteś ekspertem logistyki samochodowej w Europie Środkowej.
+Punkt startowy wyprawy: Piastów / Pruszków (Polska, węzeł A2/S2/A1).
+
+Przygotuj dokładny transfer samochodowy z: "${fKey}" do: "${tKey}".
+Zwróć w 100% poprawny JSON bez markdown:
+{
+  "name": "Transfer Etap 1 ➔ Etap 2: ${fKey} ➔ ${tKey}",
+  "distanceKm": 480,
+  "durationHours": "5h 15 min",
+  "tollEur": 32,
+  "routeDesc": "Dokładny opis trasy z numerami autostrad, obwodnic i przejść granicznych.",
+  "vignettesDesc": "Lista wymaganych winiet autostradowych i bramek.",
+  "fuelTips": "Strategia tankowania: gdzie tankować taniej, których autostrad unikać."
+}`;
+}
+
+function getPromptSingle(fKey) {
+  return `Jesteś ekspertem logistyki samochodowej w Europie Środkowej.
+Punkt startowy i końcowy wyprawy: Piastów / Pruszków (Polska, węzeł A2/S2/A1).
+Cel podróży: "${fKey}".
+
+Przygotuj kompletny przewodnik trasy (dojazd i powrót) w formacie JSON bez markdown:
+{
+  "distanceOneWay": 920,
+  "distanceRoundtrip": 1840,
+  "tollHeader": "🎟️ Winiety i opłaty (dla 1 auta w obie strony)",
+  "tollHtml": "<ul style=\\"margin:6px 0 0;padding-left:18px\\"><li><b>Kraj:</b> opis opłat...</li></ul>",
+  "timelineHtml": "<div class=\\"route-step\\"><h4>1. Polska...</h4><p>...</p></div>",
+  "fuelTipsHtml": "<ul style=\\"margin:6px 0 0;padding-left:18px;line-height:1.55\\"><li><b>Krok 1:</b> ...</li></ul>",
+  "returnToPoland": {
+    "name": "Powrót do Polski: ${fKey} ➔ Piastów",
+    "distanceKm": 920,
+    "durationHours": "9h 30 min",
+    "tollEur": 25,
+    "routeDesc": "Opis trasy powrotnej do węzła w Piastowie"
+  }
+}`;
+}
+
+async function waitCountdown(seconds, message = '⏳ Oczekiwanie') {
+  for (let s = seconds; s > 0; s--) {
+    process.stdout.write(`\r   ${message} (${s}s)... `);
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  process.stdout.write('\r' + ' '.repeat(80) + '\r');
+}
+
+async function queryGemini(prompt, maxRetries = 3) {
+  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-1.5-flash'];
+  const proxy = getCorporateProxy();
+  const payload = {
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+  };
+  const backoffDelays = [15, 30, 45];
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    let lastError = null;
+
+    for (let mIdx = 0; mIdx < models.length; mIdx++) {
+      const model = models[mIdx];
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      try {
+        let rawResponseText = '';
+        if (proxy) {
+          const curlRes = spawnSync('curl', [
+            '-k', '-s', '-L', '-m', '60',
+            '-X', 'POST',
+            '-H', 'Content-Type: application/json',
+            '--data-binary', '@-',
+            '--proxy-anyauth', '-U', ':',
+            '-x', proxy,
+            url
+          ], { input: JSON.stringify(payload), encoding: 'utf8' });
+          if (curlRes.status !== 0) throw new Error(curlRes.stderr || 'błąd cURL');
+          rawResponseText = curlRes.stdout;
+        } else {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+          rawResponseText = await res.text();
+        }
+
+        const json = JSON.parse(rawResponseText);
+        if (json.error) {
+          const errMsg = json.error.message || '';
+          if (errMsg.includes('API key not valid') || errMsg.includes('API_KEY_INVALID')) {
+            const authErr = new Error('API_KEY_INVALID');
+            authErr.isAuthError = true;
+            throw authErr;
+          }
+          if (errMsg.includes('spending cap') || errMsg.includes('exceeded its monthly spending cap')) {
+            const capErr = new Error('SPENDING_CAP_EXCEEDED');
+            capErr.isCapError = true;
+            throw capErr;
+          }
+          throw new Error(errMsg);
+        }
+        if (!json.candidates || !json.candidates[0] || !json.candidates[0].content) {
+          throw new Error('Pusta odpowiedź z API');
+        }
+        const parsed = JSON.parse(json.candidates[0].content.parts[0].text);
+        return { data: parsed, model };
+      } catch (e) {
+        lastError = e;
+        if (e.isAuthError) throw e;
+        const brief = e.message.replace(/\s+/g, ' ').slice(0, 75);
+        if (mIdx < models.length - 1) {
+          console.log(`   ℹ️ Model ${model} chwilowo zajęty (${brief}). Przełączam na ${models[mIdx + 1]}...`);
+        } else {
+          console.log(`   ℹ️ Model ${model} chwilowo zajęty (${brief}).`);
+        }
+      }
+    }
+
+    if (attempt < maxRetries) {
+      const waitSec = backoffDelays[attempt - 1] || 20;
+      console.log(`   ⚠️ Wszystkie modele chwilowo przeciążone.`);
+      await waitCountdown(waitSec, `⏳ Ponawianie zapytania (próba ${attempt + 1}/${maxRetries}) za`);
+    } else {
+      throw lastError || new Error('Wszystkie modele i próby ponowienia zawiodły.');
+    }
+  }
+}
+
 function formatTransfers(transfersObj) {
-  const lines = ['transfers: {'];
+  const lines = ['  transfers: {'];
   const keys = Object.keys(transfersObj);
   keys.forEach((k, idx) => {
     const item = transfersObj[k];
@@ -119,7 +485,13 @@ function formatTransfers(transfersObj) {
     lines.push(`      distanceKm: ${item.distanceKm},`);
     lines.push(`      durationHours: ${JSON.stringify(item.durationHours)},`);
     lines.push(`      tollEur: ${item.tollEur},`);
-    lines.push(`      routeDesc: ${JSON.stringify(item.routeDesc)}`);
+    lines.push(`      routeDesc: ${JSON.stringify(item.routeDesc)}${item.vignettesDesc || item.vignettes || item.fuelTips ? ',' : ''}`);
+    if (item.vignettesDesc || item.vignettes) {
+      lines.push(`      vignettes: ${JSON.stringify(item.vignettesDesc || item.vignettes)}${item.fuelTips ? ',' : ''}`);
+    }
+    if (item.fuelTips) {
+      lines.push(`      fuelTips: ${JSON.stringify(item.fuelTips)}`);
+    }
     lines.push(`    }${isLast ? '' : ','}`);
   });
   lines.push('  },');
@@ -128,26 +500,16 @@ function formatTransfers(transfersObj) {
 
 if (args.includes('--full-matrix')) {
   const dataJsPath = path.join(__dirname, '..', 'js', 'data.js');
-  if (!fs.existsSync(dataJsPath)) {
-    console.error('❌ Nie znaleziono pliku js/data.js!');
-    process.exit(1);
-  }
-
-  const vm = require('vm');
-  const content = fs.readFileSync(dataJsPath, 'utf8');
-  const sandbox = {};
-  vm.runInNewContext(content, sandbox);
-  const regionsData = sandbox.REGIONS_DATA || {};
+  const { content, regionsData } = loadRegionsData(dataJsPath);
   const transfers = regionsData.transfers || {};
 
-  const REGIONS = [
-    'garda', 'pisa', 'venice', 'istria', 'slowenia_bled',
-    'balaton', 'szwajcaria-maggiore', 'lazurowe_wybrzeze',
-    'austria_karyntia_jeziora', 'bari_apulia'
-  ];
+  // Dynamiczne wykrywanie wszystkich aktywnych regionów z REGIONS_DATA
+  const REGIONS = Object.keys(regionsData).filter(k => k !== 'transfers' && k !== 'sardinia');
+  const totalExpectedTransfers = REGIONS.length * (REGIONS.length - 1);
 
-  console.log(`\n🚀 GENEROWANIE PEŁNEJ MACIERZY TRAS (100 KOMBINACJI)...`);
+  console.log(`\n🚀 GENEROWANIE PEŁNEJ MACIERZY TRAS DLA ${REGIONS.length} REGIONÓW (${totalExpectedTransfers} TRANSFERÓW)...`);
   console.log(`--------------------------------------------------------------------------`);
+  console.log(`Aktywne regiony: ${REGIONS.join(', ')}`);
 
   let existingCount = 0;
   let generatedCount = 0;
@@ -158,7 +520,8 @@ if (args.includes('--full-matrix')) {
       if (e1 === e2) return;
       const key = `${e1}_to_${e2}`;
       const altKey = `${e1.replace(/-/g, '_')}_to_${e2.replace(/-/g, '_')}`;
-      if (transfers[key] || transfers[altKey]) {
+      const existing = transfers[key] || transfers[altKey];
+      if (existing && existing.vignettes && existing.fuelTips && !isForce) {
         existingCount++;
       } else {
         const reg1 = regionsData[e1] || {};
@@ -169,9 +532,69 @@ if (args.includes('--full-matrix')) {
     });
   });
 
-  console.log(`• Istniejące transfery w js/data.js: ${existingCount}`);
-  console.log(`• Nowo wygenerowane transfery: ${generatedCount}`);
-  console.log(`• Łączna liczba wpisów: ${Object.keys(updatedTransfers).length}`);
+  REGIONS.forEach(e1 => {
+    const retKey = `${e1}_to_poland`;
+    updatedTransfers[retKey] = generateReturnToPoland(regionsData[e1] || {}, e1);
+  });
+
+  console.log(`• Zachowane szczegółowe transfery: ${existingCount}`);
+  console.log(`• Nowo wygenerowane relacje korytarzowe: ${generatedCount}`);
+  console.log(`• Trasy powrotne do Polski: ${REGIONS.length}`);
+  console.log(`• Łączna liczba wpisów w macierzy: ${Object.keys(updatedTransfers).length}`);
+
+  if (isAiEnrich && !isOffline) {
+    (async () => {
+      if (!apiKey) {
+        apiKey = await promptApiKey();
+      }
+      if (!apiKey) {
+        console.error('❌ Nie podano klucza API. Anulowano operację.');
+        process.exit(1);
+      }
+      console.log(`\n🤖 ROZPOCZYNAM WZBOGACANIE TREŚCI PRZEZ GEMINI FLASH (Klucz: ${apiKey.slice(0, 6)}...${apiKey.slice(-4)})...`);
+      const pairsToEnrich = [];
+      REGIONS.forEach(e1 => {
+        REGIONS.forEach(e2 => {
+          if (e1 === e2) return;
+          pairsToEnrich.push({ e1, e2, key: `${e1}_to_${e2}` });
+        });
+      });
+      const targetList = enrichLimit > 0 ? pairsToEnrich.slice(0, enrichLimit) : pairsToEnrich;
+      console.log(`Do przetworzenia: ${targetList.length} relacji (z zachowaniem limitu 15 RPM).`);
+      let successCount = 0;
+      let skipCount = 0;
+      for (let i = 0; i < targetList.length; i++) {
+        const { e1, e2, key } = targetList[i];
+        console.log(`[${i + 1}/${targetList.length}] Odpytywanie Gemini: ${e1} ➔ ${e2}...`);
+        try {
+          const p = getPromptTransfer(e1, e2);
+          const { data: aiRes, model: usedModel } = await queryGemini(p);
+          updatedTransfers[key] = aiRes;
+          console.log(`   ✓ Zaktualizowano pomyślnie (odpowiedział: ${usedModel}).`);
+          successCount++;
+        } catch (err) {
+          console.warn(`   ❌ Nie udało się zaktualizować relacji: ${err.message}`);
+          if (err.isAuthError || err.message.includes('API key not valid') || err.message.includes('API_KEY_INVALID')) {
+            console.error('\n❌ Przerwano: Podany klucz API jest nieprawidłowy.');
+            console.error('👉 Pobierz darmowy klucz na: https://aistudio.google.com/app/apikey\n');
+            process.exit(1);
+          }
+          if (err.isCapError || err.message.includes('spending cap')) {
+            console.warn('\n⚠️ Wykryto limit wydatków (Spending Cap) Google AI Studio.');
+            console.warn('   Dalsze relacje zostaną uzupełnione automatycznie przez silnik offline bez utraty danych!\n');
+            break;
+          }
+          skipCount++;
+        }
+        if (i < targetList.length - 1) {
+          await waitCountdown(5, '⏳ Odstęp ochronny (limit 15 RPM)');
+        }
+      }
+      console.log(`\n📊 PODSUMOWANIE: Zaktualizowano: ${successCount}/${targetList.length} relacji (Pominięto: ${skipCount}).`);
+      saveMatrixToFile(updatedTransfers, dataJsPath);
+    })();
+    return;
+  }
 
   if (!shouldSave) {
     console.log(`\n💡 Podgląd zakończony pomyślnie.`);
@@ -180,25 +603,28 @@ if (args.includes('--full-matrix')) {
     process.exit(0);
   }
 
+  saveMatrixToFile(updatedTransfers, dataJsPath);
+}
+
+function saveMatrixToFile(updatedTransfers, dataJsPath) {
+  const currentContent = fs.readFileSync(dataJsPath, 'utf8');
   const formattedTransfers = formatTransfers(updatedTransfers);
-  const regex = /transfers:\s*\{[\s\S]*?\n\s*\},\s*(?=\n\s*garda:\s*\{)/;
-  if (!regex.test(content)) {
+  const regex = /[ ]*transfers:\s*\{[\s\S]*?\n\s*\},\s*(?=\n\s*garda:\s*\{)/;
+  if (!regex.test(currentContent)) {
     console.error('❌ Nie udało się dopasować sekcji transfers w js/data.js.');
     process.exit(1);
   }
 
-  const newContent = content.replace(regex, formattedTransfers);
+  const newContent = currentContent.replace(regex, formattedTransfers);
   fs.writeFileSync(dataJsPath, newContent, 'utf8');
   console.log(`\n💾 SUKCES! Zapisano pełną macierz (${Object.keys(updatedTransfers).length} relacji) do js/data.js!`);
   process.exit(0);
 }
 
 if (args.includes('--matrix') || args.includes('--list')) {
-  const REGIONS = [
-    'garda', 'pisa', 'venice', 'istria', 'slowenia_bled',
-    'balaton', 'szwajcaria-maggiore', 'lazurowe_wybrzeze',
-    'austria_karyntia_jeziora', 'bari_apulia'
-  ];
+  const dataJsPath = path.join(__dirname, '..', 'js', 'data.js');
+  const { regionsData } = loadRegionsData(dataJsPath);
+  const REGIONS = Object.keys(regionsData).filter(k => k !== 'transfers' && k !== 'sardinia');
   console.log(`\n📊 PEŁNA MACIERZ TRAS (10 Regionów = 100 Kombinacji):`);
   console.log(`--------------------------------------------------------------------------`);
   console.log(`1. TRASY STACJONARNE (1-ETAPOWE: Polska ⇄ Region) - 10 kombinacji:`);
@@ -241,88 +667,12 @@ Przykłady użycia:
   process.exit(0);
 }
 
-const promptTransfer = `Jesteś ekspertem logistyki samochodowej w Europie Środkowej.
-Punkt startowy wyprawy: Piastów / Pruszków (Polska, węzeł A2/S2/A1).
-
-Przygotuj dokładny transfer samochodowy z: "${fromKey}" do: "${toKey}".
-Zwróć w 100% poprawny JSON bez markdown:
-{
-  "name": "Transfer Etap 1 ➔ Etap 2: ${fromKey} ➔ ${toKey}",
-  "distanceKm": 480,
-  "durationHours": "5h 15 min",
-  "tollEur": 32,
-  "routeDesc": "Dokładny opis trasy z numerami autostrad, obwodnic i przejść granicznych.",
-  "vignettesDesc": "Lista wymaganych winiet autostradowych i bramek.",
-  "fuelTips": "Strategia tankowania: gdzie tankować taniej, których autostrad unikać."
-}`;
-
-const promptSingle = `Jesteś ekspertem logistyki samochodowej w Europie Środkowej.
-Punkt startowy i końcowy wyprawy: Piastów / Pruszków (Polska, węzeł A2/S2/A1).
-Cel podróży: "${fromKey}".
-
-Przygotuj kompletny przewodnik trasy (dojazd i powrót) w formacie JSON bez markdown:
-{
-  "distanceOneWay": 920,
-  "distanceRoundtrip": 1840,
-  "tollHeader": "🎟️ Winiety i opłaty (dla 1 auta w obie strony)",
-  "tollHtml": "<ul style=\\"margin:6px 0 0;padding-left:18px\\"><li><b>Kraj:</b> opis opłat...</li></ul>",
-  "timelineHtml": "<div class=\\"route-step\\"><h4>1. Polska...</h4><p>...</p></div>",
-  "fuelTipsHtml": "<ul style=\\"margin:6px 0 0;padding-left:18px;line-height:1.55\\"><li><b>Krok 1:</b> ...</li></ul>",
-  "returnToPoland": {
-    "name": "Powrót do Polski: ${fromKey} ➔ Piastów",
-    "distanceKm": 920,
-    "durationHours": "9h 30 min",
-    "tollEur": 25,
-    "routeDesc": "Opis trasy powrotnej do węzła w Piastowie"
-  }
-}`;
-
-async function queryGemini(prompt) {
-  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-1.5-flash'];
-  const proxy = getCorporateProxy();
-  const payload = {
-    contents: [{ parts: [{ text: prompt }] }],
-    generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
-  };
-
-  for (const model of models) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    try {
-      let rawResponseText = '';
-      if (proxy) {
-        const curlRes = spawnSync('curl', [
-          '-k', '-s', '-L', '-m', '60',
-          '-X', 'POST',
-          '-H', 'Content-Type: application/json',
-          '--data-binary', '@-',
-          '--proxy-anyauth', '-U', ':',
-          '-x', proxy,
-          url
-        ], { input: JSON.stringify(payload), encoding: 'utf8' });
-        if (curlRes.status !== 0) throw new Error(curlRes.stderr || 'błąd cURL');
-        rawResponseText = curlRes.stdout;
-      } else {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
-        rawResponseText = await res.text();
-      }
-
-      const json = JSON.parse(rawResponseText);
-      if (json.error) throw new Error(json.error.message);
-      return JSON.parse(json.candidates[0].content.parts[0].text);
-    } catch (e) {
-      console.warn(`⚠️ Błąd dla modelu ${model}: ${e.message}`);
-    }
-  }
-  throw new Error('Nie udało się pobrać trasy przez API.');
-}
-
 async function main() {
-  const prompt = isSingle ? promptSingle : promptTransfer;
+  if (!apiKey && shouldSave) {
+    apiKey = await promptApiKey();
+  }
+
+  const prompt = isSingle ? getPromptSingle(fromKey) : getPromptTransfer(fromKey, toKey);
 
   if (!apiKey) {
     console.log('\n📋 Nie podano klucza API (--key="..."). Oto gotowy prompt do wklejenia w ChatGPT / Gemini Web:\n');
@@ -334,9 +684,9 @@ async function main() {
   }
 
   console.log(`📡 Analizowanie trasy: ${fromKey} ${isSingle ? '⇄ Piastów (stacjonarna)' : '➔ ' + toKey}...`);
-  const result = await queryGemini(prompt);
+  const { data: result, model: usedModel } = await queryGemini(prompt);
 
-  console.log('\n✅ Wygenerowano dane trasy:');
+  console.log(`\n✅ Wygenerowano dane trasy (odpowiedział: ${usedModel}):`);
   console.log(JSON.stringify(result, null, 2));
 
   if (!shouldSave) {

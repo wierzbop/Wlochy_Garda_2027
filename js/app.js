@@ -682,10 +682,14 @@ function initTripApp() {
           <div class="route-step" style="margin-top:20px;border-top:1px dashed #cfdfe7;padding-top:16px">
             <h4>🚗 ➔ ${transferInfo.name}</h4>
             <p><b>Dystans:</b> ~${transferInfo.distanceKm} km · <b>Czas jazdy:</b> ok. ${transferInfo.durationHours} · <b>Opłaty:</b> ok. ${transferInfo.tollEur} €.<br>${transferInfo.routeDesc}</p>
+            ${transferInfo.vignettes ? `<p style="margin-top:6px;font-size:12.5px;color:#096c88"><b>🎟️ Winiety i opłaty na transferze:</b> ${transferInfo.vignettes}</p>` : ''}
+            ${transferInfo.fuelTips ? `<p style="margin-top:6px;font-size:12.5px;color:#166534"><b>⛽ Wskazówki dot. tankowania:</b> ${transferInfo.fuelTips}</p>` : ''}
           </div>
           <div class="route-step last">
             <h4>🇵🇱 ➔ ${returnInfo.name}</h4>
             <p><b>Dystans:</b> ~${returnInfo.distanceKm} km · <b>Czas jazdy:</b> ok. ${returnInfo.durationHours} · <b>Opłaty:</b> ok. ${returnInfo.tollEur} €.<br>${returnInfo.routeDesc}</p>
+            ${returnInfo.vignettes ? `<p style="margin-top:6px;font-size:12.5px;color:#096c88"><b>🎟️ Winiety powrotne:</b> ${returnInfo.vignettes}</p>` : ''}
+            ${returnInfo.fuelTips ? `<p style="margin-top:6px;font-size:12.5px;color:#166534"><b>⛽ Tankowanie:</b> ${returnInfo.fuelTips}</p>` : ''}
           </div>
         `;
       }

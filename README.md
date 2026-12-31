@@ -43,6 +43,7 @@ Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizac
 ### 5. Logistyka Trasy, Paliwa i Opłat Drogowych (`js/routing.js`)
 - Asystent ETA klasyfikujący godziny przyjazdu (okna zatorów, szczyt turnusowy, cisza nocna na kempingu).
 - Silnik `TripRouting` dynamicznie wyliczający odległości geodezyjne (Haversine), czas tranzytu, opłaty drogowe i koszty paliwa dla dowolnej pętli 2-etapowej lub pobytu stacjonarnego.
+- **Skalowalna macierz tras:** Automatyczne mapowanie relacji między wszystkimi $N$ regionami w `REGIONS_DATA` ($N \times (N-1)$ transferów). Zapewnia natychmiastową obsługę nowo dodanych kierunków (np. Grecja, Holandia, Dania).
 - Kalkulator paliwa dla pełnej pętli (~3 070 – 3 115 km) oraz koszty winiet (Czechy, Austria) i bramek autostradowych (Włochy).
 - Przewodnik oszczędnego tankowania (omijanie drogich stacji autostradowych w Austrii i Czechach, zjazdy miejskie w Villach/Arnoldstein, tankowanie wyłącznie *Self* we Włoszech).
 
@@ -98,6 +99,7 @@ Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizac
 │   ├── live_prices.json         # Dzienny snapshot cenowy i kursu EUR/PLN
 │   └── prices_history.json      # Chronologiczne archiwum notowań kursów
 ├── scripts/
+│   ├── ai_generate_route.js     # Generator macierzy tras, transferów i analiz logistycznych AI
 │   └── fetch_prices.js          # Skrypt Node.js odpytujący API NBP (dla GitHub Actions)
 └── .github/workflows/
     ├── update_prices.yml        # Aktualizacja kursów NBP w dni robocze (11:30 UTC / po publikacji)
@@ -197,6 +199,30 @@ Aplikacja działa w pełni po stronie klienta – wszystkie wybory (standardy, d
 - **Kiedy dane mogłyby się wymieszać?** Wyłącznie w sytuacji, gdy dwie osoby usiądą do tego samego fizycznego komputera i otworzą tę samą przeglądarkę na wspólnym profilu. Aby tego uniknąć, wystarczy używać własnych telefonów lub odrębnych profili przeglądarki.
 - **Uwaga na tryb incognito:** Otwarcie strony w oknie prywatnym powoduje usunięcie wpisanych danych po zamknięciu karty. Zaleca się korzystanie ze zwykłego okna.
 - **Wymiana ustaleń między rodzinami:** Gotowe parametry i podsumowanie kosztów można przekazać drugiej rodzinie jednym kliknięciem za pomocą przycisku **„📲 Kopiuj podsumowanie na WhatsApp”** w menedżerze rezerwacji.
+
+---
+
+## 🧭 Obsługa Generatorów AI i Macierzy Tras z Konsoli (CLI)
+
+Aplikacja umożliwia lokalne generowanie nowych destynacji oraz zarządzanie macierzą połączeń tranzytowych przy użyciu darmowych modeli Gemini Flash (0 zł):
+
+### 1. Generowanie nowego regionu (np. Grecja, Holandia, Dania)
+```bash
+# Skrypt zapyta o klucz API z bezpiecznym maskowaniem gwiazdkami (*):
+node scripts/ai_add_region.js "Grecja Półwysep Chalkidiki" --save
+```
+
+### 2. Generowanie i aktualizacja Pełnej Macierzy Tras ($N \times (N-1)$)
+```bash
+# 1. Podgląd listy wszystkich dostępnych relacji w konsoli:
+node scripts/ai_generate_route.js --matrix
+
+# 2. Błyskawiczny zapis pełnej macierzy relacji korytarzowych do js/data.js:
+node scripts/ai_generate_route.js --full-matrix --save
+
+# 3. Wzbogacenie opisów tras przez Gemini Flash (bezpieczne maskowanie klucza gwiazdkami, ochrona limitu 15 RPM):
+node scripts/ai_generate_route.js --full-matrix --ai-enrich --limit=5
+```
 
 ---
 

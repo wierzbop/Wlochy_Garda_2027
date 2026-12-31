@@ -49,6 +49,13 @@ const TripRouting = (function () {
     if (key.includes('maggiore') || key.includes('szwajcaria')) return 'CH';
     if (key.includes('lazurowe') || key.includes('francja')) return 'FR';
     if (key.includes('karyntia') || key.includes('austria')) return 'AT';
+    if (key.includes('grecja') || key.includes('greece') || key.includes('chalkidiki')) return 'GR';
+    if (key.includes('holandia') || key.includes('netherlands') || key.includes('amsterdam')) return 'NL';
+    if (key.includes('dania') || key.includes('denmark') || key.includes('jutland')) return 'DK';
+    if (key.includes('hiszpania') || key.includes('spain') || key.includes('brava')) return 'ES';
+    if (key.includes('niemcy') || key.includes('germany') || key.includes('bawaria')) return 'DE';
+    if (key.includes('czechy') || key.includes('czech')) return 'CZ';
+    if (key.includes('slowacja') || key.includes('slovakia')) return 'SK';
     return 'IT';
   }
 
@@ -63,28 +70,51 @@ const TripRouting = (function () {
 
     let tollEur = Math.max(15, Math.round(dist * 0.078));
     let corridorText = '';
-    let notes = [];
+    let vignettes = '';
+    let fuelTips = '';
 
     if (c1 === 'IT' && c2 === 'IT') {
-      corridorText = `${r1Name} ➔ włoskie autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 zależnie od kierunku) ➔ ${r2Name}. Płatność biletowa na bramkach autostradowych.`;
+      corridorText = `${r1Name} ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ ${r2Name}. Szybki tranzyt po włoskiej sieci autostrad.`;
+      vignettes = "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).";
+      fuelTips = "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l).";
     } else if ((c1 === 'IT' && c2 === 'FR') || (c1 === 'FR' && c2 === 'IT')) {
-      corridorText = `${r1Name} ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ ${r2Name}. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery.`;
+      corridorText = `${r1Name} ➔ przejście graniczne Ventimiglia ➔ autostrada A10 dei Fiori (Włochy) / A8 la Provençale (Francja) ➔ ${r2Name}. Malownicza trasa wzdłuż Riwiery z licznymi tunelami i wiaduktami.`;
       tollEur += 22;
-      notes.push('Bramki autostradowe we Francji i Włoszech');
+      vignettes = "Brak winiet. Włochy: bramki A10. Francja: bramki péage na autostradzie A8 (płatność kartą lub gotówką).";
+      fuelTips = "Paliwo na A8 i A10 jest bardzo drogie. Zjedź na stacje przymarketowe (np. Carrefour / E.Leclerc) w miastach Nicea, Cannes lub Fréjus przed wjazdem na autostradę.";
     } else if ((c1 === 'IT' && c2 === 'CH') || (c1 === 'CH' && c2 === 'IT')) {
-      corridorText = `${r1Name} ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ ${r2Name}.`;
-      notes.push('Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)');
+      corridorText = `${r1Name} ➔ przejście graniczne Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 przez kanton Ticino (Lugano ➔ Bellinzona) ➔ ${r2Name}.`;
+      vignettes = "Szwajcaria: obowiązkowa roczna winieta autostradowa (40 CHF / ~180 zł) na A2 (e-winieta lub naklejka). Włochy: bramki A8/A9/A4.";
+      fuelTips = "Paliwo w Szwajcarii jest drogie. Przed wjazdem do Szwajcarii zatankuj do pełna we Włoszech w trybie 'Self' poza autostradą.";
     } else if ((c1 === 'IT' && c2 === 'SI') || (c1 === 'SI' && c2 === 'IT')) {
-      corridorText = `${r1Name} ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ ${r2Name}.`;
-      notes.push('Słowenia: wymagana e-winieta');
+      corridorText = `${r1Name} ➔ autostrada A4 / przejście graniczne Triest / Fernetti ➔ słoweńska droga ekspresowa H4 i autostrada A1 ➔ ${r2Name}.`;
+      vignettes = "Włochy: opłaty biletowe A4. Słowenia: obowiązkowa e-winieta tygodniowa kat. 2A (16 € na evinjeta.dars.si) przed wjazdem na H4/A1.";
+      fuelTips = "Zatankuj po stronie słoweńskiej 1-2 km poza autostradą (np. Ajdovščina, Postojna) – ceny paliw w Słowenii są regulowane i znacznie niższe niż we Włoszech.";
     } else if ((c1 === 'IT' && c2 === 'HR') || (c1 === 'HR' && c2 === 'IT')) {
-      corridorText = `${r1Name} ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ ${r2Name}.`;
-      notes.push('Chorwacja: bramki Bina-Istra + winieta Słowenia');
+      corridorText = `${r1Name} ➔ włoska A4 w kierunku Triestu ➔ krótki tranzyt przez Słowenię drogą H5/H6 koło Koper ➔ granica Dragonja/Kaštel ➔ chorwacki Ipsilon Istriano (A9) ➔ ${r2Name}.`;
+      vignettes = "Włochy: bramki A4. Słowenia: e-winieta tygodniowa (16 €) na H5 wokół Koper. Chorwacja: system biletowy Bina-Istra na autostradzie A9.";
+      fuelTips = "Nie tankuj na włoskich autostradach. W Chorwacji ceny paliw są urzędowo regulowane (stacje INA, Petrol, Crodux) i dużo niższe niż we Włoszech – zatankuj po wjeździe na Istrię.";
     } else if ((c1 === 'HU' && c2 === 'HR') || (c1 === 'HR' && c2 === 'HU')) {
-      corridorText = `${r1Name} ➔ autostrada M7 / granica Letenye-Goričan ➔ chorwacka autostrada A4 przez Zagrzeb ➔ A6 Rijeka ➔ Tunel Učka ➔ ${r2Name}. Płynny tranzyt bez wjazdu do Słowenii!`;
-      notes.push('Węgierska e-matrica + chorwackie autostrady A4/A6/A9');
+      corridorText = `${r1Name} ➔ węgierska autostrada M7 / granica Letenye-Goričan ➔ chorwacka autostrada A4 przez obwodnicę Zagrzebia (A3/A1) ➔ A6 Rijeka ➔ Tunel Učka ➔ A9 ➔ ${r2Name}. Trasa w 100% autostradowa bez wjeżdżania do Słowenii!`;
+      vignettes = "Węgry: e-matrica M7 (10-dniowa ok. 6 400 HUF). Chorwacja: opłaty na bramkach autostrad A4/A6 oraz Tunelu Učka/A9 (płatność kartą/gotówką w EUR).";
+      fuelTips = "Zatankuj na Węgrzech w miastach wzdłuż M7 (Siófok, Nagykanizsa) lub po stronie chorwackiej na stacjach INA/Petrol w cenach regulowanych.";
+    } else if ((c1 === 'HU' && c2 === 'SI') || (c1 === 'SI' && c2 === 'HU')) {
+      corridorText = `${r1Name} ➔ węgierska M7/M70 / granica Tornyiszentmiklós-Pince ➔ słoweńska autostrada A5 (Maribor) i A1 (Lublana) ➔ ${r2Name}.`;
+      vignettes = "Węgry: e-matrica M7. Słowenia: e-winieta tygodniowa (16 €) na evinjeta.dars.si.";
+      fuelTips = "Słowenia oferuje bardzo dobre ceny paliw poza autostradą – zjedź w okolicach Mariboru lub Murskiej Soboty.";
+    } else if ((c1 === 'AT' && c2 === 'SI') || (c1 === 'SI' && c2 === 'AT')) {
+      corridorText = `${r1Name} ➔ austriacka A2 / A11 ➔ Tunel Karawanki (granica AT/SI) ➔ słoweńska A2 ➔ ${r2Name}.`;
+      tollEur = 20;
+      vignettes = "Austria: e-winieta 10-dniowa (11,50 €). Słowenia: e-winieta (16 €). Dodatkowo płatny przejazd Tunelem Karawanki (ok. 8,20 €).";
+      fuelTips = "Taniej zatankujesz po stronie słoweńskiej przed wjazdem do tunelu lub w Austrii na stacji miejskiej w Villach.";
+    } else if ((c1 === 'AT' && c2 === 'IT') || (c1 === 'IT' && c2 === 'AT')) {
+      corridorText = `${r1Name} ➔ autostrada A23 / przejście Tarvisio-Arnoldstein ➔ austriacka A2 Süd Autobahn przez Villach i Klagenfurt ➔ ${r2Name}.`;
+      vignettes = "Włochy: bramki A23/A4. Austria: e-winieta 10-dniowa (11,50 €) na asfinag.at.";
+      fuelTips = "Zjedź 1 km z autostrady A2 w Villach lub Arnoldstein (stacje Jet, Hofer) przed wjazdem do Włoch – zaoszczędzisz 40-50 zł na baku.";
     } else {
       corridorText = `Tranzyt międzynarodowy: ${r1Name} ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ ${r2Name}.`;
+      vignettes = "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.";
+      fuelTips = "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu.";
     }
 
     return {
@@ -92,7 +122,9 @@ const TripRouting = (function () {
       distanceKm: dist,
       durationHours: `${hours}h ${mins > 0 ? mins + ' min' : ''}`,
       tollEur: tollEur,
-      routeDesc: `${corridorText}${notes.length ? ' Wskazówki: ' + notes.join(' · ') : ''}`
+      routeDesc: corridorText,
+      vignettes: vignettes,
+      fuelTips: fuelTips
     };
   }
 

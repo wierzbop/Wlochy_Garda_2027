@@ -1,634 +1,1093 @@
 const REGIONS_DATA = {
   transfers: {
     garda_to_pisa: {
-      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ pisa",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "garda ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ pisa. Płatność biletowa na bramkach autostradowych."
+      name: "Transfer Etap 1 ➔ Etap 2: Garda ➔ Piza / Toskania",
+      distanceKm: 263,
+      durationHours: "3h 12 min",
+      tollEur: 21,
+      routeDesc: "Garda ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Piza / Toskania. Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
     },
     garda_to_venice: {
-      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ venice",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "garda ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ venice. Płatność biletowa na bramkach autostradowych."
+      name: "Transfer Etap 1 ➔ Etap 2: Garda ➔ Wenecja",
+      distanceKm: 201,
+      durationHours: "2h 27 min",
+      tollEur: 16,
+      routeDesc: "Garda ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Wenecja. Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
     },
     garda_to_istria: {
-      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ istria",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "garda ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ istria. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+      name: "Transfer Etap 1 ➔ Etap 2: Garda ➔ Istria (Chorwacja)",
+      distanceKm: 312,
+      durationHours: "3h 48 min",
+      tollEur: 24,
+      routeDesc: "Garda ➔ włoska A4 w kierunku Triestu ➔ krótki tranzyt przez Słowenię drogą H5/H6 koło Koper ➔ granica Dragonja/Kaštel ➔ chorwacki Ipsilon Istriano (A9) ➔ Istria (Chorwacja).",
+      vignettes: "Włochy: bramki A4. Słowenia: e-winieta tygodniowa (16 €) na H5 wokół Koper. Chorwacja: system biletowy Bina-Istra na autostradzie A9.",
+      fuelTips: "Nie tankuj na włoskich autostradach. W Chorwacji ceny paliw są urzędowo regulowane (stacje INA, Petrol, Crodux) i dużo niższe niż we Włoszech – zatankuj po wjeździe na Istrię."
     },
     garda_to_slowenia_bled: {
-      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ slowenia_bled",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "garda ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ slowenia_bled. Wskazówki: Słowenia: wymagana e-winieta"
+      name: "Transfer Etap 1 ➔ Etap 2: Garda ➔ Bled (Słowenia)",
+      distanceKm: 376,
+      durationHours: "4h 35 min",
+      tollEur: 29,
+      routeDesc: "Garda ➔ autostrada A4 / przejście graniczne Triest / Fernetti ➔ słoweńska droga ekspresowa H4 i autostrada A1 ➔ Bled (Słowenia).",
+      vignettes: "Włochy: opłaty biletowe A4. Słowenia: obowiązkowa e-winieta tygodniowa kat. 2A (16 € na evinjeta.dars.si) przed wjazdem na H4/A1.",
+      fuelTips: "Zatankuj po stronie słoweńskiej 1-2 km poza autostradą (np. Ajdovščina, Postojna) – ceny paliw w Słowenii są regulowane i znacznie niższe niż we Włoszech."
     },
     garda_to_balaton: {
-      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ balaton",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: garda ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+      name: "Transfer Etap 1 ➔ Etap 2: Garda ➔ Balaton (Węgry)",
+      distanceKm: 748,
+      durationHours: "9h 7 min",
+      tollEur: 58,
+      routeDesc: "Tranzyt międzynarodowy: Garda ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Balaton (Węgry).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     "garda_to_szwajcaria-maggiore": {
-      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ szwajcaria-maggiore",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "garda ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ szwajcaria-maggiore. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+      name: "Transfer Etap 1 ➔ Etap 2: Garda ➔ Jezioro Maggiore (Szwajcaria)",
+      distanceKm: 215,
+      durationHours: "2h 37 min",
+      tollEur: 17,
+      routeDesc: "Garda ➔ przejście graniczne Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 przez kanton Ticino (Lugano ➔ Bellinzona) ➔ Jezioro Maggiore (Szwajcaria).",
+      vignettes: "Szwajcaria: obowiązkowa roczna winieta autostradowa (40 CHF / ~180 zł) na A2 (e-winieta lub naklejka). Włochy: bramki A8/A9/A4.",
+      fuelTips: "Paliwo w Szwajcarii jest drogie. Przed wjazdem do Szwajcarii zatankuj do pełna we Włoszech w trybie 'Self' poza autostradą."
     },
     garda_to_lazurowe_wybrzeze: {
-      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ lazurowe_wybrzeze",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 57,
-      routeDesc: "garda ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ lazurowe_wybrzeze. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+      name: "Transfer Etap 1 ➔ Etap 2: Garda ➔ Lazurowe Wybrzeże (Francja)",
+      distanceKm: 464,
+      durationHours: "5h 40 min",
+      tollEur: 58,
+      routeDesc: "Garda ➔ przejście graniczne Ventimiglia ➔ autostrada A10 dei Fiori (Włochy) / A8 la Provençale (Francja) ➔ Lazurowe Wybrzeże (Francja). Malownicza trasa wzdłuż Riwiery z licznymi tunelami i wiaduktami.",
+      vignettes: "Brak winiet. Włochy: bramki A10. Francja: bramki péage na autostradzie A8 (płatność kartą lub gotówką).",
+      fuelTips: "Paliwo na A8 i A10 jest bardzo drogie. Zjedź na stacje przymarketowe (np. Carrefour / E.Leclerc) w miastach Nicea, Cannes lub Fréjus przed wjazdem na autostradę."
     },
     garda_to_austria_karyntia_jeziora: {
-      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ austria_karyntia_jeziora",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: garda ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+      name: "Transfer Etap 1 ➔ Etap 2: Garda ➔ Karyntia (Austria)",
+      distanceKm: 402,
+      durationHours: "4h 54 min",
+      tollEur: 31,
+      routeDesc: "Garda ➔ autostrada A23 / przejście Tarvisio-Arnoldstein ➔ austriacka A2 Süd Autobahn przez Villach i Klagenfurt ➔ Karyntia (Austria).",
+      vignettes: "Włochy: bramki A23/A4. Austria: e-winieta 10-dniowa (11,50 €) na asfinag.at.",
+      fuelTips: "Zjedź 1 km z autostrady A2 w Villach lub Arnoldstein (stacje Jet, Hofer) przed wjazdem do Włoch – zaoszczędzisz 40-50 zł na baku."
     },
     garda_to_bari_apulia: {
-      name: "Transfer Etap 1 ➔ Etap 2: garda ➔ bari_apulia",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "garda ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ bari_apulia. Płatność biletowa na bramkach autostradowych."
+      name: "Transfer Etap 1 ➔ Etap 2: Garda ➔ Apulia / Bari (Włochy)",
+      distanceKm: 949,
+      durationHours: "11h 34 min",
+      tollEur: 74,
+      routeDesc: "Garda ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Apulia / Bari (Włochy). Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
+    },
+    garda_to_wlochy_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: Garda ➔ Apulia (Włochy)",
+      distanceKm: 978,
+      durationHours: "11h 56 min",
+      tollEur: 76,
+      routeDesc: "Garda ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Apulia (Włochy). Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
     },
     pisa_to_garda: {
-      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ garda",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "pisa ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ garda. Płatność biletowa na bramkach autostradowych."
+      name: "Transfer Etap 1 ➔ Etap 2: Piza / Toskania ➔ Garda",
+      distanceKm: 263,
+      durationHours: "3h 12 min",
+      tollEur: 21,
+      routeDesc: "Piza / Toskania ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Garda. Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
     },
     pisa_to_venice: {
-      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ venice",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "pisa ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ venice. Płatność biletowa na bramkach autostradowych."
+      name: "Transfer Etap 1 ➔ Etap 2: Piza / Toskania ➔ Wenecja",
+      distanceKm: 351,
+      durationHours: "4h 17 min",
+      tollEur: 27,
+      routeDesc: "Piza / Toskania ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Wenecja. Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
     },
     pisa_to_istria: {
-      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ istria",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "pisa ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ istria. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+      name: "Transfer Etap 1 ➔ Etap 2: Piza / Toskania ➔ Istria (Chorwacja)",
+      distanceKm: 410,
+      durationHours: "5h ",
+      tollEur: 32,
+      routeDesc: "Piza / Toskania ➔ włoska A4 w kierunku Triestu ➔ krótki tranzyt przez Słowenię drogą H5/H6 koło Koper ➔ granica Dragonja/Kaštel ➔ chorwacki Ipsilon Istriano (A9) ➔ Istria (Chorwacja).",
+      vignettes: "Włochy: bramki A4. Słowenia: e-winieta tygodniowa (16 €) na H5 wokół Koper. Chorwacja: system biletowy Bina-Istra na autostradzie A9.",
+      fuelTips: "Nie tankuj na włoskich autostradach. W Chorwacji ceny paliw są urzędowo regulowane (stacje INA, Petrol, Crodux) i dużo niższe niż we Włoszech – zatankuj po wjeździe na Istrię."
     },
     pisa_to_slowenia_bled: {
-      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ slowenia_bled",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "pisa ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ slowenia_bled. Wskazówki: Słowenia: wymagana e-winieta"
+      name: "Transfer Etap 1 ➔ Etap 2: Piza / Toskania ➔ Bled (Słowenia)",
+      distanceKm: 551,
+      durationHours: "6h 43 min",
+      tollEur: 43,
+      routeDesc: "Piza / Toskania ➔ autostrada A4 / przejście graniczne Triest / Fernetti ➔ słoweńska droga ekspresowa H4 i autostrada A1 ➔ Bled (Słowenia).",
+      vignettes: "Włochy: opłaty biletowe A4. Słowenia: obowiązkowa e-winieta tygodniowa kat. 2A (16 € na evinjeta.dars.si) przed wjazdem na H4/A1.",
+      fuelTips: "Zatankuj po stronie słoweńskiej 1-2 km poza autostradą (np. Ajdovščina, Postojna) – ceny paliw w Słowenii są regulowane i znacznie niższe niż we Włoszech."
     },
     pisa_to_balaton: {
-      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ balaton",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: pisa ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+      name: "Transfer Etap 1 ➔ Etap 2: Piza / Toskania ➔ Balaton (Węgry)",
+      distanceKm: 891,
+      durationHours: "10h 52 min",
+      tollEur: 69,
+      routeDesc: "Tranzyt międzynarodowy: Piza / Toskania ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Balaton (Węgry).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     "pisa_to_szwajcaria-maggiore": {
-      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ szwajcaria-maggiore",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "pisa ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ szwajcaria-maggiore. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+      name: "Transfer Etap 1 ➔ Etap 2: Piza / Toskania ➔ Jezioro Maggiore (Szwajcaria)",
+      distanceKm: 394,
+      durationHours: "4h 48 min",
+      tollEur: 31,
+      routeDesc: "Piza / Toskania ➔ przejście graniczne Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 przez kanton Ticino (Lugano ➔ Bellinzona) ➔ Jezioro Maggiore (Szwajcaria).",
+      vignettes: "Szwajcaria: obowiązkowa roczna winieta autostradowa (40 CHF / ~180 zł) na A2 (e-winieta lub naklejka). Włochy: bramki A8/A9/A4.",
+      fuelTips: "Paliwo w Szwajcarii jest drogie. Przed wjazdem do Szwajcarii zatankuj do pełna we Włoszech w trybie 'Self' poza autostradą."
     },
     pisa_to_lazurowe_wybrzeze: {
-      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ lazurowe_wybrzeze",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 57,
-      routeDesc: "pisa ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ lazurowe_wybrzeze. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+      name: "Transfer Etap 1 ➔ Etap 2: Piza / Toskania ➔ Lazurowe Wybrzeże (Francja)",
+      distanceKm: 344,
+      durationHours: "4h 12 min",
+      tollEur: 49,
+      routeDesc: "Piza / Toskania ➔ przejście graniczne Ventimiglia ➔ autostrada A10 dei Fiori (Włochy) / A8 la Provençale (Francja) ➔ Lazurowe Wybrzeże (Francja). Malownicza trasa wzdłuż Riwiery z licznymi tunelami i wiaduktami.",
+      vignettes: "Brak winiet. Włochy: bramki A10. Francja: bramki péage na autostradzie A8 (płatność kartą lub gotówką).",
+      fuelTips: "Paliwo na A8 i A10 jest bardzo drogie. Zjedź na stacje przymarketowe (np. Carrefour / E.Leclerc) w miastach Nicea, Cannes lub Fréjus przed wjazdem na autostradę."
     },
     pisa_to_austria_karyntia_jeziora: {
-      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ austria_karyntia_jeziora",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: pisa ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+      name: "Transfer Etap 1 ➔ Etap 2: Piza / Toskania ➔ Karyntia (Austria)",
+      distanceKm: 586,
+      durationHours: "7h 9 min",
+      tollEur: 46,
+      routeDesc: "Piza / Toskania ➔ autostrada A23 / przejście Tarvisio-Arnoldstein ➔ austriacka A2 Süd Autobahn przez Villach i Klagenfurt ➔ Karyntia (Austria).",
+      vignettes: "Włochy: bramki A23/A4. Austria: e-winieta 10-dniowa (11,50 €) na asfinag.at.",
+      fuelTips: "Zjedź 1 km z autostrady A2 w Villach lub Arnoldstein (stacje Jet, Hofer) przed wjazdem do Włoch – zaoszczędzisz 40-50 zł na baku."
     },
     pisa_to_bari_apulia: {
-      name: "Transfer Etap 1 ➔ Etap 2: pisa ➔ bari_apulia",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "pisa ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ bari_apulia. Płatność biletowa na bramkach autostradowych."
+      name: "Transfer Etap 1 ➔ Etap 2: Piza / Toskania ➔ Apulia / Bari (Włochy)",
+      distanceKm: 830,
+      durationHours: "10h 7 min",
+      tollEur: 65,
+      routeDesc: "Piza / Toskania ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Apulia / Bari (Włochy). Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
+    },
+    pisa_to_wlochy_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: Piza / Toskania ➔ Apulia (Włochy)",
+      distanceKm: 854,
+      durationHours: "10h 25 min",
+      tollEur: 67,
+      routeDesc: "Piza / Toskania ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Apulia (Włochy). Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
     },
     venice_to_garda: {
-      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ garda",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "venice ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ garda. Płatność biletowa na bramkach autostradowych."
+      name: "Transfer Etap 1 ➔ Etap 2: Wenecja ➔ Garda",
+      distanceKm: 201,
+      durationHours: "2h 27 min",
+      tollEur: 16,
+      routeDesc: "Wenecja ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Garda. Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
     },
     venice_to_pisa: {
-      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ pisa",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "venice ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ pisa. Płatność biletowa na bramkach autostradowych."
+      name: "Transfer Etap 1 ➔ Etap 2: Wenecja ➔ Piza / Toskania",
+      distanceKm: 351,
+      durationHours: "4h 17 min",
+      tollEur: 27,
+      routeDesc: "Wenecja ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Piza / Toskania. Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
     },
     venice_to_istria: {
-      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ istria",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "venice ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ istria. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+      name: "Transfer Etap 1 ➔ Etap 2: Wenecja ➔ Istria (Chorwacja)",
+      distanceKm: 116,
+      durationHours: "1h 25 min",
+      tollEur: 15,
+      routeDesc: "Wenecja ➔ włoska A4 w kierunku Triestu ➔ krótki tranzyt przez Słowenię drogą H5/H6 koło Koper ➔ granica Dragonja/Kaštel ➔ chorwacki Ipsilon Istriano (A9) ➔ Istria (Chorwacja).",
+      vignettes: "Włochy: bramki A4. Słowenia: e-winieta tygodniowa (16 €) na H5 wokół Koper. Chorwacja: system biletowy Bina-Istra na autostradzie A9.",
+      fuelTips: "Nie tankuj na włoskich autostradach. W Chorwacji ceny paliw są urzędowo regulowane (stacje INA, Petrol, Crodux) i dużo niższe niż we Włoszech – zatankuj po wjeździe na Istrię."
     },
     venice_to_slowenia_bled: {
-      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ slowenia_bled",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "venice ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ slowenia_bled. Wskazówki: Słowenia: wymagana e-winieta"
+      name: "Transfer Etap 1 ➔ Etap 2: Wenecja ➔ Bled (Słowenia)",
+      distanceKm: 200,
+      durationHours: "2h 26 min",
+      tollEur: 16,
+      routeDesc: "Wenecja ➔ autostrada A4 / przejście graniczne Triest / Fernetti ➔ słoweńska droga ekspresowa H4 i autostrada A1 ➔ Bled (Słowenia).",
+      vignettes: "Włochy: opłaty biletowe A4. Słowenia: obowiązkowa e-winieta tygodniowa kat. 2A (16 € na evinjeta.dars.si) przed wjazdem na H4/A1.",
+      fuelTips: "Zatankuj po stronie słoweńskiej 1-2 km poza autostradą (np. Ajdovščina, Postojna) – ceny paliw w Słowenii są regulowane i znacznie niższe niż we Włoszech."
     },
     venice_to_balaton: {
-      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ balaton",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: venice ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+      name: "Transfer Etap 1 ➔ Etap 2: Wenecja ➔ Balaton (Węgry)",
+      distanceKm: 560,
+      durationHours: "6h 50 min",
+      tollEur: 44,
+      routeDesc: "Tranzyt międzynarodowy: Wenecja ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Balaton (Węgry).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     "venice_to_szwajcaria-maggiore": {
-      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ szwajcaria-maggiore",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "venice ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ szwajcaria-maggiore. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+      name: "Transfer Etap 1 ➔ Etap 2: Wenecja ➔ Jezioro Maggiore (Szwajcaria)",
+      distanceKm: 402,
+      durationHours: "4h 54 min",
+      tollEur: 31,
+      routeDesc: "Wenecja ➔ przejście graniczne Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 przez kanton Ticino (Lugano ➔ Bellinzona) ➔ Jezioro Maggiore (Szwajcaria).",
+      vignettes: "Szwajcaria: obowiązkowa roczna winieta autostradowa (40 CHF / ~180 zł) na A2 (e-winieta lub naklejka). Włochy: bramki A8/A9/A4.",
+      fuelTips: "Paliwo w Szwajcarii jest drogie. Przed wjazdem do Szwajcarii zatankuj do pełna we Włoszech w trybie 'Self' poza autostradą."
     },
     venice_to_lazurowe_wybrzeze: {
-      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ lazurowe_wybrzeze",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 57,
-      routeDesc: "venice ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ lazurowe_wybrzeze. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+      name: "Transfer Etap 1 ➔ Etap 2: Wenecja ➔ Lazurowe Wybrzeże (Francja)",
+      distanceKm: 639,
+      durationHours: "7h 48 min",
+      tollEur: 72,
+      routeDesc: "Wenecja ➔ przejście graniczne Ventimiglia ➔ autostrada A10 dei Fiori (Włochy) / A8 la Provençale (Francja) ➔ Lazurowe Wybrzeże (Francja). Malownicza trasa wzdłuż Riwiery z licznymi tunelami i wiaduktami.",
+      vignettes: "Brak winiet. Włochy: bramki A10. Francja: bramki péage na autostradzie A8 (płatność kartą lub gotówką).",
+      fuelTips: "Paliwo na A8 i A10 jest bardzo drogie. Zjedź na stacje przymarketowe (np. Carrefour / E.Leclerc) w miastach Nicea, Cannes lub Fréjus przed wjazdem na autostradę."
     },
     venice_to_austria_karyntia_jeziora: {
-      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ austria_karyntia_jeziora",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: venice ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+      name: "Transfer Etap 1 ➔ Etap 2: Wenecja ➔ Karyntia (Austria)",
+      distanceKm: 235,
+      durationHours: "2h 52 min",
+      tollEur: 18,
+      routeDesc: "Wenecja ➔ autostrada A23 / przejście Tarvisio-Arnoldstein ➔ austriacka A2 Süd Autobahn przez Villach i Klagenfurt ➔ Karyntia (Austria).",
+      vignettes: "Włochy: bramki A23/A4. Austria: e-winieta 10-dniowa (11,50 €) na asfinag.at.",
+      fuelTips: "Zjedź 1 km z autostrady A2 w Villach lub Arnoldstein (stacje Jet, Hofer) przed wjazdem do Włoch – zaoszczędzisz 40-50 zł na baku."
     },
     venice_to_bari_apulia: {
-      name: "Transfer Etap 1 ➔ Etap 2: venice ➔ bari_apulia",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "venice ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ bari_apulia. Płatność biletowa na bramkach autostradowych."
+      name: "Transfer Etap 1 ➔ Etap 2: Wenecja ➔ Apulia / Bari (Włochy)",
+      distanceKm: 811,
+      durationHours: "9h 53 min",
+      tollEur: 63,
+      routeDesc: "Wenecja ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Apulia / Bari (Włochy). Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
+    },
+    venice_to_wlochy_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: Wenecja ➔ Apulia (Włochy)",
+      distanceKm: 841,
+      durationHours: "10h 15 min",
+      tollEur: 66,
+      routeDesc: "Wenecja ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Apulia (Włochy). Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
     },
     istria_to_garda: {
-      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ garda",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "istria ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ garda. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+      name: "Transfer Etap 1 ➔ Etap 2: Istria (Chorwacja) ➔ Garda",
+      distanceKm: 312,
+      durationHours: "3h 48 min",
+      tollEur: 24,
+      routeDesc: "Istria (Chorwacja) ➔ włoska A4 w kierunku Triestu ➔ krótki tranzyt przez Słowenię drogą H5/H6 koło Koper ➔ granica Dragonja/Kaštel ➔ chorwacki Ipsilon Istriano (A9) ➔ Garda.",
+      vignettes: "Włochy: bramki A4. Słowenia: e-winieta tygodniowa (16 €) na H5 wokół Koper. Chorwacja: system biletowy Bina-Istra na autostradzie A9.",
+      fuelTips: "Nie tankuj na włoskich autostradach. W Chorwacji ceny paliw są urzędowo regulowane (stacje INA, Petrol, Crodux) i dużo niższe niż we Włoszech – zatankuj po wjeździe na Istrię."
     },
     istria_to_pisa: {
-      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ pisa",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "istria ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ pisa. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+      name: "Transfer Etap 1 ➔ Etap 2: Istria (Chorwacja) ➔ Piza / Toskania",
+      distanceKm: 410,
+      durationHours: "5h ",
+      tollEur: 32,
+      routeDesc: "Istria (Chorwacja) ➔ włoska A4 w kierunku Triestu ➔ krótki tranzyt przez Słowenię drogą H5/H6 koło Koper ➔ granica Dragonja/Kaštel ➔ chorwacki Ipsilon Istriano (A9) ➔ Piza / Toskania.",
+      vignettes: "Włochy: bramki A4. Słowenia: e-winieta tygodniowa (16 €) na H5 wokół Koper. Chorwacja: system biletowy Bina-Istra na autostradzie A9.",
+      fuelTips: "Nie tankuj na włoskich autostradach. W Chorwacji ceny paliw są urzędowo regulowane (stacje INA, Petrol, Crodux) i dużo niższe niż we Włoszech – zatankuj po wjeździe na Istrię."
     },
     istria_to_venice: {
-      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ venice",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "istria ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ venice. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+      name: "Transfer Etap 1 ➔ Etap 2: Istria (Chorwacja) ➔ Wenecja",
+      distanceKm: 116,
+      durationHours: "1h 25 min",
+      tollEur: 15,
+      routeDesc: "Istria (Chorwacja) ➔ włoska A4 w kierunku Triestu ➔ krótki tranzyt przez Słowenię drogą H5/H6 koło Koper ➔ granica Dragonja/Kaštel ➔ chorwacki Ipsilon Istriano (A9) ➔ Wenecja.",
+      vignettes: "Włochy: bramki A4. Słowenia: e-winieta tygodniowa (16 €) na H5 wokół Koper. Chorwacja: system biletowy Bina-Istra na autostradzie A9.",
+      fuelTips: "Nie tankuj na włoskich autostradach. W Chorwacji ceny paliw są urzędowo regulowane (stacje INA, Petrol, Crodux) i dużo niższe niż we Włoszech – zatankuj po wjeździe na Istrię."
     },
     istria_to_slowenia_bled: {
-      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ slowenia_bled",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: istria ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ slowenia_bled."
+      name: "Transfer Etap 1 ➔ Etap 2: Istria (Chorwacja) ➔ Bled (Słowenia)",
+      distanceKm: 175,
+      durationHours: "2h 8 min",
+      tollEur: 15,
+      routeDesc: "Tranzyt międzynarodowy: Istria (Chorwacja) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Bled (Słowenia).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     istria_to_balaton: {
-      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ balaton",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "istria ➔ autostrada M7 / granica Letenye-Goričan ➔ chorwacka autostrada A4 przez Zagrzeb ➔ A6 Rijeka ➔ Tunel Učka ➔ balaton. Płynny tranzyt bez wjazdu do Słowenii! Wskazówki: Węgierska e-matrica + chorwackie autostrady A4/A6/A9"
+      name: "Transfer Etap 1 ➔ Etap 2: Istria (Chorwacja) ➔ Balaton (Węgry)",
+      distanceKm: 481,
+      durationHours: "5h 52 min",
+      tollEur: 38,
+      routeDesc: "Istria (Chorwacja) ➔ węgierska autostrada M7 / granica Letenye-Goričan ➔ chorwacka autostrada A4 przez obwodnicę Zagrzebia (A3/A1) ➔ A6 Rijeka ➔ Tunel Učka ➔ A9 ➔ Balaton (Węgry). Trasa w 100% autostradowa bez wjeżdżania do Słowenii!",
+      vignettes: "Węgry: e-matrica M7 (10-dniowa ok. 6 400 HUF). Chorwacja: opłaty na bramkach autostrad A4/A6 oraz Tunelu Učka/A9 (płatność kartą/gotówką w EUR).",
+      fuelTips: "Zatankuj na Węgrzech w miastach wzdłuż M7 (Siófok, Nagykanizsa) lub po stronie chorwackiej na stacjach INA/Petrol w cenach regulowanych."
     },
     "istria_to_szwajcaria-maggiore": {
-      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ szwajcaria-maggiore",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: istria ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ szwajcaria-maggiore."
+      name: "Transfer Etap 1 ➔ Etap 2: Istria (Chorwacja) ➔ Jezioro Maggiore (Szwajcaria)",
+      distanceKm: 518,
+      durationHours: "6h 19 min",
+      tollEur: 40,
+      routeDesc: "Tranzyt międzynarodowy: Istria (Chorwacja) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Jezioro Maggiore (Szwajcaria).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     istria_to_lazurowe_wybrzeze: {
-      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ lazurowe_wybrzeze",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: istria ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ lazurowe_wybrzeze."
+      name: "Transfer Etap 1 ➔ Etap 2: Istria (Chorwacja) ➔ Lazurowe Wybrzeże (Francja)",
+      distanceKm: 726,
+      durationHours: "8h 51 min",
+      tollEur: 57,
+      routeDesc: "Tranzyt międzynarodowy: Istria (Chorwacja) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Lazurowe Wybrzeże (Francja).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     istria_to_austria_karyntia_jeziora: {
-      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ austria_karyntia_jeziora",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: istria ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+      name: "Transfer Etap 1 ➔ Etap 2: Istria (Chorwacja) ➔ Karyntia (Austria)",
+      distanceKm: 213,
+      durationHours: "2h 36 min",
+      tollEur: 17,
+      routeDesc: "Tranzyt międzynarodowy: Istria (Chorwacja) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Karyntia (Austria).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     istria_to_bari_apulia: {
-      name: "Transfer Etap 1 ➔ Etap 2: istria ➔ bari_apulia",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "istria ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ bari_apulia. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+      name: "Transfer Etap 1 ➔ Etap 2: Istria (Chorwacja) ➔ Apulia / Bari (Włochy)",
+      distanceKm: 715,
+      durationHours: "8h 43 min",
+      tollEur: 56,
+      routeDesc: "Istria (Chorwacja) ➔ włoska A4 w kierunku Triestu ➔ krótki tranzyt przez Słowenię drogą H5/H6 koło Koper ➔ granica Dragonja/Kaštel ➔ chorwacki Ipsilon Istriano (A9) ➔ Apulia / Bari (Włochy).",
+      vignettes: "Włochy: bramki A4. Słowenia: e-winieta tygodniowa (16 €) na H5 wokół Koper. Chorwacja: system biletowy Bina-Istra na autostradzie A9.",
+      fuelTips: "Nie tankuj na włoskich autostradach. W Chorwacji ceny paliw są urzędowo regulowane (stacje INA, Petrol, Crodux) i dużo niższe niż we Włoszech – zatankuj po wjeździe na Istrię."
+    },
+    istria_to_wlochy_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: Istria (Chorwacja) ➔ Apulia (Włochy)",
+      distanceKm: 746,
+      durationHours: "9h 6 min",
+      tollEur: 58,
+      routeDesc: "Istria (Chorwacja) ➔ włoska A4 w kierunku Triestu ➔ krótki tranzyt przez Słowenię drogą H5/H6 koło Koper ➔ granica Dragonja/Kaštel ➔ chorwacki Ipsilon Istriano (A9) ➔ Apulia (Włochy).",
+      vignettes: "Włochy: bramki A4. Słowenia: e-winieta tygodniowa (16 €) na H5 wokół Koper. Chorwacja: system biletowy Bina-Istra na autostradzie A9.",
+      fuelTips: "Nie tankuj na włoskich autostradach. W Chorwacji ceny paliw są urzędowo regulowane (stacje INA, Petrol, Crodux) i dużo niższe niż we Włoszech – zatankuj po wjeździe na Istrię."
     },
     slowenia_bled_to_garda: {
-      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ garda",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "slowenia_bled ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ garda. Wskazówki: Słowenia: wymagana e-winieta"
+      name: "Transfer Etap 1 ➔ Etap 2: Bled (Słowenia) ➔ Garda",
+      distanceKm: 376,
+      durationHours: "4h 35 min",
+      tollEur: 29,
+      routeDesc: "Bled (Słowenia) ➔ autostrada A4 / przejście graniczne Triest / Fernetti ➔ słoweńska droga ekspresowa H4 i autostrada A1 ➔ Garda.",
+      vignettes: "Włochy: opłaty biletowe A4. Słowenia: obowiązkowa e-winieta tygodniowa kat. 2A (16 € na evinjeta.dars.si) przed wjazdem na H4/A1.",
+      fuelTips: "Zatankuj po stronie słoweńskiej 1-2 km poza autostradą (np. Ajdovščina, Postojna) – ceny paliw w Słowenii są regulowane i znacznie niższe niż we Włoszech."
     },
     slowenia_bled_to_pisa: {
-      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ pisa",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "slowenia_bled ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ pisa. Wskazówki: Słowenia: wymagana e-winieta"
+      name: "Transfer Etap 1 ➔ Etap 2: Bled (Słowenia) ➔ Piza / Toskania",
+      distanceKm: 551,
+      durationHours: "6h 43 min",
+      tollEur: 43,
+      routeDesc: "Bled (Słowenia) ➔ autostrada A4 / przejście graniczne Triest / Fernetti ➔ słoweńska droga ekspresowa H4 i autostrada A1 ➔ Piza / Toskania.",
+      vignettes: "Włochy: opłaty biletowe A4. Słowenia: obowiązkowa e-winieta tygodniowa kat. 2A (16 € na evinjeta.dars.si) przed wjazdem na H4/A1.",
+      fuelTips: "Zatankuj po stronie słoweńskiej 1-2 km poza autostradą (np. Ajdovščina, Postojna) – ceny paliw w Słowenii są regulowane i znacznie niższe niż we Włoszech."
     },
     slowenia_bled_to_venice: {
-      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ venice",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "slowenia_bled ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ venice. Wskazówki: Słowenia: wymagana e-winieta"
+      name: "Transfer Etap 1 ➔ Etap 2: Bled (Słowenia) ➔ Wenecja",
+      distanceKm: 200,
+      durationHours: "2h 26 min",
+      tollEur: 16,
+      routeDesc: "Bled (Słowenia) ➔ autostrada A4 / przejście graniczne Triest / Fernetti ➔ słoweńska droga ekspresowa H4 i autostrada A1 ➔ Wenecja.",
+      vignettes: "Włochy: opłaty biletowe A4. Słowenia: obowiązkowa e-winieta tygodniowa kat. 2A (16 € na evinjeta.dars.si) przed wjazdem na H4/A1.",
+      fuelTips: "Zatankuj po stronie słoweńskiej 1-2 km poza autostradą (np. Ajdovščina, Postojna) – ceny paliw w Słowenii są regulowane i znacznie niższe niż we Włoszech."
     },
     slowenia_bled_to_istria: {
-      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ istria",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: slowenia_bled ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ istria."
+      name: "Transfer Etap 1 ➔ Etap 2: Bled (Słowenia) ➔ Istria (Chorwacja)",
+      distanceKm: 175,
+      durationHours: "2h 8 min",
+      tollEur: 15,
+      routeDesc: "Tranzyt międzynarodowy: Bled (Słowenia) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Istria (Chorwacja).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     slowenia_bled_to_balaton: {
-      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ balaton",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: slowenia_bled ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+      name: "Transfer Etap 1 ➔ Etap 2: Bled (Słowenia) ➔ Balaton (Węgry)",
+      distanceKm: 373,
+      durationHours: "4h 33 min",
+      tollEur: 29,
+      routeDesc: "Bled (Słowenia) ➔ węgierska M7/M70 / granica Tornyiszentmiklós-Pince ➔ słoweńska autostrada A5 (Maribor) i A1 (Lublana) ➔ Balaton (Węgry).",
+      vignettes: "Węgry: e-matrica M7. Słowenia: e-winieta tygodniowa (16 €) na evinjeta.dars.si.",
+      fuelTips: "Słowenia oferuje bardzo dobre ceny paliw poza autostradą – zjedź w okolicach Mariboru lub Murskiej Soboty."
     },
     "slowenia_bled_to_szwajcaria-maggiore": {
-      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ szwajcaria-maggiore",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: slowenia_bled ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ szwajcaria-maggiore."
+      name: "Transfer Etap 1 ➔ Etap 2: Bled (Słowenia) ➔ Jezioro Maggiore (Szwajcaria)",
+      distanceKm: 542,
+      durationHours: "6h 37 min",
+      tollEur: 42,
+      routeDesc: "Tranzyt międzynarodowy: Bled (Słowenia) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Jezioro Maggiore (Szwajcaria).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     slowenia_bled_to_lazurowe_wybrzeze: {
-      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ lazurowe_wybrzeze",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: slowenia_bled ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ lazurowe_wybrzeze."
+      name: "Transfer Etap 1 ➔ Etap 2: Bled (Słowenia) ➔ Lazurowe Wybrzeże (Francja)",
+      distanceKm: 833,
+      durationHours: "10h 10 min",
+      tollEur: 65,
+      routeDesc: "Tranzyt międzynarodowy: Bled (Słowenia) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Lazurowe Wybrzeże (Francja).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     slowenia_bled_to_austria_karyntia_jeziora: {
-      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ austria_karyntia_jeziora",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: slowenia_bled ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+      name: "Transfer Etap 1 ➔ Etap 2: Bled (Słowenia) ➔ Karyntia (Austria)",
+      distanceKm: 38,
+      durationHours: "0h 28 min",
+      tollEur: 20,
+      routeDesc: "Bled (Słowenia) ➔ austriacka A2 / A11 ➔ Tunel Karawanki (granica AT/SI) ➔ słoweńska A2 ➔ Karyntia (Austria).",
+      vignettes: "Austria: e-winieta 10-dniowa (11,50 €). Słowenia: e-winieta (16 €). Dodatkowo płatny przejazd Tunelem Karawanki (ok. 8,20 €).",
+      fuelTips: "Taniej zatankujesz po stronie słoweńskiej przed wjazdem do tunelu lub w Austrii na stacji miejskiej w Villach."
     },
     slowenia_bled_to_bari_apulia: {
-      name: "Transfer Etap 1 ➔ Etap 2: slowenia_bled ➔ bari_apulia",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "slowenia_bled ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ bari_apulia. Wskazówki: Słowenia: wymagana e-winieta"
+      name: "Transfer Etap 1 ➔ Etap 2: Bled (Słowenia) ➔ Apulia / Bari (Włochy)",
+      distanceKm: 842,
+      durationHours: "10h 16 min",
+      tollEur: 66,
+      routeDesc: "Bled (Słowenia) ➔ autostrada A4 / przejście graniczne Triest / Fernetti ➔ słoweńska droga ekspresowa H4 i autostrada A1 ➔ Apulia / Bari (Włochy).",
+      vignettes: "Włochy: opłaty biletowe A4. Słowenia: obowiązkowa e-winieta tygodniowa kat. 2A (16 € na evinjeta.dars.si) przed wjazdem na H4/A1.",
+      fuelTips: "Zatankuj po stronie słoweńskiej 1-2 km poza autostradą (np. Ajdovščina, Postojna) – ceny paliw w Słowenii są regulowane i znacznie niższe niż we Włoszech."
+    },
+    slowenia_bled_to_wlochy_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: Bled (Słowenia) ➔ Apulia (Włochy)",
+      distanceKm: 874,
+      durationHours: "10h 40 min",
+      tollEur: 68,
+      routeDesc: "Bled (Słowenia) ➔ autostrada A4 / przejście graniczne Triest / Fernetti ➔ słoweńska droga ekspresowa H4 i autostrada A1 ➔ Apulia (Włochy).",
+      vignettes: "Włochy: opłaty biletowe A4. Słowenia: obowiązkowa e-winieta tygodniowa kat. 2A (16 € na evinjeta.dars.si) przed wjazdem na H4/A1.",
+      fuelTips: "Zatankuj po stronie słoweńskiej 1-2 km poza autostradą (np. Ajdovščina, Postojna) – ceny paliw w Słowenii są regulowane i znacznie niższe niż we Włoszech."
     },
     balaton_to_garda: {
-      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ garda",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ garda."
+      name: "Transfer Etap 1 ➔ Etap 2: Balaton (Węgry) ➔ Garda",
+      distanceKm: 748,
+      durationHours: "9h 7 min",
+      tollEur: 58,
+      routeDesc: "Tranzyt międzynarodowy: Balaton (Węgry) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Garda.",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     balaton_to_pisa: {
-      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ pisa",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ pisa."
+      name: "Transfer Etap 1 ➔ Etap 2: Balaton (Węgry) ➔ Piza / Toskania",
+      distanceKm: 891,
+      durationHours: "10h 52 min",
+      tollEur: 69,
+      routeDesc: "Tranzyt międzynarodowy: Balaton (Węgry) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Piza / Toskania.",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     balaton_to_venice: {
-      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ venice",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ venice."
+      name: "Transfer Etap 1 ➔ Etap 2: Balaton (Węgry) ➔ Wenecja",
+      distanceKm: 560,
+      durationHours: "6h 50 min",
+      tollEur: 44,
+      routeDesc: "Tranzyt międzynarodowy: Balaton (Węgry) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Wenecja.",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     balaton_to_istria: {
-      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ istria",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "balaton ➔ autostrada M7 / granica Letenye-Goričan ➔ chorwacka autostrada A4 przez Zagrzeb ➔ A6 Rijeka ➔ Tunel Učka ➔ istria. Płynny tranzyt bez wjazdu do Słowenii! Wskazówki: Węgierska e-matrica + chorwackie autostrady A4/A6/A9"
+      name: "Transfer Etap 1 ➔ Etap 2: Balaton (Węgry) ➔ Istria (Chorwacja)",
+      distanceKm: 481,
+      durationHours: "5h 52 min",
+      tollEur: 38,
+      routeDesc: "Balaton (Węgry) ➔ węgierska autostrada M7 / granica Letenye-Goričan ➔ chorwacka autostrada A4 przez obwodnicę Zagrzebia (A3/A1) ➔ A6 Rijeka ➔ Tunel Učka ➔ A9 ➔ Istria (Chorwacja). Trasa w 100% autostradowa bez wjeżdżania do Słowenii!",
+      vignettes: "Węgry: e-matrica M7 (10-dniowa ok. 6 400 HUF). Chorwacja: opłaty na bramkach autostrad A4/A6 oraz Tunelu Učka/A9 (płatność kartą/gotówką w EUR).",
+      fuelTips: "Zatankuj na Węgrzech w miastach wzdłuż M7 (Siófok, Nagykanizsa) lub po stronie chorwackiej na stacjach INA/Petrol w cenach regulowanych."
     },
     balaton_to_slowenia_bled: {
-      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ slowenia_bled",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ slowenia_bled."
+      name: "Transfer Etap 1 ➔ Etap 2: Balaton (Węgry) ➔ Bled (Słowenia)",
+      distanceKm: 373,
+      durationHours: "4h 33 min",
+      tollEur: 29,
+      routeDesc: "Balaton (Węgry) ➔ węgierska M7/M70 / granica Tornyiszentmiklós-Pince ➔ słoweńska autostrada A5 (Maribor) i A1 (Lublana) ➔ Bled (Słowenia).",
+      vignettes: "Węgry: e-matrica M7. Słowenia: e-winieta tygodniowa (16 €) na evinjeta.dars.si.",
+      fuelTips: "Słowenia oferuje bardzo dobre ceny paliw poza autostradą – zjedź w okolicach Mariboru lub Murskiej Soboty."
     },
     "balaton_to_szwajcaria-maggiore": {
-      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ szwajcaria-maggiore",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ szwajcaria-maggiore."
+      name: "Transfer Etap 1 ➔ Etap 2: Balaton (Węgry) ➔ Jezioro Maggiore (Szwajcaria)",
+      distanceKm: 911,
+      durationHours: "11h 7 min",
+      tollEur: 71,
+      routeDesc: "Tranzyt międzynarodowy: Balaton (Węgry) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Jezioro Maggiore (Szwajcaria).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     balaton_to_lazurowe_wybrzeze: {
-      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ lazurowe_wybrzeze",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ lazurowe_wybrzeze."
+      name: "Transfer Etap 1 ➔ Etap 2: Balaton (Węgry) ➔ Lazurowe Wybrzeże (Francja)",
+      distanceKm: 1198,
+      durationHours: "14h 37 min",
+      tollEur: 93,
+      routeDesc: "Tranzyt międzynarodowy: Balaton (Węgry) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Lazurowe Wybrzeże (Francja).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     balaton_to_austria_karyntia_jeziora: {
-      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ austria_karyntia_jeziora",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+      name: "Transfer Etap 1 ➔ Etap 2: Balaton (Węgry) ➔ Karyntia (Austria)",
+      distanceKm: 353,
+      durationHours: "4h 18 min",
+      tollEur: 28,
+      routeDesc: "Tranzyt międzynarodowy: Balaton (Węgry) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Karyntia (Austria).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     balaton_to_bari_apulia: {
-      name: "Transfer Etap 1 ➔ Etap 2: balaton ➔ bari_apulia",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: balaton ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ bari_apulia."
+      name: "Transfer Etap 1 ➔ Etap 2: Balaton (Węgry) ➔ Apulia / Bari (Włochy)",
+      distanceKm: 854,
+      durationHours: "10h 25 min",
+      tollEur: 67,
+      routeDesc: "Tranzyt międzynarodowy: Balaton (Węgry) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Apulia / Bari (Włochy).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
+    },
+    balaton_to_wlochy_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: Balaton (Węgry) ➔ Apulia (Włochy)",
+      distanceKm: 883,
+      durationHours: "10h 46 min",
+      tollEur: 69,
+      routeDesc: "Tranzyt międzynarodowy: Balaton (Węgry) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Apulia (Włochy).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     "szwajcaria-maggiore_to_garda": {
-      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ garda",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "szwajcaria-maggiore ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ garda. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+      name: "Transfer Etap 1 ➔ Etap 2: Jezioro Maggiore (Szwajcaria) ➔ Garda",
+      distanceKm: 215,
+      durationHours: "2h 37 min",
+      tollEur: 17,
+      routeDesc: "Jezioro Maggiore (Szwajcaria) ➔ przejście graniczne Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 przez kanton Ticino (Lugano ➔ Bellinzona) ➔ Garda.",
+      vignettes: "Szwajcaria: obowiązkowa roczna winieta autostradowa (40 CHF / ~180 zł) na A2 (e-winieta lub naklejka). Włochy: bramki A8/A9/A4.",
+      fuelTips: "Paliwo w Szwajcarii jest drogie. Przed wjazdem do Szwajcarii zatankuj do pełna we Włoszech w trybie 'Self' poza autostradą."
     },
     "szwajcaria-maggiore_to_pisa": {
-      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ pisa",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "szwajcaria-maggiore ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ pisa. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+      name: "Transfer Etap 1 ➔ Etap 2: Jezioro Maggiore (Szwajcaria) ➔ Piza / Toskania",
+      distanceKm: 394,
+      durationHours: "4h 48 min",
+      tollEur: 31,
+      routeDesc: "Jezioro Maggiore (Szwajcaria) ➔ przejście graniczne Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 przez kanton Ticino (Lugano ➔ Bellinzona) ➔ Piza / Toskania.",
+      vignettes: "Szwajcaria: obowiązkowa roczna winieta autostradowa (40 CHF / ~180 zł) na A2 (e-winieta lub naklejka). Włochy: bramki A8/A9/A4.",
+      fuelTips: "Paliwo w Szwajcarii jest drogie. Przed wjazdem do Szwajcarii zatankuj do pełna we Włoszech w trybie 'Self' poza autostradą."
     },
     "szwajcaria-maggiore_to_venice": {
-      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ venice",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "szwajcaria-maggiore ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ venice. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+      name: "Transfer Etap 1 ➔ Etap 2: Jezioro Maggiore (Szwajcaria) ➔ Wenecja",
+      distanceKm: 402,
+      durationHours: "4h 54 min",
+      tollEur: 31,
+      routeDesc: "Jezioro Maggiore (Szwajcaria) ➔ przejście graniczne Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 przez kanton Ticino (Lugano ➔ Bellinzona) ➔ Wenecja.",
+      vignettes: "Szwajcaria: obowiązkowa roczna winieta autostradowa (40 CHF / ~180 zł) na A2 (e-winieta lub naklejka). Włochy: bramki A8/A9/A4.",
+      fuelTips: "Paliwo w Szwajcarii jest drogie. Przed wjazdem do Szwajcarii zatankuj do pełna we Włoszech w trybie 'Self' poza autostradą."
     },
     "szwajcaria-maggiore_to_istria": {
-      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ istria",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: szwajcaria-maggiore ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ istria."
+      name: "Transfer Etap 1 ➔ Etap 2: Jezioro Maggiore (Szwajcaria) ➔ Istria (Chorwacja)",
+      distanceKm: 518,
+      durationHours: "6h 19 min",
+      tollEur: 40,
+      routeDesc: "Tranzyt międzynarodowy: Jezioro Maggiore (Szwajcaria) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Istria (Chorwacja).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     "szwajcaria-maggiore_to_slowenia_bled": {
-      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ slowenia_bled",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: szwajcaria-maggiore ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ slowenia_bled."
+      name: "Transfer Etap 1 ➔ Etap 2: Jezioro Maggiore (Szwajcaria) ➔ Bled (Słowenia)",
+      distanceKm: 542,
+      durationHours: "6h 37 min",
+      tollEur: 42,
+      routeDesc: "Tranzyt międzynarodowy: Jezioro Maggiore (Szwajcaria) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Bled (Słowenia).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     "szwajcaria-maggiore_to_balaton": {
-      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ balaton",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: szwajcaria-maggiore ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+      name: "Transfer Etap 1 ➔ Etap 2: Jezioro Maggiore (Szwajcaria) ➔ Balaton (Węgry)",
+      distanceKm: 911,
+      durationHours: "11h 7 min",
+      tollEur: 71,
+      routeDesc: "Tranzyt międzynarodowy: Jezioro Maggiore (Szwajcaria) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Balaton (Węgry).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     "szwajcaria-maggiore_to_lazurowe_wybrzeze": {
-      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ lazurowe_wybrzeze",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: szwajcaria-maggiore ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ lazurowe_wybrzeze."
+      name: "Transfer Etap 1 ➔ Etap 2: Jezioro Maggiore (Szwajcaria) ➔ Lazurowe Wybrzeże (Francja)",
+      distanceKm: 417,
+      durationHours: "5h 5 min",
+      tollEur: 33,
+      routeDesc: "Tranzyt międzynarodowy: Jezioro Maggiore (Szwajcaria) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Lazurowe Wybrzeże (Francja).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     "szwajcaria-maggiore_to_austria_karyntia_jeziora": {
-      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ austria_karyntia_jeziora",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: szwajcaria-maggiore ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+      name: "Transfer Etap 1 ➔ Etap 2: Jezioro Maggiore (Szwajcaria) ➔ Karyntia (Austria)",
+      distanceKm: 558,
+      durationHours: "6h 48 min",
+      tollEur: 44,
+      routeDesc: "Tranzyt międzynarodowy: Jezioro Maggiore (Szwajcaria) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Karyntia (Austria).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     "szwajcaria-maggiore_to_bari_apulia": {
-      name: "Transfer Etap 1 ➔ Etap 2: szwajcaria-maggiore ➔ bari_apulia",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "szwajcaria-maggiore ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ bari_apulia. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+      name: "Transfer Etap 1 ➔ Etap 2: Jezioro Maggiore (Szwajcaria) ➔ Apulia / Bari (Włochy)",
+      distanceKm: 1159,
+      durationHours: "14h 8 min",
+      tollEur: 90,
+      routeDesc: "Jezioro Maggiore (Szwajcaria) ➔ przejście graniczne Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 przez kanton Ticino (Lugano ➔ Bellinzona) ➔ Apulia / Bari (Włochy).",
+      vignettes: "Szwajcaria: obowiązkowa roczna winieta autostradowa (40 CHF / ~180 zł) na A2 (e-winieta lub naklejka). Włochy: bramki A8/A9/A4.",
+      fuelTips: "Paliwo w Szwajcarii jest drogie. Przed wjazdem do Szwajcarii zatankuj do pełna we Włoszech w trybie 'Self' poza autostradą."
+    },
+    "szwajcaria-maggiore_to_wlochy_apulia": {
+      name: "Transfer Etap 1 ➔ Etap 2: Jezioro Maggiore (Szwajcaria) ➔ Apulia (Włochy)",
+      distanceKm: 1187,
+      durationHours: "14h 29 min",
+      tollEur: 93,
+      routeDesc: "Jezioro Maggiore (Szwajcaria) ➔ przejście graniczne Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 przez kanton Ticino (Lugano ➔ Bellinzona) ➔ Apulia (Włochy).",
+      vignettes: "Szwajcaria: obowiązkowa roczna winieta autostradowa (40 CHF / ~180 zł) na A2 (e-winieta lub naklejka). Włochy: bramki A8/A9/A4.",
+      fuelTips: "Paliwo w Szwajcarii jest drogie. Przed wjazdem do Szwajcarii zatankuj do pełna we Włoszech w trybie 'Self' poza autostradą."
     },
     lazurowe_wybrzeze_to_garda: {
-      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ garda",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 57,
-      routeDesc: "lazurowe_wybrzeze ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ garda. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+      name: "Transfer Etap 1 ➔ Etap 2: Lazurowe Wybrzeże (Francja) ➔ Garda",
+      distanceKm: 464,
+      durationHours: "5h 40 min",
+      tollEur: 58,
+      routeDesc: "Lazurowe Wybrzeże (Francja) ➔ przejście graniczne Ventimiglia ➔ autostrada A10 dei Fiori (Włochy) / A8 la Provençale (Francja) ➔ Garda. Malownicza trasa wzdłuż Riwiery z licznymi tunelami i wiaduktami.",
+      vignettes: "Brak winiet. Włochy: bramki A10. Francja: bramki péage na autostradzie A8 (płatność kartą lub gotówką).",
+      fuelTips: "Paliwo na A8 i A10 jest bardzo drogie. Zjedź na stacje przymarketowe (np. Carrefour / E.Leclerc) w miastach Nicea, Cannes lub Fréjus przed wjazdem na autostradę."
     },
     lazurowe_wybrzeze_to_pisa: {
-      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ pisa",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 57,
-      routeDesc: "lazurowe_wybrzeze ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ pisa. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+      name: "Transfer Etap 1 ➔ Etap 2: Lazurowe Wybrzeże (Francja) ➔ Piza / Toskania",
+      distanceKm: 344,
+      durationHours: "4h 12 min",
+      tollEur: 49,
+      routeDesc: "Lazurowe Wybrzeże (Francja) ➔ przejście graniczne Ventimiglia ➔ autostrada A10 dei Fiori (Włochy) / A8 la Provençale (Francja) ➔ Piza / Toskania. Malownicza trasa wzdłuż Riwiery z licznymi tunelami i wiaduktami.",
+      vignettes: "Brak winiet. Włochy: bramki A10. Francja: bramki péage na autostradzie A8 (płatność kartą lub gotówką).",
+      fuelTips: "Paliwo na A8 i A10 jest bardzo drogie. Zjedź na stacje przymarketowe (np. Carrefour / E.Leclerc) w miastach Nicea, Cannes lub Fréjus przed wjazdem na autostradę."
     },
     lazurowe_wybrzeze_to_venice: {
-      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ venice",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 57,
-      routeDesc: "lazurowe_wybrzeze ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ venice. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+      name: "Transfer Etap 1 ➔ Etap 2: Lazurowe Wybrzeże (Francja) ➔ Wenecja",
+      distanceKm: 639,
+      durationHours: "7h 48 min",
+      tollEur: 72,
+      routeDesc: "Lazurowe Wybrzeże (Francja) ➔ przejście graniczne Ventimiglia ➔ autostrada A10 dei Fiori (Włochy) / A8 la Provençale (Francja) ➔ Wenecja. Malownicza trasa wzdłuż Riwiery z licznymi tunelami i wiaduktami.",
+      vignettes: "Brak winiet. Włochy: bramki A10. Francja: bramki péage na autostradzie A8 (płatność kartą lub gotówką).",
+      fuelTips: "Paliwo na A8 i A10 jest bardzo drogie. Zjedź na stacje przymarketowe (np. Carrefour / E.Leclerc) w miastach Nicea, Cannes lub Fréjus przed wjazdem na autostradę."
     },
     lazurowe_wybrzeze_to_istria: {
-      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ istria",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: lazurowe_wybrzeze ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ istria."
+      name: "Transfer Etap 1 ➔ Etap 2: Lazurowe Wybrzeże (Francja) ➔ Istria (Chorwacja)",
+      distanceKm: 726,
+      durationHours: "8h 51 min",
+      tollEur: 57,
+      routeDesc: "Tranzyt międzynarodowy: Lazurowe Wybrzeże (Francja) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Istria (Chorwacja).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     lazurowe_wybrzeze_to_slowenia_bled: {
-      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ slowenia_bled",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: lazurowe_wybrzeze ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ slowenia_bled."
+      name: "Transfer Etap 1 ➔ Etap 2: Lazurowe Wybrzeże (Francja) ➔ Bled (Słowenia)",
+      distanceKm: 833,
+      durationHours: "10h 10 min",
+      tollEur: 65,
+      routeDesc: "Tranzyt międzynarodowy: Lazurowe Wybrzeże (Francja) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Bled (Słowenia).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     lazurowe_wybrzeze_to_balaton: {
-      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ balaton",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: lazurowe_wybrzeze ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+      name: "Transfer Etap 1 ➔ Etap 2: Lazurowe Wybrzeże (Francja) ➔ Balaton (Węgry)",
+      distanceKm: 1198,
+      durationHours: "14h 37 min",
+      tollEur: 93,
+      routeDesc: "Tranzyt międzynarodowy: Lazurowe Wybrzeże (Francja) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Balaton (Węgry).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     "lazurowe_wybrzeze_to_szwajcaria-maggiore": {
-      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ szwajcaria-maggiore",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: lazurowe_wybrzeze ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ szwajcaria-maggiore."
+      name: "Transfer Etap 1 ➔ Etap 2: Lazurowe Wybrzeże (Francja) ➔ Jezioro Maggiore (Szwajcaria)",
+      distanceKm: 417,
+      durationHours: "5h 5 min",
+      tollEur: 33,
+      routeDesc: "Tranzyt międzynarodowy: Lazurowe Wybrzeże (Francja) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Jezioro Maggiore (Szwajcaria).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     lazurowe_wybrzeze_to_austria_karyntia_jeziora: {
-      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ austria_karyntia_jeziora",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: lazurowe_wybrzeze ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+      name: "Transfer Etap 1 ➔ Etap 2: Lazurowe Wybrzeże (Francja) ➔ Karyntia (Austria)",
+      distanceKm: 863,
+      durationHours: "10h 31 min",
+      tollEur: 67,
+      routeDesc: "Tranzyt międzynarodowy: Lazurowe Wybrzeże (Francja) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Karyntia (Austria).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     lazurowe_wybrzeze_to_bari_apulia: {
-      name: "Transfer Etap 1 ➔ Etap 2: lazurowe_wybrzeze ➔ bari_apulia",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 57,
-      routeDesc: "lazurowe_wybrzeze ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ bari_apulia. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+      name: "Transfer Etap 1 ➔ Etap 2: Lazurowe Wybrzeże (Francja) ➔ Apulia / Bari (Włochy)",
+      distanceKm: 1144,
+      durationHours: "13h 57 min",
+      tollEur: 111,
+      routeDesc: "Lazurowe Wybrzeże (Francja) ➔ przejście graniczne Ventimiglia ➔ autostrada A10 dei Fiori (Włochy) / A8 la Provençale (Francja) ➔ Apulia / Bari (Włochy). Malownicza trasa wzdłuż Riwiery z licznymi tunelami i wiaduktami.",
+      vignettes: "Brak winiet. Włochy: bramki A10. Francja: bramki péage na autostradzie A8 (płatność kartą lub gotówką).",
+      fuelTips: "Paliwo na A8 i A10 jest bardzo drogie. Zjedź na stacje przymarketowe (np. Carrefour / E.Leclerc) w miastach Nicea, Cannes lub Fréjus przed wjazdem na autostradę."
+    },
+    lazurowe_wybrzeze_to_wlochy_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: Lazurowe Wybrzeże (Francja) ➔ Apulia (Włochy)",
+      distanceKm: 1166,
+      durationHours: "14h 13 min",
+      tollEur: 113,
+      routeDesc: "Lazurowe Wybrzeże (Francja) ➔ przejście graniczne Ventimiglia ➔ autostrada A10 dei Fiori (Włochy) / A8 la Provençale (Francja) ➔ Apulia (Włochy). Malownicza trasa wzdłuż Riwiery z licznymi tunelami i wiaduktami.",
+      vignettes: "Brak winiet. Włochy: bramki A10. Francja: bramki péage na autostradzie A8 (płatność kartą lub gotówką).",
+      fuelTips: "Paliwo na A8 i A10 jest bardzo drogie. Zjedź na stacje przymarketowe (np. Carrefour / E.Leclerc) w miastach Nicea, Cannes lub Fréjus przed wjazdem na autostradę."
     },
     austria_karyntia_jeziora_to_garda: {
-      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ garda",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ garda."
+      name: "Transfer Etap 1 ➔ Etap 2: Karyntia (Austria) ➔ Garda",
+      distanceKm: 402,
+      durationHours: "4h 54 min",
+      tollEur: 31,
+      routeDesc: "Karyntia (Austria) ➔ autostrada A23 / przejście Tarvisio-Arnoldstein ➔ austriacka A2 Süd Autobahn przez Villach i Klagenfurt ➔ Garda.",
+      vignettes: "Włochy: bramki A23/A4. Austria: e-winieta 10-dniowa (11,50 €) na asfinag.at.",
+      fuelTips: "Zjedź 1 km z autostrady A2 w Villach lub Arnoldstein (stacje Jet, Hofer) przed wjazdem do Włoch – zaoszczędzisz 40-50 zł na baku."
     },
     austria_karyntia_jeziora_to_pisa: {
-      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ pisa",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ pisa."
+      name: "Transfer Etap 1 ➔ Etap 2: Karyntia (Austria) ➔ Piza / Toskania",
+      distanceKm: 586,
+      durationHours: "7h 9 min",
+      tollEur: 46,
+      routeDesc: "Karyntia (Austria) ➔ autostrada A23 / przejście Tarvisio-Arnoldstein ➔ austriacka A2 Süd Autobahn przez Villach i Klagenfurt ➔ Piza / Toskania.",
+      vignettes: "Włochy: bramki A23/A4. Austria: e-winieta 10-dniowa (11,50 €) na asfinag.at.",
+      fuelTips: "Zjedź 1 km z autostrady A2 w Villach lub Arnoldstein (stacje Jet, Hofer) przed wjazdem do Włoch – zaoszczędzisz 40-50 zł na baku."
     },
     austria_karyntia_jeziora_to_venice: {
-      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ venice",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ venice."
+      name: "Transfer Etap 1 ➔ Etap 2: Karyntia (Austria) ➔ Wenecja",
+      distanceKm: 235,
+      durationHours: "2h 52 min",
+      tollEur: 18,
+      routeDesc: "Karyntia (Austria) ➔ autostrada A23 / przejście Tarvisio-Arnoldstein ➔ austriacka A2 Süd Autobahn przez Villach i Klagenfurt ➔ Wenecja.",
+      vignettes: "Włochy: bramki A23/A4. Austria: e-winieta 10-dniowa (11,50 €) na asfinag.at.",
+      fuelTips: "Zjedź 1 km z autostrady A2 w Villach lub Arnoldstein (stacje Jet, Hofer) przed wjazdem do Włoch – zaoszczędzisz 40-50 zł na baku."
     },
     austria_karyntia_jeziora_to_istria: {
-      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ istria",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ istria."
+      name: "Transfer Etap 1 ➔ Etap 2: Karyntia (Austria) ➔ Istria (Chorwacja)",
+      distanceKm: 213,
+      durationHours: "2h 36 min",
+      tollEur: 17,
+      routeDesc: "Tranzyt międzynarodowy: Karyntia (Austria) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Istria (Chorwacja).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     austria_karyntia_jeziora_to_slowenia_bled: {
-      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ slowenia_bled",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ slowenia_bled."
+      name: "Transfer Etap 1 ➔ Etap 2: Karyntia (Austria) ➔ Bled (Słowenia)",
+      distanceKm: 38,
+      durationHours: "0h 28 min",
+      tollEur: 20,
+      routeDesc: "Karyntia (Austria) ➔ austriacka A2 / A11 ➔ Tunel Karawanki (granica AT/SI) ➔ słoweńska A2 ➔ Bled (Słowenia).",
+      vignettes: "Austria: e-winieta 10-dniowa (11,50 €). Słowenia: e-winieta (16 €). Dodatkowo płatny przejazd Tunelem Karawanki (ok. 8,20 €).",
+      fuelTips: "Taniej zatankujesz po stronie słoweńskiej przed wjazdem do tunelu lub w Austrii na stacji miejskiej w Villach."
     },
     austria_karyntia_jeziora_to_balaton: {
-      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ balaton",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+      name: "Transfer Etap 1 ➔ Etap 2: Karyntia (Austria) ➔ Balaton (Węgry)",
+      distanceKm: 353,
+      durationHours: "4h 18 min",
+      tollEur: 28,
+      routeDesc: "Tranzyt międzynarodowy: Karyntia (Austria) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Balaton (Węgry).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     "austria_karyntia_jeziora_to_szwajcaria-maggiore": {
-      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ szwajcaria-maggiore",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ szwajcaria-maggiore."
+      name: "Transfer Etap 1 ➔ Etap 2: Karyntia (Austria) ➔ Jezioro Maggiore (Szwajcaria)",
+      distanceKm: 558,
+      durationHours: "6h 48 min",
+      tollEur: 44,
+      routeDesc: "Tranzyt międzynarodowy: Karyntia (Austria) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Jezioro Maggiore (Szwajcaria).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     austria_karyntia_jeziora_to_lazurowe_wybrzeze: {
-      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ lazurowe_wybrzeze",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ lazurowe_wybrzeze."
+      name: "Transfer Etap 1 ➔ Etap 2: Karyntia (Austria) ➔ Lazurowe Wybrzeże (Francja)",
+      distanceKm: 863,
+      durationHours: "10h 31 min",
+      tollEur: 67,
+      routeDesc: "Tranzyt międzynarodowy: Karyntia (Austria) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Lazurowe Wybrzeże (Francja).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     austria_karyntia_jeziora_to_bari_apulia: {
-      name: "Transfer Etap 1 ➔ Etap 2: austria_karyntia_jeziora ➔ bari_apulia",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: austria_karyntia_jeziora ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ bari_apulia."
+      name: "Transfer Etap 1 ➔ Etap 2: Karyntia (Austria) ➔ Apulia / Bari (Włochy)",
+      distanceKm: 870,
+      durationHours: "10h 37 min",
+      tollEur: 68,
+      routeDesc: "Karyntia (Austria) ➔ autostrada A23 / przejście Tarvisio-Arnoldstein ➔ austriacka A2 Süd Autobahn przez Villach i Klagenfurt ➔ Apulia / Bari (Włochy).",
+      vignettes: "Włochy: bramki A23/A4. Austria: e-winieta 10-dniowa (11,50 €) na asfinag.at.",
+      fuelTips: "Zjedź 1 km z autostrady A2 w Villach lub Arnoldstein (stacje Jet, Hofer) przed wjazdem do Włoch – zaoszczędzisz 40-50 zł na baku."
+    },
+    austria_karyntia_jeziora_to_wlochy_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: Karyntia (Austria) ➔ Apulia (Włochy)",
+      distanceKm: 901,
+      durationHours: "10h 59 min",
+      tollEur: 70,
+      routeDesc: "Karyntia (Austria) ➔ autostrada A23 / przejście Tarvisio-Arnoldstein ➔ austriacka A2 Süd Autobahn przez Villach i Klagenfurt ➔ Apulia (Włochy).",
+      vignettes: "Włochy: bramki A23/A4. Austria: e-winieta 10-dniowa (11,50 €) na asfinag.at.",
+      fuelTips: "Zjedź 1 km z autostrady A2 w Villach lub Arnoldstein (stacje Jet, Hofer) przed wjazdem do Włoch – zaoszczędzisz 40-50 zł na baku."
     },
     bari_apulia_to_garda: {
-      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ garda",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "bari_apulia ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ garda. Płatność biletowa na bramkach autostradowych."
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia / Bari (Włochy) ➔ Garda",
+      distanceKm: 949,
+      durationHours: "11h 34 min",
+      tollEur: 74,
+      routeDesc: "Apulia / Bari (Włochy) ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Garda. Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
     },
     bari_apulia_to_pisa: {
-      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ pisa",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "bari_apulia ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ pisa. Płatność biletowa na bramkach autostradowych."
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia / Bari (Włochy) ➔ Piza / Toskania",
+      distanceKm: 830,
+      durationHours: "10h 7 min",
+      tollEur: 65,
+      routeDesc: "Apulia / Bari (Włochy) ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Piza / Toskania. Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
     },
     bari_apulia_to_venice: {
-      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ venice",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "bari_apulia ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 zależnie od kierunku) ➔ venice. Płatność biletowa na bramkach autostradowych."
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia / Bari (Włochy) ➔ Wenecja",
+      distanceKm: 811,
+      durationHours: "9h 53 min",
+      tollEur: 63,
+      routeDesc: "Apulia / Bari (Włochy) ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Wenecja. Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
     },
     bari_apulia_to_istria: {
-      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ istria",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "bari_apulia ➔ tranzyt przez Wenecję Euganejską / Triest ➔ krótki tranzyt przez Słowenię ➔ granica Kaštel/Dragonja ➔ chorwacki Ipsilon Istriano (A9) ➔ istria. Wskazówki: Chorwacja: bramki Bina-Istra + winieta Słowenia"
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia / Bari (Włochy) ➔ Istria (Chorwacja)",
+      distanceKm: 715,
+      durationHours: "8h 43 min",
+      tollEur: 56,
+      routeDesc: "Apulia / Bari (Włochy) ➔ włoska A4 w kierunku Triestu ➔ krótki tranzyt przez Słowenię drogą H5/H6 koło Koper ➔ granica Dragonja/Kaštel ➔ chorwacki Ipsilon Istriano (A9) ➔ Istria (Chorwacja).",
+      vignettes: "Włochy: bramki A4. Słowenia: e-winieta tygodniowa (16 €) na H5 wokół Koper. Chorwacja: system biletowy Bina-Istra na autostradzie A9.",
+      fuelTips: "Nie tankuj na włoskich autostradach. W Chorwacji ceny paliw są urzędowo regulowane (stacje INA, Petrol, Crodux) i dużo niższe niż we Włoszech – zatankuj po wjeździe na Istrię."
     },
     bari_apulia_to_slowenia_bled: {
-      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ slowenia_bled",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "bari_apulia ➔ przejście Triest / Fernetti ➔ słoweńska autostrada A1/H4 ➔ slowenia_bled. Wskazówki: Słowenia: wymagana e-winieta"
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia / Bari (Włochy) ➔ Bled (Słowenia)",
+      distanceKm: 842,
+      durationHours: "10h 16 min",
+      tollEur: 66,
+      routeDesc: "Apulia / Bari (Włochy) ➔ autostrada A4 / przejście graniczne Triest / Fernetti ➔ słoweńska droga ekspresowa H4 i autostrada A1 ➔ Bled (Słowenia).",
+      vignettes: "Włochy: opłaty biletowe A4. Słowenia: obowiązkowa e-winieta tygodniowa kat. 2A (16 € na evinjeta.dars.si) przed wjazdem na H4/A1.",
+      fuelTips: "Zatankuj po stronie słoweńskiej 1-2 km poza autostradą (np. Ajdovščina, Postojna) – ceny paliw w Słowenii są regulowane i znacznie niższe niż we Włoszech."
     },
     bari_apulia_to_balaton: {
-      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ balaton",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: bari_apulia ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ balaton."
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia / Bari (Włochy) ➔ Balaton (Węgry)",
+      distanceKm: 854,
+      durationHours: "10h 25 min",
+      tollEur: 67,
+      routeDesc: "Tranzyt międzynarodowy: Apulia / Bari (Włochy) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Balaton (Węgry).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
     },
     "bari_apulia_to_szwajcaria-maggiore": {
-      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ szwajcaria-maggiore",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "bari_apulia ➔ granica Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 ➔ szwajcaria-maggiore. Wskazówki: Szwajcaria: obowiązkowa winieta autostradowa (40 CHF / ~180 zł)"
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia / Bari (Włochy) ➔ Jezioro Maggiore (Szwajcaria)",
+      distanceKm: 1159,
+      durationHours: "14h 8 min",
+      tollEur: 90,
+      routeDesc: "Apulia / Bari (Włochy) ➔ przejście graniczne Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 przez kanton Ticino (Lugano ➔ Bellinzona) ➔ Jezioro Maggiore (Szwajcaria).",
+      vignettes: "Szwajcaria: obowiązkowa roczna winieta autostradowa (40 CHF / ~180 zł) na A2 (e-winieta lub naklejka). Włochy: bramki A8/A9/A4.",
+      fuelTips: "Paliwo w Szwajcarii jest drogie. Przed wjazdem do Szwajcarii zatankuj do pełna we Włoszech w trybie 'Self' poza autostradą."
     },
     bari_apulia_to_lazurowe_wybrzeze: {
-      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ lazurowe_wybrzeze",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 57,
-      routeDesc: "bari_apulia ➔ przejście graniczne Ventimiglia ➔ autostrada A10 (Włochy) / A8 la Provençale (Francja) ➔ lazurowe_wybrzeze. Odcinek z wieloma tunelami i wiaduktami wzdłuż Riwiery. Wskazówki: Bramki autostradowe we Francji i Włoszech"
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia / Bari (Włochy) ➔ Lazurowe Wybrzeże (Francja)",
+      distanceKm: 1144,
+      durationHours: "13h 57 min",
+      tollEur: 111,
+      routeDesc: "Apulia / Bari (Włochy) ➔ przejście graniczne Ventimiglia ➔ autostrada A10 dei Fiori (Włochy) / A8 la Provençale (Francja) ➔ Lazurowe Wybrzeże (Francja). Malownicza trasa wzdłuż Riwiery z licznymi tunelami i wiaduktami.",
+      vignettes: "Brak winiet. Włochy: bramki A10. Francja: bramki péage na autostradzie A8 (płatność kartą lub gotówką).",
+      fuelTips: "Paliwo na A8 i A10 jest bardzo drogie. Zjedź na stacje przymarketowe (np. Carrefour / E.Leclerc) w miastach Nicea, Cannes lub Fréjus przed wjazdem na autostradę."
     },
     bari_apulia_to_austria_karyntia_jeziora: {
-      name: "Transfer Etap 1 ➔ Etap 2: bari_apulia ➔ austria_karyntia_jeziora",
-      distanceKm: 450,
-      durationHours: "5h 29 min",
-      tollEur: 35,
-      routeDesc: "Tranzyt międzynarodowy: bari_apulia ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ austria_karyntia_jeziora."
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia / Bari (Włochy) ➔ Karyntia (Austria)",
+      distanceKm: 870,
+      durationHours: "10h 37 min",
+      tollEur: 68,
+      routeDesc: "Apulia / Bari (Włochy) ➔ autostrada A23 / przejście Tarvisio-Arnoldstein ➔ austriacka A2 Süd Autobahn przez Villach i Klagenfurt ➔ Karyntia (Austria).",
+      vignettes: "Włochy: bramki A23/A4. Austria: e-winieta 10-dniowa (11,50 €) na asfinag.at.",
+      fuelTips: "Zjedź 1 km z autostrady A2 w Villach lub Arnoldstein (stacje Jet, Hofer) przed wjazdem do Włoch – zaoszczędzisz 40-50 zł na baku."
+    },
+    bari_apulia_to_wlochy_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia / Bari (Włochy) ➔ Apulia (Włochy)",
+      distanceKm: 31,
+      durationHours: "0h 23 min",
+      tollEur: 15,
+      routeDesc: "Apulia / Bari (Włochy) ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Apulia (Włochy). Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
+    },
+    wlochy_apulia_to_garda: {
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia (Włochy) ➔ Garda",
+      distanceKm: 978,
+      durationHours: "11h 56 min",
+      tollEur: 76,
+      routeDesc: "Apulia (Włochy) ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Garda. Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
+    },
+    wlochy_apulia_to_pisa: {
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia (Włochy) ➔ Piza / Toskania",
+      distanceKm: 854,
+      durationHours: "10h 25 min",
+      tollEur: 67,
+      routeDesc: "Apulia (Włochy) ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Piza / Toskania. Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
+    },
+    wlochy_apulia_to_venice: {
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia (Włochy) ➔ Wenecja",
+      distanceKm: 841,
+      durationHours: "10h 15 min",
+      tollEur: 66,
+      routeDesc: "Apulia (Włochy) ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Wenecja. Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
+    },
+    wlochy_apulia_to_istria: {
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia (Włochy) ➔ Istria (Chorwacja)",
+      distanceKm: 746,
+      durationHours: "9h 6 min",
+      tollEur: 58,
+      routeDesc: "Apulia (Włochy) ➔ włoska A4 w kierunku Triestu ➔ krótki tranzyt przez Słowenię drogą H5/H6 koło Koper ➔ granica Dragonja/Kaštel ➔ chorwacki Ipsilon Istriano (A9) ➔ Istria (Chorwacja).",
+      vignettes: "Włochy: bramki A4. Słowenia: e-winieta tygodniowa (16 €) na H5 wokół Koper. Chorwacja: system biletowy Bina-Istra na autostradzie A9.",
+      fuelTips: "Nie tankuj na włoskich autostradach. W Chorwacji ceny paliw są urzędowo regulowane (stacje INA, Petrol, Crodux) i dużo niższe niż we Włoszech – zatankuj po wjeździe na Istrię."
+    },
+    wlochy_apulia_to_slowenia_bled: {
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia (Włochy) ➔ Bled (Słowenia)",
+      distanceKm: 874,
+      durationHours: "10h 40 min",
+      tollEur: 68,
+      routeDesc: "Apulia (Włochy) ➔ autostrada A4 / przejście graniczne Triest / Fernetti ➔ słoweńska droga ekspresowa H4 i autostrada A1 ➔ Bled (Słowenia).",
+      vignettes: "Włochy: opłaty biletowe A4. Słowenia: obowiązkowa e-winieta tygodniowa kat. 2A (16 € na evinjeta.dars.si) przed wjazdem na H4/A1.",
+      fuelTips: "Zatankuj po stronie słoweńskiej 1-2 km poza autostradą (np. Ajdovščina, Postojna) – ceny paliw w Słowenii są regulowane i znacznie niższe niż we Włoszech."
+    },
+    wlochy_apulia_to_balaton: {
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia (Włochy) ➔ Balaton (Węgry)",
+      distanceKm: 883,
+      durationHours: "10h 46 min",
+      tollEur: 69,
+      routeDesc: "Tranzyt międzynarodowy: Apulia (Włochy) ➔ korytarz autostradowy przez kraje tranzytowe Europy Środkowej ➔ Balaton (Węgry).",
+      vignettes: "Wymagane winiety autostradowe i bramki zależnie od państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji autostradowych; wybieraj stacje miejskie i przymarketowe 1-2 km od zjazdu."
+    },
+    "wlochy_apulia_to_szwajcaria-maggiore": {
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia (Włochy) ➔ Jezioro Maggiore (Szwajcaria)",
+      distanceKm: 1187,
+      durationHours: "14h 29 min",
+      tollEur: 93,
+      routeDesc: "Apulia (Włochy) ➔ przejście graniczne Como/Chiasso lub Stabio ➔ szwajcarska autostrada A2 przez kanton Ticino (Lugano ➔ Bellinzona) ➔ Jezioro Maggiore (Szwajcaria).",
+      vignettes: "Szwajcaria: obowiązkowa roczna winieta autostradowa (40 CHF / ~180 zł) na A2 (e-winieta lub naklejka). Włochy: bramki A8/A9/A4.",
+      fuelTips: "Paliwo w Szwajcarii jest drogie. Przed wjazdem do Szwajcarii zatankuj do pełna we Włoszech w trybie 'Self' poza autostradą."
+    },
+    wlochy_apulia_to_lazurowe_wybrzeze: {
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia (Włochy) ➔ Lazurowe Wybrzeże (Francja)",
+      distanceKm: 1166,
+      durationHours: "14h 13 min",
+      tollEur: 113,
+      routeDesc: "Apulia (Włochy) ➔ przejście graniczne Ventimiglia ➔ autostrada A10 dei Fiori (Włochy) / A8 la Provençale (Francja) ➔ Lazurowe Wybrzeże (Francja). Malownicza trasa wzdłuż Riwiery z licznymi tunelami i wiaduktami.",
+      vignettes: "Brak winiet. Włochy: bramki A10. Francja: bramki péage na autostradzie A8 (płatność kartą lub gotówką).",
+      fuelTips: "Paliwo na A8 i A10 jest bardzo drogie. Zjedź na stacje przymarketowe (np. Carrefour / E.Leclerc) w miastach Nicea, Cannes lub Fréjus przed wjazdem na autostradę."
+    },
+    wlochy_apulia_to_austria_karyntia_jeziora: {
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia (Włochy) ➔ Karyntia (Austria)",
+      distanceKm: 901,
+      durationHours: "10h 59 min",
+      tollEur: 70,
+      routeDesc: "Apulia (Włochy) ➔ autostrada A23 / przejście Tarvisio-Arnoldstein ➔ austriacka A2 Süd Autobahn przez Villach i Klagenfurt ➔ Karyntia (Austria).",
+      vignettes: "Włochy: bramki A23/A4. Austria: e-winieta 10-dniowa (11,50 €) na asfinag.at.",
+      fuelTips: "Zjedź 1 km z autostrady A2 w Villach lub Arnoldstein (stacje Jet, Hofer) przed wjazdem do Włoch – zaoszczędzisz 40-50 zł na baku."
+    },
+    wlochy_apulia_to_bari_apulia: {
+      name: "Transfer Etap 1 ➔ Etap 2: Apulia (Włochy) ➔ Apulia / Bari (Włochy)",
+      distanceKm: 31,
+      durationHours: "0h 23 min",
+      tollEur: 15,
+      routeDesc: "Apulia (Włochy) ➔ autostrady Autostrade per l'Italia (A1 / A14 / A4 / A11 / A12 / A22 zależnie od korytarza) ➔ Apulia / Bari (Włochy). Szybki tranzyt po włoskiej sieci autostrad.",
+      vignettes: "Włochy: brak winiet. System biletowy na bramkach autostradowych (płatność kartą w pasach niebieskich Carte lub gotówką).",
+      fuelTips: "Bezwzględnie unikaj tankowania na autostradzie. Tankuj wyłącznie poza autostradą w trybie samoobsługowym 'Self' (dystrybutory 'Servito' z obsługą doliczają do +0,35 €/l)."
+    },
+    garda_to_poland: {
+      name: "Powrót do Polski: Garda ➔ Piastów",
+      distanceKm: 1315,
+      durationHours: "14h 00 min",
+      tollEur: 45,
+      routeDesc: "Peschiera del Garda ➔ autostrada A4 ➔ węzeł Palmanova ➔ A23 Udine/Tarvisio ➔ Austria A2 Süd Autobahn (Villach ➔ Wiedeń) ➔ Czechy D1 (Brno ➔ Ostrawa) ➔ Polska A1 Gorzyczki ➔ A2 Piastów.",
+      vignettes: "Włochy: bramki A4/A23 (~28 €) · Austria: e-winieta 10-dniowa (11,50 €) · Czechy: e-winieta (~48 zł / 270 CZK).",
+      fuelTips: "Zatankuj do pełna przed granicą z Włochami na stacji miejskiej w Villach lub Arnoldstein w Austrii. W Czechach nie tankuj przy autostradzie D1."
+    },
+    pisa_to_poland: {
+      name: "Powrót do Polski: Piza / Toskania ➔ Piastów",
+      distanceKm: 1480,
+      durationHours: "15h 30 min",
+      tollEur: 55,
+      routeDesc: "Piza A11 ➔ Florencja ➔ A1 przez Apeniny (tunel Variante di Valico) ➔ Bolonia ➔ A13 Padwa ➔ A4 Wenecja ➔ A23 Tarvisio ➔ Austria A2 (Villach ➔ Wiedeń) ➔ Czechy D1 ➔ Polska A1 Gorzyczki ➔ A2 Piastów.",
+      vignettes: "Włochy: bramki A11/A1/A13/A4/A23 (~44 €) · Austria: e-winieta (11,50 €) · Czechy: e-winieta (~48 zł).",
+      fuelTips: "Nie tankuj na włoskiej autostradzie. Zatankuj w Karyntii w Austrii (Arnoldstein/Villach) zjeżdżając 1 km z A2."
+    },
+    venice_to_poland: {
+      name: "Powrót do Polski: Wenecja ➔ Piastów",
+      distanceKm: 1240,
+      durationHours: "13h 00 min",
+      tollEur: 38,
+      routeDesc: "Cavallino/Jesolo ➔ zjazd San Donà di Piave na A4 ➔ A23 Tarvisio ➔ Austria A2 (Wiedeń S1) ➔ Czechy D1 (Brno ➔ Ostrawa) ➔ Polska A1 Gorzyczki ➔ A2 Piastów.",
+      vignettes: "Włochy: bramki A4/A23 (~18 €) · Austria: e-winieta (11,50 €) · Czechy: e-winieta (~48 zł).",
+      fuelTips: "Najkrótszy powrót z Włoch. Zatankuj na stacji miejskiej w Villach w Austrii."
+    },
+    istria_to_poland: {
+      name: "Powrót do Polski: Istria (Chorwacja) ➔ Piastów",
+      distanceKm: 1240,
+      durationHours: "13h 30 min",
+      tollEur: 42,
+      routeDesc: "Istria A9 ➔ granica Kaštel/Dragonja ➔ Słowenia H5 Koper ➔ A1 Postojna/Lublana/Maribor ➔ granica Spielfeld ➔ Austria A2 (Graz ➔ Wiedeń) ➔ Czechy D1 ➔ Polska A1 Gorzyczki ➔ A2 Piastów.",
+      vignettes: "Chorwacja: bramki A9 (~5 €) · Słowenia: e-vinjeta (16 €) · Austria: e-winieta (11,50 €) · Czechy: e-winieta (~48 zł).",
+      fuelTips: "Zatankuj do pełna w Chorwacji po cenach urzędowo regulowanych (stacje INA, Petrol). W Austrii zjedź na stację miejską w Leibnitz tuż za granicą."
+    },
+    slowenia_bled_to_poland: {
+      name: "Powrót do Polski: Bled (Słowenia) ➔ Piastów",
+      distanceKm: 1020,
+      durationHours: "10h 45 min",
+      tollEur: 32,
+      routeDesc: "Bled ➔ A2 Jesenice ➔ Tunel Karawanki (granica SI/AT) ➔ Austria A11/A2 (Villach ➔ Wiedeń) ➔ Czechy D1 (Brno ➔ Ostrawa) ➔ Polska A1 Gorzyczki ➔ A2 Piastów.",
+      vignettes: "Tunel Karawanki (8,20 €) · Austria: e-winieta (11,50 €) · Czechy: e-winieta (~48 zł).",
+      fuelTips: "Zatankuj w Słowenii na stacji w Lesce przed wjazdem na autostradę A2."
+    },
+    balaton_to_poland: {
+      name: "Powrót do Polski: Balaton (Węgry) ➔ Piastów",
+      distanceKm: 720,
+      durationHours: "7h 30 min",
+      tollEur: 32,
+      routeDesc: "Siófok/Zamárdi M7 ➔ Budapeszt obwodnica M0 ➔ Słowacja D1/R1 (Żylina) ➔ granica Zwardoń/Skalité ➔ Polska A1 ➔ A2 Piastów.",
+      vignettes: "Węgry: e-matrica M7 · Słowacja: e-winieta 10-dniowa (12 € / ~52 zł). Najkrótszy powrót z całego planera!",
+      fuelTips: "Zatankuj do pełna na Węgrzech przed wjazdem na M7 – 1 pełny bak wystarczy niemal do Warszawy."
+    },
+    "szwajcaria-maggiore_to_poland": {
+      name: "Powrót do Polski: Jezioro Maggiore (Szwajcaria) ➔ Piastów",
+      distanceKm: 1280,
+      durationHours: "ok. 15h",
+      tollEur: 36,
+      routeDesc: "Jezioro Maggiore (Szwajcaria) ➔ optymalny korytarz autostradowy przez kraje tranzytowe w kierunku granicy w Gorzyczkach ➔ autostrada A1 i A2 do Piastowa.",
+      vignettes: "Wymagane winiety państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji bezpośrednio przy autostradach."
+    },
+    lazurowe_wybrzeze_to_poland: {
+      name: "Powrót do Polski: Lazurowe Wybrzeże (Francja) ➔ Piastów",
+      distanceKm: 1330,
+      durationHours: "ok. 15h",
+      tollEur: 37,
+      routeDesc: "Lazurowe Wybrzeże (Francja) ➔ optymalny korytarz autostradowy przez kraje tranzytowe w kierunku granicy w Gorzyczkach ➔ autostrada A1 i A2 do Piastowa.",
+      vignettes: "Wymagane winiety państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji bezpośrednio przy autostradach."
+    },
+    austria_karyntia_jeziora_to_poland: {
+      name: "Powrót do Polski: Karyntia (Austria) ➔ Piastów",
+      distanceKm: 750,
+      durationHours: "ok. 9h",
+      tollEur: 21,
+      routeDesc: "Karyntia (Austria) ➔ optymalny korytarz autostradowy przez kraje tranzytowe w kierunku granicy w Gorzyczkach ➔ autostrada A1 i A2 do Piastowa.",
+      vignettes: "Wymagane winiety państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji bezpośrednio przy autostradach."
+    },
+    bari_apulia_to_poland: {
+      name: "Powrót do Polski: Apulia / Bari (Włochy) ➔ Piastów",
+      distanceKm: 1840,
+      durationHours: "ok. 21h",
+      tollEur: 52,
+      routeDesc: "Apulia / Bari (Włochy) ➔ optymalny korytarz autostradowy przez kraje tranzytowe w kierunku granicy w Gorzyczkach ➔ autostrada A1 i A2 do Piastowa.",
+      vignettes: "Wymagane winiety państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji bezpośrednio przy autostradach."
+    },
+    wlochy_apulia_to_poland: {
+      name: "Powrót do Polski: Apulia (Włochy) ➔ Piastów",
+      distanceKm: 1880,
+      durationHours: "ok. 21h",
+      tollEur: 53,
+      routeDesc: "Apulia (Włochy) ➔ optymalny korytarz autostradowy przez kraje tranzytowe w kierunku granicy w Gorzyczkach ➔ autostrada A1 i A2 do Piastowa.",
+      vignettes: "Wymagane winiety państw tranzytowych na trasie.",
+      fuelTips: "Unikaj stacji bezpośrednio przy autostradach."
     }
   },
   garda: {

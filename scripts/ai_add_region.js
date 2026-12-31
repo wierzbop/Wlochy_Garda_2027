@@ -11,13 +11,66 @@
 
 const fs = require('fs');
 const path = require('path');
+const readline = require('readline');
 const { spawnSync } = require('child_process');
 
 const args = process.argv.slice(2);
 const queryArg = args.find(a => !a.startsWith('--'));
 const keyFlag = args.find(a => a.startsWith('--key='));
-const apiKey = (keyFlag ? keyFlag.split('=')[1] : null) || process.env.GEMINI_API_KEY;
+let apiKey = (keyFlag ? keyFlag.slice('--key='.length).replace(/^["']|["']$/g, '') : null) || process.env.GEMINI_API_KEY;
 const shouldSave = args.includes('--save');
+
+function promptApiKey(message = '🔑 Podaj klucz Gemini API (z https://aistudio.google.com/app/apikey): ') {
+  return new Promise(resolve => {
+    process.stdout.write(message);
+    const stdin = process.stdin;
+
+    if (!stdin.isTTY) {
+      const rl = readline.createInterface({ input: stdin, output: process.stdout });
+      rl.question('', answer => {
+        rl.close();
+        resolve((answer || '').trim().replace(/^["']|["']$/g, ''));
+      });
+      return;
+    }
+
+    const wasRaw = stdin.isRaw;
+    stdin.setRawMode(true);
+    stdin.resume();
+    stdin.setEncoding('utf8');
+
+    let input = '';
+    const onData = chunk => {
+      const str = String(chunk);
+      for (const ch of str) {
+        if (ch === '\n' || ch === '\r' || ch === '\u0004') {
+          cleanup();
+          process.stdout.write('\n');
+          resolve(input.trim().replace(/^["']|["']$/g, ''));
+          return;
+        } else if (ch === '\u0003') {
+          cleanup();
+          process.stdout.write('\n');
+          process.exit(130);
+        } else if (ch === '\u007f' || ch === '\b') {
+          if (input.length > 0) {
+            input = input.slice(0, -1);
+            process.stdout.write('\b \b');
+          }
+        } else if (ch >= ' ') {
+          input += ch;
+          process.stdout.write('*');
+        }
+      }
+    };
+    function cleanup() {
+      stdin.removeListener('data', onData);
+      try { stdin.setRawMode(Boolean(wasRaw)); } catch (e) {}
+      stdin.pause();
+    }
+    stdin.on('data', onData);
+  });
+}
 
 function getCorporateProxy() {
   const envProxy = process.env.HTTPS_PROXY || process.env.https_proxy ||
@@ -39,12 +92,6 @@ Przykład:
   node scripts/ai_add_region.js "Słowenia Jezioro Bled i Alpy" --key="AIzaSy..."
   `);
   process.exit(0);
-}
-
-if (!apiKey) {
-  console.error('❌ Błąd: Brak klucza API. Podaj klucz przez --key="AIzaSy..." lub zmienną środowiskową GEMINI_API_KEY.');
-  console.error('Darmowy klucz uzyskasz w 60 sekund na: https://aistudio.google.com/');
-  process.exit(1);
 }
 
 async function generateRegionData(regionName) {
@@ -158,18 +205,25 @@ Wygeneruj w 100% poprawny kod JSON pasujący do formatu REGIONS_DATA w pliku js/
   throw lastError || new Error('Nie udało się wygenerować regionu żadnym z dostępnych modeli.');
 }
 
-generateRegionData(queryArg)
-  .then(data => {
-    console.log('\n✅ Sukces! Wygenerowano dane dla nowego regionu:\n');
-    console.log(`Region: ${data.name} (Klucz: ${data.key})`);
-    console.log(`Liczba kempingów: ${data.sites?.length || 0}`);
+async function main() {
+  if (!apiKey) {
+    apiKey = await promptApiKey();
+  }
+  if (!apiKey) {
+    console.error('❌ Błąd: Brak klucza API. Operacja anulowana.');
+    process.exit(1);
+  }
+  const data = await generateRegionData(queryArg);
+  console.log('\n✅ Sukces! Wygenerowano dane dla nowego regionu:\n');
+  console.log(`Region: ${data.name} (Klucz: ${data.key})`);
+  console.log(`Liczba kempingów: ${data.sites?.length || 0}`);
 
-    if (!shouldSave) {
-      console.log(JSON.stringify(data, null, 2));
-      console.log('\n💡 Aby zapisać ten region jako oficjalną podstronę, uruchom komendę z flagą --save:');
-      console.log(`   node scripts/ai_add_region.js "${queryArg}" --save --key="..."`);
-      return;
-    }
+  if (!shouldSave) {
+    console.log(JSON.stringify(data, null, 2));
+    console.log('\n💡 Aby zapisać ten region jako oficjalną podstronę, uruchom komendę z flagą --save:');
+    console.log(`   node scripts/ai_add_region.js "${queryArg}" --save`);
+    return;
+  }
 
     // Procedura zapisu --save
     const rootDir = path.join(__dirname, '..');
@@ -333,7 +387,6 @@ generateRegionData(queryArg)
     fs.writeFileSync(targetHtmlPath, htmlTemplate, 'utf8');
     console.log(`📄 Utworzono nową podstronę HTML: regions/${data.key}.html`);
     console.log(`🎉 Zakończono! Nowy region jest gotowy do commita.`);
-  })
-  .catch(err => {
-    console.error('❌ Błąd generowania:', err.message);
-  });
+}
+
+main().catch(err => console.error('❌ Błąd generowania:', err.message));

@@ -66,6 +66,7 @@ Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)
 │   └── prices_history.json     # Chronologiczne archiwum notowań
 ├── scripts/
 │   ├── ai_add_region.js        # Asystent CLI Node.js generujący nowe regiony z Gemini Flash
+│   ├── ai_generate_route.js    # Silnik generowania macierzy tras, transferów i analizy logistycznej AI
 │   ├── fetch_prices.js         # Skrypt Node.js odpytujący API NBP
 │   ├── test_links.py           # Tester linków w Pythonie (SSPI, Soft-404, UTF-8)
 │   ├── test_links.sh           # Tester linków w Bashu (cURL, trap Ctrl+C)
@@ -152,6 +153,17 @@ Dla każdego kempingu z oferty Eurocamp aplikacja pobiera mnożnik `directFactor
 - **Niezależny silnik tranzytowy (`TripRouting`):** Oblicza odległości geodezyjne algorytmem Haversine z uwzględnieniem współczynnika krętości dróg autostradowych (`haversineDistanceKm`) dla dowolnych kombinacji etapów podróży.
 - **Kalkulator ETA:** bada godzinę wyjazdu i czas jazdy, klasyfikując ruch (poranny zator, szczyt turnusowy w sobotę, okno check-in 12:00–14:00, cisza nocna).
 - **Kalkulacja trasy i powrotu:** Dynamiczne wyliczanie pętli dla dowolnych regionów (Polska ➔ Etap 1 ➔ Etap 2 ➔ Polska lub pobyt stacjonarny Polska ⇄ Region).
+- **Dynamiczna Macierz Tras ($N \times (N-1)$):**
+  - System automatycznie wykrywa liczbę $N$ aktywnych regionów w `REGIONS_DATA`.
+  - Dla $N = 10$ generuje 90 transferów i 10 tras stacjonarnych (100 kombinacji).
+  - Dodanie w dowolnej chwili nowych kierunków (np. Grecja, Holandia, Dania, Hiszpania) automatycznie rozszerza macierz o kolejne permutacje bez modyfikacji logiki bazowej.
+  - **Polecenia operacyjne CLI (`scripts/ai_generate_route.js`):**
+    - `node scripts/ai_generate_route.js --matrix` – inspekcja wszystkich permutacji tras stacjonarnych i transferowych.
+    - `node scripts/ai_generate_route.js --full-matrix --save` – natychmiastowe przeliczenie dystansów (Haversine × 1.32), winiet i korytarzy autostradowych z bezpośrednim zapisem do `js/data.js`.
+    - `node scripts/ai_generate_route.js --full-matrix --ai-enrich --limit=5` – interaktywne odpytanie Gemini Flash z zamaskowanym wprowadzaniem klucza (`*`), automatycznym retry przy przeciążeniach serwerów i 5-sekundowym throttlingiem chroniącym darmowy limit 15 RPM.
+  - **Dodawanie nowych regionów (`scripts/ai_add_region.js`):**
+    - `node scripts/ai_add_region.js "<Nazwa Regionu>" --save` – generuje strukturę danych kempingów i tras, dopisuje wpis do `js/data.js` oraz tworzy gotową podstronę w `regions/<klucz>.html` (klucz podawany interaktywnie z maskowaniem `*` lub parametrem `--key`).
+  - **Publikacja produkcyjna:** `git add . && git commit -m "..." && git pull --rebase origin main && git push origin main` ➔ GitHub Pages publikuje zmiany w ok. 30–60 sek.
 - **Poradnik taniego tankowania:**
   - Krok 1: Tankowanie do pełna w Polsce (A1 MOP Mszana/Gorzyczki).
   - Krok 2: Bezwzględny brak tankowania w Czechach (wysokie marże autostradowe, odcinek to tylko ~215 km).

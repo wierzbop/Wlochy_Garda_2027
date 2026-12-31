@@ -187,6 +187,7 @@
         <li><a href="#sec-rwd">9. Optymalizacja mobilna (RWD)</a></li>
         <li><a href="#sec-cicd">10. CI/CD i monitoring NBP</a></li>
         <li><a href="#sec-deploy">11. Hosting i wdrożenie SWA</a></li>
+        <li><a href="#sec-cli-ai">12. Generator regionów i macierzy tras AI (CLI)</a></li>
       </ul>
     </aside>
 
@@ -270,6 +271,7 @@
 │   ├── live_prices.json         # Dzienny snapshot cenowy i kursu EUR/PLN
 │   └── prices_history.json      # Bezterminowe archiwum notowań kursów
 ├── scripts/
+│   ├── ai_generate_route.js     # Generator macierzy tras, winiet, opłat i analiz AI
 │   ├── fetch_prices.js          # Skrypt Node.js odpytujący API NBP
 │   ├── test_links.py            # Tester linków w Pythonie (SSPI, Soft-404, UTF-8)
 │   ├── test_links.sh            # Tester linków w Bashu (cURL, trap Ctrl+C)
@@ -374,6 +376,17 @@ Koszt pobytu (zł) = Koszt pobytu (€) × Oficjalny kurs średni EUR/PLN (NBP)<
               <li>Omijanie stacji autostradowych przy A2 w Austrii (narzut 0,35–0,45 €/l). Zjazd 1–2 km z autostrady w Villach lub Arnoldstein na stacje miejskie (Jet, Hofer, Turmöl).</li>
               <li>We Włoszech tankowanie wyłącznie na stanowiskach <b>Self</b> (dystrybutory <i>Servito</i> z obsługą doliczają do +0,30 € na litrze).</li>
             </ol>
+          </li>
+          <li><b>Dynamiczna Macierz Kombinacji Tras ($N \times (N - 1)$):</b>
+            Aplikacja nie ogranicza się do z góry zdefiniowanych relacji. Silnik automatycznie zlicza liczbę $N$ regionów zdefiniowanych w <code>REGIONS_DATA</code>.
+            Każdy region może stanowić Etap 1, a dowolny inny Etap 2 lub cel podróży stacjonarnej.
+            W razie dodania do aplikacji nowych destynacji (np. Grecja, Holandia, Dania, Norwegia, Hiszpania):
+            <ul>
+              <li>Podgląd wszystkich dostępnych relacji: <code>node scripts/ai_generate_route.js --matrix</code>.</li>
+              <li>Kompilacja i zapis pełnej macierzy do <code>js/data.js</code>: <code>node scripts/ai_generate_route.js --full-matrix --save</code>.</li>
+              <li>Szczegółowa analiza wybranej relacji przez Gemini Flash: <code>node scripts/ai_generate_route.js &lt;region1&gt; &lt;region2&gt; --save --key="..."</code>.</li>
+              <li>Wzbogacenie brakujących wpisów przez AI: <code>node scripts/ai_generate_route.js --full-matrix --ai-enrich --limit=5 --key="..."</code>.</li>
+            </ul>
           </li>
         </ul>
       </section>
@@ -533,6 +546,89 @@ gh run view &lt;RUN_ID&gt; --log</div>
         </ul>
       </section>
 
+      <!-- 12. GENERATOR REGIONÓW I MACIERZY TRAS AI (CLI) -->
+      <section class="doc-section" id="sec-cli-ai">
+        <h2>12. Generator Nowych Regionów i Macierzy Tras AI z Konsoli (CLI)</h2>
+        <p>
+          Wszystkie operacje generowania nowych kierunków wakacyjnych, kalkulacji tranzytowych oraz wzbogacania opisów dróg przez sztuczną inteligencję (Google Gemini Flash) można uruchamiać lokalnie z poziomu terminala (Git Bash / PowerShell / CMD).
+        </p>
+
+        <h3>A. Jak wygenerować nowy region (np. Grecja, Holandia, Dania, Hiszpania)</h3>
+        <p>Do tworzenia nowych podstron służy skrypt <code>scripts/ai_add_region.js</code>.</p>
+
+        <h4>1. Polecenie uruchomienia w terminalu:</h4>
+        <div class="doc-code-block"># Podstawowe wygenerowanie podglądu w konsoli (bez zapisu):
+node scripts/ai_add_region.js "Grecja Półwysep Chalkidiki"
+
+# Pełne wygenerowanie z automatycznym zapisem do js/data.js i utworzeniem pliku regions/*.html:
+node scripts/ai_add_region.js "Grecja Półwysep Chalkidiki" --save</div>
+        <p><i>Uwaga: Jeśli nie podasz parametru <code>--key="..."</code>, skrypt zapyta o klucz API interaktywnie, maskując wprowadzany tekst gwiazdkami (<code>*</code>).</i></p>
+
+        <h4>2. Jak działa skrypt pod maską:</h4>
+        <ul>
+          <li><b>Detekcja proxy korporacyjnego:</b> W sieci firmowej kieruje ruch przez <code>http://proxysg.corp.plusnet:80</code> z autoryzacją konta domenowego (Windows SSPI / cURL).</li>
+          <li><b>Łańcuch modeli (Fallback):</b> Pyta po kolei: <code>gemini-3.8-flash</code> ➔ <code>gemini-3.5-flash-lite</code> ➔ <code>gemini-1.5-flash</code>. W razie chwilowego przeciążenia jednego modelu natychmiast przełącza się na kolejny.</li>
+          <li><b>Konstrukcja promptu:</b> Ustala punkt startowy w <b>Piastowie / Pruszkowie (węzeł A2/S2/A1)</b>, bazę 1. etapu nad <b>Jeziorem Garda</b>, a jako 2. etap zadany region. Wymusza ścisły format JSON (Structured Outputs).</li>
+          <li><b>Zapis automatyczny (flaga <code>--save</code>):</b> Dopisuje nowy obiekt JSON do <code>REGIONS_DATA</code> w <code>js/data.js</code> oraz generuje gotową podstronę w <code>regions/&lt;klucz_regionu&gt;.html</code>.</li>
+        </ul>
+
+        <h3>B. Jak utworzyć i przeliczyć Pełną Macierz Tras (Matrix-Full)</h3>
+        <p>
+          Do zarządzania trasami pomiędzy wszystkimi regionami służy skrypt <code>scripts/ai_generate_route.js</code>.
+          Dla $N$ aktywnych regionów liczba permutacji wynosi $N \times (N - 1)$ transferów oraz $N$ tras stacjonarnych.
+        </p>
+
+        <h4>1. Podgląd listy kombinacji w konsoli:</h4>
+        <div class="doc-code-block">node scripts/ai_generate_route.js --matrix</div>
+
+        <h4>2. Błyskawiczny montaż i zapis pełnej macierzy do <code>js/data.js</code>:</h4>
+        <div class="doc-code-block">node scripts/ai_generate_route.js --full-matrix --save</div>
+        <p>
+          <b>Jak to działa:</b> Skrypt uruchamia w izolowanym kontekście Node.js (<code>vm.runInNewContext</code>) plik <code>js/data.js</code>, pobiera aktualne współrzędne <code>mapCenter</code> wszystkich aktywnych regionów i wylicza:
+        </p>
+        <ul>
+          <li>Dystanse geodezyjne algorytmem Haversine ze współczynnikiem krętości autostrad (<code>1.32</code>).</li>
+          <li>Czas jazdy przy średniej prędkości przelotowej 82 km/h.</li>
+          <li>Automatyczne dopasowanie korytarza międzynarodowego według kodów państw (IT, FR, CH, SI, HR, HU, AT, DE, DK, NL, GR, ES, CZ, SK).</li>
+          <li>Wymagane winiety autostradowe i bramki.</li>
+        </ul>
+
+        <h4>3. Wzbogacenie opisów tras przez sztuczną inteligencję (AI Enrichment):</h4>
+        <div class="doc-code-block">node scripts/ai_generate_route.js --full-matrix --ai-enrich --limit=5</div>
+        <ul>
+          <li><b>Bezpieczne maskowanie klucza:</b> Wpisany klucz API w terminalu maskowany jest gwiazdkami (<code>*</code>).</li>
+          <li><b>Ochrona darmowego limitu (Throttling 15 RPM):</b> Po każdym zapytaniu skrypt odlicza na żywo 5 sekund odstępu.</li>
+          <li><b>Automatyczne ponawianie (Auto-Retry):</b> W razie przeciążenia serwerów Google (<i>High demand</i>) wykonuje do 3 prób z odliczaniem (15s, 30s, 45s).</li>
+        </ul>
+
+        <h3>C. Kompletna sekwencja manualna: Od pomysłu do wdrożenia na żywo (Checklist)</h3>
+        <p>Gdy decydujesz się na dodanie do aplikacji zupełnie nowego kierunku wakacyjnego (np. Grecja), wykonaj po kolei 4 proste komendy w terminalu Git Bash:</p>
+        
+        <div class="doc-code-block"># KROK 1: Wygenerowanie regionu, kempingów i utworzenie podstrony HTML
+node scripts/ai_add_region.js "Grecja Półwysep Chalkidiki" --save
+
+# KROK 2: Przeliczenie i zapis pełnej macierzy tras łączącej nowy region z pozostałymi
+node scripts/ai_generate_route.js --full-matrix --save
+
+# KROK 3: Walidacja poprawności linków do ofert kempingów
+python scripts/test_links.py
+
+# KROK 4: Wypchnięcie zmian i automatyczna publikacja na GitHub Pages
+git add .
+git commit -m "feat(regions): dodanie podstrony Chalkidiki i aktualizacja macierzy tras"
+git pull --rebase origin main
+git push origin main</div>
+
+        <h4>Co dzieje się po wykonaniu KROKU 4?</h4>
+        <ol>
+          <li><b>GitHub Pages:</b> Serwer GitHuba automatycznie wykrywa nowy commit na gałęzi <code>main</code> i uruchamia wbudowane zadanie <i>pages-build-deployment</i>.</li>
+          <li><b>Czas publikacji:</b> Po ok. <b>30–60 sekundach</b> nowa podstrona jest aktywna pod adresem <code>https://wierzbop.github.io/Wlochy_Garda_2027/regions/&lt;klucz&gt;.html</code>.</li>
+          <li><b>Podgląd wdrożenia w konsoli (opcjonalnie):</b>
+            <div class="doc-code-block">gh run list --limit 3</div>
+            Gdy zadanie <i>pages build and deployment</i> ma status <code>✓ completed</code>, nowa wersja jest widoczna dla każdego użytkownika.
+          </li>
+        </ol>
+      </section>
     </main>
   </div>
 </body>
