@@ -26,6 +26,7 @@ Kompleksowa aplikacja webowa wspomagająca organizację, logistykę, optymalizac
 
 ### 1. Interaktywny Kreator Planu i Dynamiczny Planer Tras (`js/wizard.js`)
 - Dynamiczny kreator z wyszukiwarką regionów (`#wz-region-search`), przyciskami szybkich pętli (*Balaton ➔ Istria*, *Garda ➔ Bari* itp.) oraz podglądem na żywo estymowanych kilometrów, winiet i paliwa.
+- **Jednoliniowy pasek kontrolny (`.control-bar-single-line`):** Ujednolicony układ opcji na wszystkich podstronach – od lewej selektor długości pobytu, pośrodku standard domku Eurocamp, po prawej estymacja kosztów i kurs walut NBP.
 
 ### 2. Porównywarka Cen i Standardów Eurocamp vs Booking.com
 - Prezentacja stawek dla 4 standardów Eurocamp: **Classic (-12%)**, **Comfort ⭐ (Rekomendowany Sweet Spot, -6%)**, **Azure Lounge (1.0x)** oraz **Premium (+25%)**.

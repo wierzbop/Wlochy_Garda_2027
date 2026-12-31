@@ -95,6 +95,7 @@ Aplikacja została zaprojektowana w architekturze **Multi-Page Application (MPA)
 - Prezentuje dynamiczne daty pobytu, transferu i powrotu do Polski.
 - Umożliwia zmianę łącznego czasu trwania urlopu bez otwierania modala za pomocą selektora w pasku.
 - Pasek kontrolny (`.control-bar` z selektorem nocy i standardu Eurocamp) wyświetla się wyłącznie w zakładce głównej (`tab-map`), a przy przejściu na tabelę, ranking, trendy czy trasę jest automatycznie ukrywany w celu zachowania czystego widoku.
+- **Jednoliniowy pasek opcji (`.control-bar-single-line`):** Wdrożony na wszystkich podstronach głównych (Garda, Piza, Wenecja, Istria, Sardynia) oraz alternatywnych w `regions/`. Zapewnia układ horyzontalny: od lewej kontrola pobytu (`.nights-control`), pośrodku standard domku (`.tier-control-row`), po prawej koszty i kurs NBP (`.control-bar-costs`), z płynnym zawijaniem na ekranach `< 990px`.
 
 ### C. Matryca Standardów Eurocamp i Dynamiczny Pricing
 Aplikacja uwzględnia 4 standardy domków holenderskich:

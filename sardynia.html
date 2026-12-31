@@ -6,7 +6,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⛺</text></svg>">
   <title>Sardynia 2027 | Planer Kempingów i Rejsu Promem</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=202701">
 </head>
 <body data-region="sardinia">
   <header>
@@ -30,7 +30,7 @@
     <button type="button" class="tab-btn" data-tab="tab-route">🚗 Trasa & Prom</button>
   </nav>
 
-  <div class="control-bar">
+  <div class="control-bar control-bar-single-line">
     <div class="nights-control">
       <label for="nights-input" style="font-size:13.5px;font-weight:600;color:#123c55">📅 Długość pobytu:</label>
       <div style="display:inline-flex;align-items:center;gap:4px">
@@ -48,7 +48,6 @@
         <button type="button" class="chip-btn" data-nights="14">14 nocy</button>
       </div>
     </div>
-    <div style="font-size:12.5px;color:#557082">Kalkulacja dla <b>8 osób</b> (2 domki × 4 os.) · Kurs 1 EUR = <b id="current-eur-rate">4,2850 zł</b> (NBP)</div>
     <div class="tier-control-row">
       <span style="font-size:12.5px;font-weight:700;color:#123c55">⛺ Standard domku Eurocamp:</span>
       <div class="quick-chips" id="tier-chips">
@@ -59,6 +58,7 @@
       </div>
       <span style="font-size:11.5px;color:#557082">Wpływa dynamicznie na ceny domków z oferty Eurocamp</span>
     </div>
+    <div class="control-bar-costs">Kalkulacja dla <b>8 osób</b> (2 domki × 4 os.) · Kurs 1 EUR = <b id="current-eur-rate">4,2850 zł</b> (NBP)</div>
   </div>
 
   <main>

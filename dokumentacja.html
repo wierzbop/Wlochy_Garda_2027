@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
   <title>Dokumentacja Techniczna i Architektoniczna | Włochy 2027</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=202701">
   <style>
     :root {
       --doc-ink: #123055;
@@ -306,6 +306,14 @@ Koszt pobytu (zł) = Koszt pobytu (€) × Oficjalny kurs średni EUR/PLN (NBP)<
         <h3>Dlaczego Eurocamp jest tańszy o 8–15% od Booking.com?</h3>
         <p>Eurocamp dzierżawi wieloletnie sektory parceli (allotment) bezpośrednio od właścicieli kurortów i stawia własną flotę domków, eliminując prowizje pośredników OTA (15–20%). Oficjalna przedsprzedaż na sezon 2027 rusza <b>jesienią 2026 roku</b> z rabatami Early Booking do 25%.</p>
         <p><b>Dynamiczne linki rezerwacji:</b> Funkcja <code>getDynamicBookingUrl</code> automatycznie wylicza datę przyjazdu do drugiego kempingu (jako dzień wyjazdu z Gardy) i przekazuje parametry <code>arrivalDate</code>/<code>departureDate</code> lub <code>checkin</code>/<code>checkout</code> bezpośrednio do stron operatorów.</p>
+
+        <h3>Pasek kontroli pobytu i standardu domków:</h3>
+        <p>
+          Wszystkie widoki kempingów (Garda, Piza, Wenecja, Istria, Sardynia oraz podstrony AI w <code>regions/</code>) posiadają ujednolicony jednoliniowy pasek kontrolny (<code>.control-bar-single-line</code>). Ułożenie elementów w 1 poziomym wierszu:
+          <b>od lewej:</b> Długość pobytu (przyciski +/−, input, chipy turnusów),
+          <b>w środku:</b> Standard domku Eurocamp (Classic, Comfort ⭐, Azure Lounge, Premium),
+          <b>po prawej:</b> Informacja o kosztach i aktualnym kursie EUR/PLN (NBP).
+        </p>
       </section>
 
       <!-- 4. ALGORYTM SCORINGU -->
